@@ -1,0 +1,129 @@
+package com.yolhesaplayici.service;
+
+import com.yolhesaplayici.entity.Trim;
+import com.yolhesaplayici.entity.UserVehicle;
+import com.yolhesaplayici.exception.ResourceNotFoundException;
+import com.yolhesaplayici.exception.VehicleLimitExceededException;
+import com.yolhesaplayici.repository.TrimRepository;
+import com.yolhesaplayici.repository.UserVehicleRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class UserVehicleService {
+
+    private static final int MAX_VEHICLES_PER_USER = 5;
+
+    private final UserVehicleRepository userVehicleRepository;
+    private final TrimRepository trimRepository;
+    private final FuelTypeValidator fuelTypeValidator;
+
+    public List<UserVehicle> getVehicles(String userId) {
+        return userVehicleRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
+    }
+
+    /**
+     * Araç kaydeder.
+     * Kurallar:
+     * 1. Kullanıcı başına max 5 araç (409 Conflict)
+     * 2. active_fuel_type, engine_fuel_type ile uyumlu olmalı
+     * 3. İlk araç otomatik is_primary = true
+     */
+    @Transactional
+    public UserVehicle addVehicle(String userId, UserVehicle vehicle) {
+        // 5 araç limiti kontrolü
+        long count = userVehicleRepository.countByUserId(userId);
+        if (count >= MAX_VEHICLES_PER_USER) {
+            throw new VehicleLimitExceededException();
+        }
+
+        // Trim doğrulama
+        Trim trim = trimRepository.findById(vehicle.getTrim().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Trim bulunamadı"));
+
+        // Yakıt türü kısıt kontrolü
+        fuelTypeValidator.validate(trim.getEngineFuelType(), vehicle.getActiveFuelType());
+
+        vehicle.setUserId(userId);
+        vehicle.setTrim(trim);
+
+        // İlk araçsa otomatik primary yap
+        if (count == 0) {
+            vehicle.setIsPrimary(true);
+        } else {
+            vehicle.setIsPrimary(false);
+        }
+
+        return userVehicleRepository.save(vehicle);
+    }
+
+    /**
+     * Araç bilgilerini günceller (yakıt türü, özel fiyat, nickname).
+     */
+    @Transactional
+    public UserVehicle updateVehicle(String userId, Long vehicleId, UserVehicle updates) {
+        UserVehicle existing = getVehicleOwnedBy(userId, vehicleId);
+
+        // Yakıt türü değişiyorsa kısıt kontrolü
+        if (updates.getActiveFuelType() != null) {
+            fuelTypeValidator.validate(
+                    existing.getTrim().getEngineFuelType(),
+                    updates.getActiveFuelType()
+            );
+            existing.setActiveFuelType(updates.getActiveFuelType());
+        }
+
+        if (updates.getCustomFuelPrice() != null) {
+            existing.setCustomFuelPrice(updates.getCustomFuelPrice());
+        }
+        if (updates.getNickname() != null) {
+            existing.setNickname(updates.getNickname());
+        }
+
+        return userVehicleRepository.save(existing);
+    }
+
+    /**
+     * Belirtilen aracı birincil yapar.
+     * Aynı userId'e ait tüm diğer araçların is_primary'si false yapılır.
+     */
+    @Transactional
+    public UserVehicle setPrimary(String userId, Long vehicleId) {
+        UserVehicle vehicle = getVehicleOwnedBy(userId, vehicleId);
+        userVehicleRepository.clearPrimaryForUser(userId);
+        vehicle.setIsPrimary(true);
+        return userVehicleRepository.save(vehicle);
+    }
+
+    /**
+     * Aracı siler. Eğer primary araç siliniyorsa en eski araç yeni primary olur.
+     */
+    @Transactional
+    public void deleteVehicle(String userId, Long vehicleId) {
+        UserVehicle vehicle = getVehicleOwnedBy(userId, vehicleId);
+        boolean wasPrimary = Boolean.TRUE.equals(vehicle.getIsPrimary());
+        userVehicleRepository.delete(vehicle);
+
+        if (wasPrimary) {
+            List<UserVehicle> remaining =
+                    userVehicleRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
+            if (!remaining.isEmpty()) {
+                remaining.get(0).setIsPrimary(true);
+                userVehicleRepository.save(remaining.get(0));
+            }
+        }
+    }
+
+    private UserVehicle getVehicleOwnedBy(String userId, Long vehicleId) {
+        UserVehicle vehicle = userVehicleRepository.findById(vehicleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Araç bulunamadı: " + vehicleId));
+        if (!vehicle.getUserId().equals(userId)) {
+            throw new ResourceNotFoundException("Araç bulunamadı: " + vehicleId);
+        }
+        return vehicle;
+    }
+}
