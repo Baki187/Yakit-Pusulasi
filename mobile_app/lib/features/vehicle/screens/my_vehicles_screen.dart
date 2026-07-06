@@ -1,0 +1,238 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/providers.dart';
+import '../../../core/models/models.dart';
+import 'vehicle_selection_screen.dart';
+
+class MyVehiclesScreen extends ConsumerWidget {
+  const MyVehiclesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vehicles = ref.watch(userVehiclesProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Araçlarım'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add_circle_outline),
+            tooltip: 'Araç Ekle',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => const VehicleSelectionScreen()),
+            ),
+          ),
+        ],
+      ),
+      body: vehicles.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+            child: Text('Araçlar yüklenemedi', style: TextStyle(color: Colors.red[300]))),
+        data: (list) {
+          if (list.isEmpty) {
+            return _EmptyVehicles(
+              onAdd: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const VehicleSelectionScreen()),
+              ),
+            );
+          }
+          return Column(
+            children: [
+              // Limit uyarısı
+              if (list.length >= 5)
+                Container(
+                  margin: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.orange.withOpacity(0.4)),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.info_outline, color: Colors.orange, size: 18),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text('Maksimum 5 araç limitine ulaştınız.',
+                            style: TextStyle(color: Colors.orange, fontSize: 13)),
+                      ),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: list.length,
+                  itemBuilder: (_, i) => _VehicleCard(
+                    vehicle: list[i],
+                    onSetPrimary: () async {
+                      await ref
+                          .read(vehicleRepositoryProvider)
+                          .setPrimaryVehicle(list[i].id);
+                      ref.invalidate(userVehiclesProvider);
+                    },
+                    onDelete: () async {
+                      await ref
+                          .read(vehicleRepositoryProvider)
+                          .deleteUserVehicle(list[i].id);
+                      ref.invalidate(userVehiclesProvider);
+                    },
+                    onSelect: () {
+                      ref.read(selectedUserVehicleProvider.notifier).state =
+                          list[i];
+                      Navigator.pop(context);
+                    },
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _VehicleCard extends StatelessWidget {
+  final UserVehicle vehicle;
+  final VoidCallback onSetPrimary;
+  final VoidCallback onDelete;
+  final VoidCallback onSelect;
+
+  const _VehicleCard({
+    required this.vehicle,
+    required this.onSetPrimary,
+    required this.onDelete,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        onTap: onSelect,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              // Ana Araç ikonu
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: vehicle.isPrimary
+                      ? const Color(0xFF6C63FF).withOpacity(0.2)
+                      : Colors.white.withOpacity(0.05),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.directions_car,
+                  color: vehicle.isPrimary
+                      ? const Color(0xFF6C63FF)
+                      : Colors.white38,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (vehicle.isPrimary)
+                          Container(
+                            margin: const EdgeInsets.only(right: 6),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF6C63FF).withOpacity(0.3),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text('Ana Araç',
+                                style: TextStyle(
+                                    color: Color(0xFF6C63FF), fontSize: 10)),
+                          ),
+                        Text(
+                          vehicle.nickname ?? 'Araç #${vehicle.id}',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w600, fontSize: 15),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(_fuelLabel(vehicle.activeFuelType),
+                        style: const TextStyle(
+                            color: Colors.white54, fontSize: 13)),
+                  ],
+                ),
+              ),
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: Colors.white38),
+                color: const Color(0xFF252542),
+                onSelected: (v) {
+                  if (v == 'primary') onSetPrimary();
+                  if (v == 'delete') onDelete();
+                },
+                itemBuilder: (_) => [
+                  if (!vehicle.isPrimary)
+                    const PopupMenuItem(
+                      value: 'primary',
+                      child: Row(children: [
+                        Icon(Icons.star_outline, size: 18, color: Colors.white70),
+                        SizedBox(width: 8),
+                        Text('Ana Araç Yap'),
+                      ]),
+                    ),
+                  const PopupMenuItem(
+                    value: 'delete',
+                    child: Row(children: [
+                      Icon(Icons.delete_outline, size: 18, color: Colors.redAccent),
+                      SizedBox(width: 8),
+                      Text('Sil', style: TextStyle(color: Colors.redAccent)),
+                    ]),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _fuelLabel(String t) {
+    const map = {'diesel': 'Dizel', 'petrol': 'Benzin', 'lpg': 'LPG', 'electric': 'Elektrik'};
+    return map[t] ?? t;
+  }
+}
+
+class _EmptyVehicles extends StatelessWidget {
+  final VoidCallback onAdd;
+  const _EmptyVehicles({required this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.directions_car_outlined, size: 72, color: Colors.white12),
+          const SizedBox(height: 16),
+          const Text('Henüz araç eklenmedi',
+              style: TextStyle(color: Colors.white54, fontSize: 16)),
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: onAdd,
+            icon: const Icon(Icons.add),
+            label: const Text('Araç Ekle'),
+          ),
+        ],
+      ),
+    );
+  }
+}

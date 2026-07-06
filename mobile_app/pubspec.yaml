@@ -1,0 +1,47 @@
+name: mobile_app
+description: "Yakıt Maliyet Hesaplayıcı — Flutter Mobile App"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # HTTP / REST
+  dio: ^5.7.0
+
+  # State Management
+  flutter_riverpod: ^2.5.1
+
+  # Güvenli UUID Saklama
+  flutter_secure_storage: ^9.2.2
+
+  # UUID üretme
+  uuid: ^4.4.2
+
+  # Harita (OSM — ücretsiz)
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+  # GPS Konum
+  geolocator: ^13.0.2
+
+  # Adres ↔ Koordinat
+  geocoding: ^3.0.0
+
+  # Genel Tercih Saklama
+  shared_preferences: ^2.3.3
+
+  # İkonlar
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

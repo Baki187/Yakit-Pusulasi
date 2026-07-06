@@ -1,24 +1,24 @@
 -- V1: Araç Veritabanı — brands, models, trims
 
 CREATE TABLE brands (
-    id         SERIAL PRIMARY KEY,
+    id         BIGSERIAL PRIMARY KEY,
     name       VARCHAR(100) NOT NULL UNIQUE,
     country    VARCHAR(50),
     created_at TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE models (
-    id         SERIAL PRIMARY KEY,
-    brand_id   INTEGER NOT NULL REFERENCES brands(id) ON DELETE CASCADE,
+    id         BIGSERIAL PRIMARY KEY,
+    brand_id   BIGINT NOT NULL REFERENCES brands(id) ON DELETE CASCADE,
     name       VARCHAR(150) NOT NULL,
     start_year INTEGER,
-    end_year   INTEGER, -- NULL = hâlâ üretimde
+    end_year   INTEGER, -- NULL = hâlâ üretimde olma durumu 
     UNIQUE (brand_id, name)
 );
 
 CREATE TABLE trims (
-    id                          SERIAL PRIMARY KEY,
-    model_id                    INTEGER NOT NULL REFERENCES models(id) ON DELETE CASCADE,
+    id                          BIGSERIAL PRIMARY KEY,
+    model_id                    BIGINT NOT NULL REFERENCES models(id) ON DELETE CASCADE,
     trim_name                   VARCHAR(200),
     year                        INTEGER,
 

@@ -24,7 +24,7 @@ public class UserVehicle {
     @Column(name = "user_id", nullable = false, length = 100)
     private String userId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "trim_id", nullable = false)
     private Trim trim;
 

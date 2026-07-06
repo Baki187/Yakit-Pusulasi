@@ -1,11 +1,11 @@
 -- V2: Kullanıcı Araç Kayıtları
 
 CREATE TABLE user_vehicles (
-    id                SERIAL PRIMARY KEY,
+    id                BIGSERIAL PRIMARY KEY,
     -- user_id: flutter_secure_storage'dan gelen UUID (anonim kimlik)
     -- VARCHAR(100) → ileride Firebase Auth UID ile sorunsuz geçiş
     user_id           VARCHAR(100) NOT NULL,
-    trim_id           INTEGER NOT NULL REFERENCES trims(id),
+    trim_id           BIGINT NOT NULL REFERENCES trims(id),
     nickname          VARCHAR(100),
 
     -- active_fuel_type: kullanıcının O AN kullandığı yakıt
