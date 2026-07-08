@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../repositories/repositories.dart';
 import '../models/models.dart';
-
+import '../services/geocoding_service.dart';
 // ─── Repository Providers ───────────────────────────────────────────
 final vehicleRepositoryProvider = Provider((_) => VehicleRepository());
 final fuelRepositoryProvider = Provider((_) => FuelRepository());
+final geocodingServiceProvider = Provider((_) => GeocodingService());
 
 // ─── Brand List ─────────────────────────────────────────────────────
 final brandsProvider = FutureProvider<List<Brand>>((ref) {

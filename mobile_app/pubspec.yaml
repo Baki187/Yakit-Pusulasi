@@ -37,6 +37,7 @@ dependencies:
 
   # İkonlar
   cupertino_icons: ^1.0.8
+  receive_sharing_intent: ^1.8.1
 
 dev_dependencies:
   flutter_test:

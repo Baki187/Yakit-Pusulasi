@@ -1,11 +1,15 @@
+import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:mobile_app/core/providers/providers.dart';
 import 'package:mobile_app/features/vehicle/screens/my_vehicles_screen.dart';
 import 'package:mobile_app/features/fuel/screens/fuel_price_screen.dart';
+import 'package:mobile_app/features/map/widgets/address_search_bar.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -24,10 +28,142 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   static const _defaultCenter = LatLng(39.9334, 32.8597); // Ankara
   static const _defaultZoom = 6.0;
 
+  StreamSubscription? _intentDataStreamSubscription;
+
   @override
   void initState() {
     super.initState();
     _getCurrentLocation();
+    _initSharingIntent();
+  }
+
+  void _initSharingIntent() {
+    if (!Platform.isAndroid) return;
+
+    // For sharing images coming from outside the app while the app is in the memory
+    _intentDataStreamSubscription = ReceiveSharingIntent.instance.getMediaStream().listen((List<SharedMediaFile> value) {
+      if (value.isNotEmpty && value.first.type == SharedMediaType.text) {
+        _handleSharedText(value.first.path); // Usually URL comes in path or text depending on plugin version
+      }
+    }, onError: (err) {
+      debugPrint("getIntentDataStream error: $err");
+    });
+
+    // For sharing images coming from outside the app while the app is closed
+    ReceiveSharingIntent.instance.getInitialMedia().then((List<SharedMediaFile> value) {
+      if (value.isNotEmpty && value.first.type == SharedMediaType.text) {
+        _handleSharedText(value.first.path);
+      }
+      ReceiveSharingIntent.instance.reset();
+    });
+  }
+
+  @override
+  void dispose() {
+    _intentDataStreamSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleSharedText(String text) async {
+    final urlRegex = RegExp(r'(https?://[^\s]+)');
+    final match = urlRegex.firstMatch(text);
+    if (match == null) return;
+    
+    final url = match.group(0)!;
+    // Bottom Sheet ile "Çözümleniyor" göster
+    showModalBottomSheet(
+      context: context,
+      isDismissible: false,
+      builder: (context) => const Padding(
+        padding: EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text("Konum çözümleniyor..."),
+          ],
+        ),
+      ),
+    );
+
+    final service = ref.read(geocodingServiceProvider);
+    final result = await service.resolveSharedLink(url);
+    
+    // ignore: use_build_context_synchronously
+    Navigator.pop(context); // Yükleniyor'u kapat
+
+    if (result == null) {
+      // ignore: use_build_context_synchronously
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bu linkten konum bilgisi alınamadı, lütfen adres aramayı deneyin.')),
+      );
+      return;
+    }
+
+    _showLocationOptions(result);
+  }
+
+  void _showLocationOptions(GeocodingResult result) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.location_on, size: 40, color: Color(0xFF6C63FF)),
+                const SizedBox(height: 8),
+                Text(
+                  "Bu konum paylaşıldı:\n${result.displayName}",
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                const Text("Bunu ne olarak kullanmak istersin?"),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _currentLocation = result.location;
+                        });
+                        _mapController.move(result.location, 14.0);
+                        Navigator.pop(context);
+                      },
+                      icon: const Icon(Icons.my_location),
+                      label: const Text("Başlangıç"),
+                    ),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _destination = result.location;
+                        });
+                        _mapController.move(result.location, 14.0);
+                        Navigator.pop(context);
+                      },
+                      icon: const Icon(Icons.flag),
+                      label: const Text("Hedef"),
+                    ),
+                  ],
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("İptal"),
+                )
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _getCurrentLocation() async {
@@ -112,9 +248,18 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: _TopBar(destination: _destination),
+                    child: AddressSearchBar(
+                      currentLocation: _currentLocation,
+                      onResultSelected: (result) {
+                        setState(() {
+                          _destination = result.location;
+                        });
+                        _mapController.move(result.location, 14.0);
+                      },
+                    ),
                   ),
                   const SizedBox(width: 8),
                   _IconBtn(
@@ -151,50 +296,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 }
 
-// ─── Top Bar Widget ─────────────────────────────────────────────────
-class _TopBar extends StatelessWidget {
-  final LatLng? destination;
-  const _TopBar({this.destination});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Hedefe dokunarak nokta bırakın'),
-              duration: Duration(seconds: 2)),
-        );
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: Color.fromRGBO(26, 26, 46, 0.95),
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.3),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.search, color: Colors.white54, size: 20),
-            const SizedBox(width: 10),
-            Text(
-              destination != null
-                  ? '${destination!.latitude.toStringAsFixed(4)}, ${destination!.longitude.toStringAsFixed(4)}'
-                  : 'Haritaya dokunarak hedef seçin',
-              style: const TextStyle(color: Colors.white70, fontSize: 14),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 // ─── Icon Button ─────────────────────────────────────────────────────
 class _IconBtn extends StatelessWidget {
