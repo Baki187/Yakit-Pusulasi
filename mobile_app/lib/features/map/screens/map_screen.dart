@@ -10,6 +10,7 @@ import 'package:mobile_app/core/providers/providers.dart';
 import 'package:mobile_app/features/vehicle/screens/my_vehicles_screen.dart';
 import 'package:mobile_app/features/fuel/screens/fuel_price_screen.dart';
 import 'package:mobile_app/features/map/widgets/address_search_bar.dart';
+import 'package:mobile_app/core/services/geocoding_service.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});

@@ -96,8 +96,7 @@ class _AddressSearchBarState extends ConsumerState<AddressSearchBar> {
     _debounce = Timer(const Duration(milliseconds: 500), () async {
       try {
         final service = ref.read(geocodingServiceProvider);
-        final results = await service.searchAddress(query,
-            currentLocation: widget.currentLocation);
+        final results = await service.searchAddress(query);
         if (mounted) {
           setState(() {
             _results = results;
@@ -177,7 +176,7 @@ class _AddressSearchBarState extends ConsumerState<AddressSearchBar> {
         // Sonuç Listesi
         if (_isExpanded && _results.isNotEmpty)
           Container(
-            margin: const EdgeInsets.top(8),
+            margin: const EdgeInsets.only(top: 8),
             constraints: const BoxConstraints(maxHeight: 250),
             decoration: BoxDecoration(
               color: const Color.fromRGBO(26, 26, 46, 0.95),

@@ -10,12 +10,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
-import java.util.List;import com.yolhesaplayici.exception.RouteNotFoundException;
+import java.util.List;
+import com.yolhesaplayici.exception.RouteNotFoundException;
 import com.yolhesaplayici.exception.OsrmServiceException;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 
 @Slf4j
 @Service
