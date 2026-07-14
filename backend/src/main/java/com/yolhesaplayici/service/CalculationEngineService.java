@@ -181,6 +181,7 @@ public class CalculationEngineService {
                 .estimatedFuelL(totalFuel)
                 .totalCostTL(totalCost)
                 .segments(route.getSegments())
+                .routeGeometry(route.getRouteGeometry())
                 .build();
     }
 }

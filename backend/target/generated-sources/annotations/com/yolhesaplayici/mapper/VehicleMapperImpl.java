@@ -20,8 +20,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-07-14T14:40:13+0300",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.46.100.v20260624-0231, environment: Java 21.0.11 (Eclipse Adoptium)"
+    date = "2026-07-14T15:34:16+0300",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 25.0.2 (Oracle Corporation)"
 )
 @Component
 public class VehicleMapperImpl implements VehicleMapper {
@@ -148,14 +148,14 @@ public class VehicleMapperImpl implements VehicleMapper {
         VehicleSuggestion vehicleSuggestion = new VehicleSuggestion();
 
         vehicleSuggestion.setBrandName( dto.brandName() );
+        vehicleSuggestion.setModelName( dto.modelName() );
+        vehicleSuggestion.setYear( dto.year() );
+        vehicleSuggestion.setEngineInfo( dto.engineInfo() );
+        vehicleSuggestion.setFuelType( dto.fuelType() );
         Map<String, Object> map = dto.consumptionData();
         if ( map != null ) {
             vehicleSuggestion.setConsumptionData( new LinkedHashMap<String, Object>( map ) );
         }
-        vehicleSuggestion.setEngineInfo( dto.engineInfo() );
-        vehicleSuggestion.setFuelType( dto.fuelType() );
-        vehicleSuggestion.setModelName( dto.modelName() );
-        vehicleSuggestion.setYear( dto.year() );
 
         return vehicleSuggestion;
     }

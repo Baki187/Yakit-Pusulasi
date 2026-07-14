@@ -9,7 +9,7 @@ class App extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
-      title: 'Yol Hesaplayıcı',
+      title: 'Yakıt Pusulası',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
       // İlk açılışta araç kayıtlı değilse VehicleSelection, kayıtlıysa Map göster

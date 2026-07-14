@@ -4,7 +4,6 @@ import com.yolhesaplayici.dto.FuelPriceResponseDto;
 import com.yolhesaplayici.dto.FuelPriceUpdateRequestDto;
 import com.yolhesaplayici.dto.VehicleSuggestionResponseDto;
 import com.yolhesaplayici.entity.FuelPrice;
-import com.yolhesaplayici.entity.VehicleSuggestion;
 import com.yolhesaplayici.mapper.FuelPriceMapper;
 import com.yolhesaplayici.mapper.VehicleMapper;
 import com.yolhesaplayici.service.FuelPriceService;
@@ -65,4 +64,3 @@ public class AdminController {
         return ResponseEntity.ok(fuelPriceMapper.toDtoList(updated));
     }
 }
-

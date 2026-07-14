@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import '../../../core/models/models.dart';
 
 class RouteResultScreen extends StatelessWidget {
@@ -28,6 +30,13 @@ class RouteResultScreen extends StatelessWidget {
           children: [
             // Prominent Cost Header Card
             _buildCostHeader(context, hasRoundTrip, primaryColor),
+            const SizedBox(height: 20),
+
+            // Rota Haritası (Polyline)
+            _RouteMiniMap(
+              outboundGeometry: result.outbound.routeGeometry,
+              returnGeometry: result.returnLeg?.routeGeometry ?? [],
+            ),
             const SizedBox(height: 20),
 
             // Vehicle and Fuel rate Details
@@ -343,6 +352,92 @@ class RouteResultScreen extends StatelessWidget {
         const Spacer(),
         Text(value, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
       ],
+    );
+  }
+}
+
+class _RouteMiniMap extends StatelessWidget {
+  final List<LatLng> outboundGeometry;
+  final List<LatLng> returnGeometry;
+
+  const _RouteMiniMap({
+    required this.outboundGeometry,
+    required this.returnGeometry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final allPoints = [...outboundGeometry, ...returnGeometry];
+    if (allPoints.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      height: 220,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: FlutterMap(
+          options: MapOptions(
+            initialCameraFit: CameraFit.coordinates(
+              coordinates: allPoints,
+              padding: const EdgeInsets.all(32),
+            ),
+            interactionOptions: const InteractionOptions(
+              flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+            ),
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'com.yolhesaplayici.mobile_app',
+            ),
+            PolylineLayer(
+              polylines: [
+                if (outboundGeometry.isNotEmpty)
+                  Polyline(
+                    points: outboundGeometry,
+                    color: const Color(0xFF6C63FF),
+                    strokeWidth: 4.5,
+                  ),
+                if (returnGeometry.isNotEmpty)
+                  Polyline(
+                    points: returnGeometry,
+                    color: const Color(0xFF03DAC6),
+                    strokeWidth: 3.5,
+                    pattern: StrokePattern.dashed(segments: const [10, 8]),
+                  ),
+              ],
+            ),
+            MarkerLayer(
+              markers: [
+                if (outboundGeometry.isNotEmpty)
+                  Marker(
+                    point: outboundGeometry.first,
+                    width: 30,
+                    height: 30,
+                    child: const Icon(Icons.my_location, color: Color(0xFF6C63FF), size: 24),
+                  ),
+                if (outboundGeometry.isNotEmpty)
+                  Marker(
+                    point: outboundGeometry.last,
+                    width: 30,
+                    height: 30,
+                    child: const Icon(Icons.location_pin, color: Color(0xFF03DAC6), size: 28),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

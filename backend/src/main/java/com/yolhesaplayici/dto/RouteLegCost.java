@@ -14,4 +14,6 @@ public class RouteLegCost {
     private double estimatedFuelL; // Elektrikli araçlar için kWh'i temsil eder
     private double totalCostTL;
     private List<OsrmSegment> segments;
+    private List<List<Double>> routeGeometry;
 }
+

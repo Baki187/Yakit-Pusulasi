@@ -1,3 +1,5 @@
+import 'package:latlong2/latlong.dart';
+
 class Brand {
   final int id;
   final String name;
@@ -227,6 +229,7 @@ class RouteLegCost {
   final double estimatedFuelL;
   final double totalCostTL;
   final List<OsrmSegment> segments;
+  final List<LatLng> routeGeometry;
 
   const RouteLegCost({
     required this.totalDistanceKm,
@@ -235,6 +238,7 @@ class RouteLegCost {
     required this.estimatedFuelL,
     required this.totalCostTL,
     required this.segments,
+    required this.routeGeometry,
   });
 
   factory RouteLegCost.fromJson(Map<String, dynamic> json) => RouteLegCost(
@@ -246,6 +250,13 @@ class RouteLegCost {
         segments: (json['segments'] as List)
             .map((e) => OsrmSegment.fromJson(e))
             .toList(),
+        routeGeometry: (json['routeGeometry'] as List?)
+                ?.map((e) => LatLng(
+                      (e[1] as num).toDouble(),
+                      (e[0] as num).toDouble(),
+                    ))
+                .toList() ??
+            const [],
       );
 }
 
