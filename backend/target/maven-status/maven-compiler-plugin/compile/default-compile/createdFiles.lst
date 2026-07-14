@@ -5,10 +5,12 @@ com\yolhesaplayici\exception\GlobalExceptionHandler.class
 com\yolhesaplayici\exception\ResourceNotFoundException.class
 com\yolhesaplayici\controller\FuelController.class
 com\yolhesaplayici\controller\GeocodingController.class
+com\yolhesaplayici\mapper\UserVehicleMapperImpl.class
 com\yolhesaplayici\repository\BrandRepository.class
 com\yolhesaplayici\dto\OsrmRouteResponse.class
 com\yolhesaplayici\entity\UserVehicle.class
 com\yolhesaplayici\dto\OsrmSegment.class
+com\yolhesaplayici\dto\TrimResponseDto.class
 com\yolhesaplayici\service\VehicleService.class
 com\yolhesaplayici\exception\RouteNotFoundException.class
 com\yolhesaplayici\dto\RouteLegCost.class
@@ -31,6 +33,8 @@ com\yolhesaplayici\dto\RouteCostResponse$RouteCostResponseBuilder.class
 com\yolhesaplayici\dto\RouteLegCost$RouteLegCostBuilder.class
 com\yolhesaplayici\service\FuelPriceService.class
 com\yolhesaplayici\repository\VehicleSuggestionRepository.class
+com\yolhesaplayici\dto\UserVehicleRequestDto.class
+com\yolhesaplayici\mapper\UserVehicleMapper.class
 com\yolhesaplayici\dto\RouteCostRequest.class
 com\yolhesaplayici\BackendApplication.class
 com\yolhesaplayici\config\CorsConfig.class
@@ -39,6 +43,7 @@ com\yolhesaplayici\dto\OsrmRouteResponse$OsrmRouteResponseBuilder.class
 com\yolhesaplayici\controller\AdminController.class
 com\yolhesaplayici\controller\CalculateController.class
 com\yolhesaplayici\repository\FuelPriceRepository.class
+com\yolhesaplayici\dto\UserVehicleResponseDto.class
 com\yolhesaplayici\service\GeocodingService.class
 com\yolhesaplayici\dto\RouteCostResponse$CombinedCost$CombinedCostBuilder.class
 com\yolhesaplayici\config\RestTemplateConfig.class

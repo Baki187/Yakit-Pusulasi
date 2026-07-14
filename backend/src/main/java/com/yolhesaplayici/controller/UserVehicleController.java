@@ -1,7 +1,11 @@
 package com.yolhesaplayici.controller;
 
+import com.yolhesaplayici.dto.UserVehicleRequestDto;
+import com.yolhesaplayici.dto.UserVehicleResponseDto;
 import com.yolhesaplayici.entity.UserVehicle;
+import com.yolhesaplayici.mapper.UserVehicleMapper;
 import com.yolhesaplayici.service.UserVehicleService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,37 +19,44 @@ import java.util.List;
 public class UserVehicleController {
 
     private final UserVehicleService userVehicleService;
+    private final UserVehicleMapper userVehicleMapper;
 
     /** GET /api/users/{userId}/vehicles */
     @GetMapping
-    public ResponseEntity<List<UserVehicle>> getVehicles(@PathVariable String userId) {
-        return ResponseEntity.ok(userVehicleService.getVehicles(userId));
+    public ResponseEntity<List<UserVehicleResponseDto>> getVehicles(@PathVariable String userId) {
+        List<UserVehicle> vehicles = userVehicleService.getVehicles(userId);
+        return ResponseEntity.ok(userVehicleMapper.toResponseDtoList(vehicles));
     }
 
     /** POST /api/users/{userId}/vehicles */
     @PostMapping
-    public ResponseEntity<UserVehicle> addVehicle(
+    public ResponseEntity<UserVehicleResponseDto> addVehicle(
             @PathVariable String userId,
-            @RequestBody UserVehicle vehicle) {
+            @Valid @RequestBody UserVehicleRequestDto vehicleDto) {
+        UserVehicle vehicle = userVehicleMapper.toEntity(vehicleDto);
+        UserVehicle saved = userVehicleService.addVehicle(userId, vehicle);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(userVehicleService.addVehicle(userId, vehicle));
+                .body(userVehicleMapper.toResponseDto(saved));
     }
 
     /** PUT /api/users/{userId}/vehicles/{id} */
     @PutMapping("/{vehicleId}")
-    public ResponseEntity<UserVehicle> updateVehicle(
+    public ResponseEntity<UserVehicleResponseDto> updateVehicle(
             @PathVariable String userId,
             @PathVariable Long vehicleId,
-            @RequestBody UserVehicle updates) {
-        return ResponseEntity.ok(userVehicleService.updateVehicle(userId, vehicleId, updates));
+            @Valid @RequestBody UserVehicleRequestDto updatesDto) {
+        UserVehicle updates = userVehicleMapper.toEntity(updatesDto);
+        UserVehicle updated = userVehicleService.updateVehicle(userId, vehicleId, updates);
+        return ResponseEntity.ok(userVehicleMapper.toResponseDto(updated));
     }
 
     /** PATCH /api/users/{userId}/vehicles/{id}/primary */
     @PatchMapping("/{vehicleId}/primary")
-    public ResponseEntity<UserVehicle> setPrimary(
+    public ResponseEntity<UserVehicleResponseDto> setPrimary(
             @PathVariable String userId,
             @PathVariable Long vehicleId) {
-        return ResponseEntity.ok(userVehicleService.setPrimary(userId, vehicleId));
+        UserVehicle updated = userVehicleService.setPrimary(userId, vehicleId);
+        return ResponseEntity.ok(userVehicleMapper.toResponseDto(updated));
     }
 
     /** DELETE /api/users/{userId}/vehicles/{id} */
