@@ -1,7 +1,13 @@
 package com.yolhesaplayici.controller;
 
+import com.yolhesaplayici.dto.FuelPriceResponseDto;
+import com.yolhesaplayici.dto.FuelPriceUpdateRequestDto;
 import com.yolhesaplayici.dto.VehicleSuggestionResponseDto;
+import com.yolhesaplayici.entity.FuelPrice;
+import com.yolhesaplayici.entity.VehicleSuggestion;
+import com.yolhesaplayici.mapper.FuelPriceMapper;
 import com.yolhesaplayici.mapper.VehicleMapper;
+import com.yolhesaplayici.service.FuelPriceService;
 import com.yolhesaplayici.service.VehicleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +23,8 @@ public class AdminController {
 
     private final VehicleService vehicleService;
     private final VehicleMapper vehicleMapper;
+    private final FuelPriceService fuelPriceService;
+    private final FuelPriceMapper fuelPriceMapper;
 
     /** GET /api/admin/suggestions */
     @GetMapping("/suggestions")
@@ -41,4 +49,20 @@ public class AdminController {
         String note = body != null ? body.get("adminNote") : null;
         return ResponseEntity.ok(vehicleMapper.toSuggestionDto(vehicleService.rejectSuggestion(id, note)));
     }
+
+    /** PUT /api/admin/fuel/prices */
+    @PutMapping("/fuel/prices")
+    public ResponseEntity<List<FuelPriceResponseDto>> updateFuelPrices(
+            @RequestBody List<FuelPriceUpdateRequestDto> dtos) {
+        List<FuelPrice> updated = fuelPriceService.updateFuelPrices(dtos);
+        return ResponseEntity.ok(fuelPriceMapper.toDtoList(updated));
+    }
+
+    /** POST /api/admin/fuel/prices/sync */
+    @PostMapping("/fuel/prices/sync")
+    public ResponseEntity<List<FuelPriceResponseDto>> syncFuelPrices() {
+        List<FuelPrice> updated = fuelPriceService.syncFuelPricesManual();
+        return ResponseEntity.ok(fuelPriceMapper.toDtoList(updated));
+    }
 }
+

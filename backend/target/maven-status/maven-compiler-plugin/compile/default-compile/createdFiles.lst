@@ -9,6 +9,7 @@ com\yolhesaplayici\controller\FuelController.class
 com\yolhesaplayici\controller\GeocodingController.class
 com\yolhesaplayici\mapper\UserVehicleMapperImpl.class
 com\yolhesaplayici\repository\BrandRepository.class
+com\yolhesaplayici\dto\FuelPriceUpdateRequestDto.class
 com\yolhesaplayici\dto\OsrmRouteResponse.class
 com\yolhesaplayici\entity\UserVehicle.class
 com\yolhesaplayici\dto\OsrmSegment.class
