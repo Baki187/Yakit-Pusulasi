@@ -1,7 +1,6 @@
 package com.yolhesaplayici.controller;
 
 import com.yolhesaplayici.dto.VehicleSuggestionResponseDto;
-import com.yolhesaplayici.entity.VehicleSuggestion;
 import com.yolhesaplayici.mapper.VehicleMapper;
 import com.yolhesaplayici.service.VehicleService;
 import lombok.RequiredArgsConstructor;
@@ -43,4 +42,3 @@ public class AdminController {
         return ResponseEntity.ok(vehicleMapper.toSuggestionDto(vehicleService.rejectSuggestion(id, note)));
     }
 }
-
