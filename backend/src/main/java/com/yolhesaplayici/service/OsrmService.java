@@ -33,7 +33,7 @@ public class OsrmService {
                 startLon, startLat, endLon, endLat);
         try {
             HttpHeaders headers = new HttpHeaders();
-            headers.set("User-Agent", "Menzilim/1.0 (yolhesaplayici backend)");
+            headers.set("User-Agent", "YakitPusulasi/1.0 (yakit pusulasi backend)");
             HttpEntity<Void> entity = new HttpEntity<>(headers);
 
             ResponseEntity<JsonNode> response = restTemplate.exchange(url, HttpMethod.GET, entity, JsonNode.class);

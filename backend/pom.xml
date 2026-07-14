@@ -14,8 +14,8 @@
     <groupId>com.yolhesaplayici</groupId>
     <artifactId>backend</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <name>YolHesaplayici Backend</name>
-    <description>Yakıt Maliyet Hesaplayıcı — Spring Boot REST API</description>
+    <name>Yakit Pusulasi Backend</name>
+    <description>Yakit Pusulasi — Spring Boot REST API</description>
 
     <properties>
         <java.version>17</java.version>

@@ -16,8 +16,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-07-14T11:06:54+0300",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 25.0.2 (Oracle Corporation)"
+    date = "2026-07-14T11:37:36+0300",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.46.100.v20260624-0231, environment: Java 21.0.11 (Eclipse Adoptium)"
 )
 @Component
 public class UserVehicleMapperImpl implements UserVehicleMapper {
@@ -31,9 +31,9 @@ public class UserVehicleMapperImpl implements UserVehicleMapper {
         UserVehicle userVehicle = new UserVehicle();
 
         userVehicle.setTrim( userVehicleRequestDtoToTrim( dto ) );
-        userVehicle.setNickname( dto.nickname() );
         userVehicle.setActiveFuelType( dto.activeFuelType() );
         userVehicle.setCustomFuelPrice( dto.customFuelPrice() );
+        userVehicle.setNickname( dto.nickname() );
 
         return userVehicle;
     }

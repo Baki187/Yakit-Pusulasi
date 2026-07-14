@@ -64,7 +64,7 @@ public class GeocodingService {
 
     private HttpEntity<String> getHeaders() {
         HttpHeaders headers = new HttpHeaders();
-        headers.set("User-Agent", "Menzilim/1.0");
+        headers.set("User-Agent", "YakitPusulasi/1.0");
         return new HttpEntity<>(headers);
     }
 
