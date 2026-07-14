@@ -98,6 +98,10 @@ class UserVehicle {
   final String activeFuelType;
   final double? customFuelPrice;
   final bool isPrimary;
+  final String? brandName;
+  final String? modelName;
+  final String? trimName;
+  final int? year;
 
   const UserVehicle({
     required this.id,
@@ -106,6 +110,10 @@ class UserVehicle {
     required this.activeFuelType,
     this.customFuelPrice,
     required this.isPrimary,
+    this.brandName,
+    this.modelName,
+    this.trimName,
+    this.year,
   });
 
   factory UserVehicle.fromJson(Map<String, dynamic> json) => UserVehicle(
@@ -115,7 +123,34 @@ class UserVehicle {
         activeFuelType: json['activeFuelType'] as String,
         customFuelPrice: (json['customFuelPrice'] as num?)?.toDouble(),
         isPrimary: json['isPrimary'] as bool? ?? false,
+        brandName: json['trim']?['brandName'] as String?,
+        modelName: json['trim']?['modelName'] as String?,
+        trimName: json['trim']?['trimName'] as String?,
+        year: json['trim']?['year'] as int?,
       );
+
+  String get displayName {
+    if (nickname != null && nickname!.isNotEmpty) {
+      return nickname!;
+    }
+    if (brandName != null && modelName != null) {
+      final yearStr = year != null ? ' ($year)' : '';
+      return '$brandName $modelName$yearStr';
+    }
+    return 'Araç #$id';
+  }
+
+  String get subDetails {
+    final parts = <String>[];
+    if (brandName != null && modelName != null && nickname != null && nickname!.isNotEmpty) {
+      final yearStr = year != null ? ' ($year)' : '';
+      parts.add('$brandName $modelName$yearStr');
+    }
+    if (trimName != null && trimName!.isNotEmpty) {
+      parts.add(trimName!);
+    }
+    return parts.join(' • ');
+  }
 }
 
 class FuelPrice {
@@ -140,4 +175,123 @@ class FuelPrice {
   }
 
   String get unit => fuelType == 'electric' ? '₺/kWh' : '₺/L';
+}
+
+class RouteCostRequest {
+  final double originLat;
+  final double originLon;
+  final double destinationLat;
+  final double destinationLon;
+  final int trimId;
+  final String activeFuelType;
+  final double? customFuelPrice;
+  final bool roundTrip;
+
+  const RouteCostRequest({
+    required this.originLat,
+    required this.originLon,
+    required this.destinationLat,
+    required this.destinationLon,
+    required this.trimId,
+    required this.activeFuelType,
+    this.customFuelPrice,
+    required this.roundTrip,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'origin': {'lat': originLat, 'lon': originLon},
+        'destination': {'lat': destinationLat, 'lon': destinationLon},
+        'trimId': trimId,
+        'activeFuelType': activeFuelType,
+        if (customFuelPrice != null) 'customFuelPrice': customFuelPrice,
+        'roundTrip': roundTrip,
+      };
+}
+
+class OsrmSegment {
+  final String type;
+  final double distanceKm;
+
+  const OsrmSegment({required this.type, required this.distanceKm});
+
+  factory OsrmSegment.fromJson(Map<String, dynamic> json) => OsrmSegment(
+        type: json['type'] as String,
+        distanceKm: (json['distanceKm'] as num).toDouble(),
+      );
+}
+
+class RouteLegCost {
+  final double totalDistanceKm;
+  final double cityKm;
+  final double highwayKm;
+  final double estimatedFuelL;
+  final double totalCostTL;
+  final List<OsrmSegment> segments;
+
+  const RouteLegCost({
+    required this.totalDistanceKm,
+    required this.cityKm,
+    required this.highwayKm,
+    required this.estimatedFuelL,
+    required this.totalCostTL,
+    required this.segments,
+  });
+
+  factory RouteLegCost.fromJson(Map<String, dynamic> json) => RouteLegCost(
+        totalDistanceKm: (json['totalDistanceKm'] as num).toDouble(),
+        cityKm: (json['cityKm'] as num).toDouble(),
+        highwayKm: (json['highwayKm'] as num).toDouble(),
+        estimatedFuelL: (json['estimatedFuelL'] as num).toDouble(),
+        totalCostTL: (json['totalCostTL'] as num).toDouble(),
+        segments: (json['segments'] as List)
+            .map((e) => OsrmSegment.fromJson(e))
+            .toList(),
+      );
+}
+
+class CombinedCost {
+  final double totalDistanceKm;
+  final double estimatedFuelL;
+  final double totalCostTL;
+
+  const CombinedCost({
+    required this.totalDistanceKm,
+    required this.estimatedFuelL,
+    required this.totalCostTL,
+  });
+
+  factory CombinedCost.fromJson(Map<String, dynamic> json) => CombinedCost(
+        totalDistanceKm: (json['totalDistanceKm'] as num).toDouble(),
+        estimatedFuelL: (json['estimatedFuelL'] as num).toDouble(),
+        totalCostTL: (json['totalCostTL'] as num).toDouble(),
+      );
+}
+
+class RouteCostResponse {
+  final RouteLegCost outbound;
+  final RouteLegCost? returnLeg;
+  final CombinedCost? combined;
+  final double fuelPriceUsed;
+  final String fuelPriceSource;
+
+  const RouteCostResponse({
+    required this.outbound,
+    this.returnLeg,
+    this.combined,
+    required this.fuelPriceUsed,
+    required this.fuelPriceSource,
+  });
+
+  factory RouteCostResponse.fromJson(Map<String, dynamic> json) =>
+      RouteCostResponse(
+        outbound: RouteLegCost.fromJson(json['outbound']),
+        returnLeg: json['returnLeg'] != null
+            ? RouteLegCost.fromJson(json['returnLeg'])
+            : null,
+        combined: json['combined'] != null
+            ? CombinedCost.fromJson(json['combined'])
+            : null,
+        fuelPriceUsed: (json['fuelPriceUsed'] as num).toDouble(),
+        fuelPriceSource: json['fuelPriceSource'] as String,
+      );
 }

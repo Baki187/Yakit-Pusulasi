@@ -158,16 +158,18 @@ class _VehicleCard extends StatelessWidget {
                                     color: Color(0xFF6C63FF), fontSize: 10)),
                           ),
                         Text(
-                          vehicle.nickname ?? 'Araç #${vehicle.id}',
+                          vehicle.displayName,
                           style: const TextStyle(
                               fontWeight: FontWeight.w600, fontSize: 15),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(_fuelLabel(vehicle.activeFuelType),
-                        style: const TextStyle(
-                            color: Colors.white54, fontSize: 13)),
+                    Text(
+                      '${_fuelLabel(vehicle.activeFuelType)}${vehicle.subDetails.isNotEmpty ? ' • ${vehicle.subDetails}' : ''}',
+                      style: const TextStyle(
+                          color: Colors.white54, fontSize: 13),
+                    ),
                   ],
                 ),
               ),

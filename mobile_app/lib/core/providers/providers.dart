@@ -6,6 +6,7 @@ import '../services/geocoding_service.dart';
 final vehicleRepositoryProvider = Provider((_) => VehicleRepository());
 final fuelRepositoryProvider = Provider((_) => FuelRepository());
 final geocodingServiceProvider = Provider((_) => GeocodingService());
+final calculationRepositoryProvider = Provider((_) => CalculationRepository());
 
 // ─── Brand List ─────────────────────────────────────────────────────
 final brandsProvider = FutureProvider<List<Brand>>((ref) {

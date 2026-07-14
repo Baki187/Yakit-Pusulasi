@@ -1,0 +1,348 @@
+import 'package:flutter/material.dart';
+import '../../../core/models/models.dart';
+
+class RouteResultScreen extends StatelessWidget {
+  final RouteCostResponse result;
+  final String brandAndModel;
+
+  const RouteResultScreen({
+    super.key,
+    required this.result,
+    required this.brandAndModel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasRoundTrip = result.returnLeg != null && result.combined != null;
+    final primaryColor = const Color(0xFF6C63FF);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Maliyet Detayları'),
+        elevation: 0,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Prominent Cost Header Card
+            _buildCostHeader(context, hasRoundTrip, primaryColor),
+            const SizedBox(height: 20),
+
+            // Vehicle and Fuel rate Details
+            _buildDetailsCard(context),
+            const SizedBox(height: 24),
+
+            if (hasRoundTrip) ...[
+              // Gidiş-Dönüş Kırılımları
+              DefaultTabController(
+                length: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Güzergah Detayları',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white70,
+                          ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF16162E),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: TabBar(
+                        indicator: BoxDecoration(
+                          color: primaryColor,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        labelColor: Colors.white,
+                        unselectedLabelColor: Colors.white54,
+                        dividerColor: Colors.transparent,
+                        tabs: const [
+                          Tab(text: 'Toplam'),
+                          Tab(text: 'Gidiş'),
+                          Tab(text: 'Dönüş'),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 280,
+                      child: TabBarView(
+                        children: [
+                          _buildLegCostDetails(
+                            context,
+                            distanceKm: result.combined!.totalDistanceKm,
+                            estimatedFuel: result.combined!.estimatedFuelL,
+                            totalCost: result.combined!.totalCostTL,
+                            cityKm: result.outbound.cityKm + result.returnLeg!.cityKm,
+                            highwayKm: result.outbound.highwayKm + result.returnLeg!.highwayKm,
+                          ),
+                          _buildLegCostDetails(
+                            context,
+                            distanceKm: result.outbound.totalDistanceKm,
+                            estimatedFuel: result.outbound.estimatedFuelL,
+                            totalCost: result.outbound.totalCostTL,
+                            cityKm: result.outbound.cityKm,
+                            highwayKm: result.outbound.highwayKm,
+                          ),
+                          _buildLegCostDetails(
+                            context,
+                            distanceKm: result.returnLeg!.totalDistanceKm,
+                            estimatedFuel: result.returnLeg!.estimatedFuelL,
+                            totalCost: result.returnLeg!.totalCostTL,
+                            cityKm: result.returnLeg!.cityKm,
+                            highwayKm: result.returnLeg!.highwayKm,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ] else ...[
+              // Tek Yön Detayları
+              Text(
+                'Güzergah Detayları',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white70,
+                    ),
+              ),
+              const SizedBox(height: 12),
+              _buildLegCostDetails(
+                context,
+                distanceKm: result.outbound.totalDistanceKm,
+                estimatedFuel: result.outbound.estimatedFuelL,
+                totalCost: result.outbound.totalCostTL,
+                cityKm: result.outbound.cityKm,
+                highwayKm: result.outbound.highwayKm,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCostHeader(BuildContext context, bool hasRoundTrip, Color primaryColor) {
+    final totalCost = hasRoundTrip ? result.combined!.totalCostTL : result.outbound.totalCostTL;
+    final totalDistance = hasRoundTrip ? result.combined!.totalDistanceKm : result.outbound.totalDistanceKm;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            primaryColor.withOpacity(0.85),
+            primaryColor.withOpacity(0.4),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: primaryColor.withOpacity(0.25),
+            blurRadius: 15,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'TAHMİNİ YOL MALİYETİ',
+            style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '₺${totalCost.toStringAsFixed(2)}',
+            style: const TextStyle(color: Colors.white, fontSize: 42, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.black26,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              'Toplam Mesafe: ${totalDistance.toStringAsFixed(1)} km',
+              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailsCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF16162E),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.04)),
+      ),
+      child: Column(
+        children: [
+          _buildDetailRow(
+            icon: Icons.directions_car,
+            label: 'Araç Bilgisi',
+            value: brandAndModel,
+          ),
+          const Divider(color: Colors.white12, height: 24),
+          _buildDetailRow(
+            icon: Icons.local_gas_station,
+            label: 'Yakıt Birim Fiyatı',
+            value: '₺${result.fuelPriceUsed.toStringAsFixed(2)} / L (veya kWh)',
+          ),
+          const Divider(color: Colors.white12, height: 24),
+          _buildDetailRow(
+            icon: Icons.info_outline,
+            label: 'Fiyat Kaynağı',
+            value: result.fuelPriceSource == 'custom' ? 'Kullanıcı Girişi' : 'Güncel API',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegCostDetails(
+    BuildContext context, {
+    required double distanceKm,
+    required double estimatedFuel,
+    required double totalCost,
+    required double cityKm,
+    required double highwayKm,
+  }) {
+    final cityRatio = distanceKm > 0 ? (cityKm / distanceKm) : 0.0;
+    final highwayRatio = distanceKm > 0 ? (highwayKm / distanceKm) : 0.0;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF16162E),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.04)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Stat Items Row
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildStatItem('Tüketim', '${estimatedFuel.toStringAsFixed(1)} L/kWh'),
+              _buildStatItem('Mesafe', '${distanceKm.toStringAsFixed(1)} km'),
+              _buildStatItem('Maliyet', '₺${totalCost.toStringAsFixed(2)}'),
+            ],
+          ),
+          const SizedBox(height: 24),
+
+          // Visual Segment Ratio Bar
+          const Text(
+            'Yol Dağılım Oranı',
+            style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              height: 12,
+              child: Row(
+                children: [
+                  if (cityKm > 0)
+                    Expanded(
+                      flex: (cityKm * 1000).round(),
+                      child: Container(color: const Color(0xFF03DAC6)),
+                    ),
+                  if (highwayKm > 0)
+                    Expanded(
+                      flex: (highwayKm * 1000).round(),
+                      child: Container(color: const Color(0xFF6C63FF)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // Ratio Legends
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF03DAC6),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Şehir İçi: ${cityKm.toStringAsFixed(1)} km (%${(cityRatio * 100).toStringAsFixed(0)})',
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF6C63FF),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Şehir Dışı: ${highwayKm.toStringAsFixed(1)} km (%${(highwayRatio * 100).toStringAsFixed(0)})',
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatItem(String label, String value) {
+    return Column(
+      children: [
+        Text(label, style: const TextStyle(color: Colors.white38, fontSize: 12)),
+        const SizedBox(height: 6),
+        Text(value, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+      ],
+    );
+  }
+
+  Widget _buildDetailRow({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: const Color(0xFF6C63FF)),
+        const SizedBox(width: 12),
+        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 14)),
+        const Spacer(),
+        Text(value, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+      ],
+    );
+  }
+}

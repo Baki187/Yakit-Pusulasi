@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/models/models.dart';
+import '../../../core/providers/providers.dart';
+import 'route_result_screen.dart';
 
 /// Yakıt fiyatı onay/düzenleme ekranı.
 /// Hesaplama isteği göndermeden önce kullanıcı yakıt fiyatını
 /// API'dan gelen değerle bırakabilir veya özel fiyat girebilir.
-class FuelPriceScreen extends StatefulWidget {
+class FuelPriceScreen extends ConsumerStatefulWidget {
   final LatLng origin;
   final LatLng destination;
   final UserVehicle vehicle;
@@ -20,10 +23,10 @@ class FuelPriceScreen extends StatefulWidget {
   });
 
   @override
-  State<FuelPriceScreen> createState() => _FuelPriceScreenState();
+  ConsumerState<FuelPriceScreen> createState() => _FuelPriceScreenState();
 }
 
-class _FuelPriceScreenState extends State<FuelPriceScreen> {
+class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
   final _priceController = TextEditingController();
   bool _useCustomPrice = false;
   bool _calculating = false;
@@ -62,6 +65,8 @@ class _FuelPriceScreenState extends State<FuelPriceScreen> {
                       '${widget.destination.latitude.toStringAsFixed(4)}, ${widget.destination.longitude.toStringAsFixed(4)}'),
                   _InfoRow(Icons.swap_horiz, 'Tip',
                       widget.roundTrip ? 'Gidiş-Dönüş' : 'Tek Yön'),
+                  _InfoRow(Icons.local_gas_station, 'Araç',
+                      widget.vehicle.displayName),
                   _InfoRow(Icons.local_gas_station, 'Yakıt',
                       _fuelLabel(widget.vehicle.activeFuelType)),
                 ],
@@ -120,16 +125,51 @@ class _FuelPriceScreenState extends State<FuelPriceScreen> {
 
   Future<void> _calculate() async {
     setState(() => _calculating = true);
-    // TODO: Faz 3'te OSRM hesaplama servisi buraya eklenecek
-    await Future.delayed(const Duration(seconds: 1));
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Hesaplama motoru Faz 3\'te eklenecek (OSRM)'),
-          backgroundColor: Color(0xFF6C63FF),
-        ),
+    try {
+      final customPriceText = _priceController.text.trim();
+      double? customPrice;
+      if (_useCustomPrice && customPriceText.isNotEmpty) {
+        customPrice = double.tryParse(customPriceText.replaceAll(',', '.'));
+      }
+
+      final request = RouteCostRequest(
+        originLat: widget.origin.latitude,
+        originLon: widget.origin.longitude,
+        destinationLat: widget.destination.latitude,
+        destinationLon: widget.destination.longitude,
+        trimId: widget.vehicle.trimId,
+        activeFuelType: widget.vehicle.activeFuelType,
+        customFuelPrice: customPrice,
+        roundTrip: widget.roundTrip,
       );
-      setState(() => _calculating = false);
+
+      final repo = ref.read(calculationRepositoryProvider);
+      final response = await repo.calculateRouteCost(request);
+
+      if (mounted) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => RouteResultScreen(
+              result: response,
+              brandAndModel: widget.vehicle.displayName,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hesaplama başarısız oldu: $e'),
+            backgroundColor: Colors.red[700],
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _calculating = false);
+      }
     }
   }
 

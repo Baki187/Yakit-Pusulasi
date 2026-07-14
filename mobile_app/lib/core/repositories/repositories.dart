@@ -40,7 +40,7 @@ class VehicleRepository {
   }) async {
     final userId = UserIdentityService.userId;
     final res = await _dio.post('/api/users/$userId/vehicles', data: {
-      'trim': {'id': trimId},
+      'trimId': trimId,
       'activeFuelType': activeFuelType,
       if (nickname != null) 'nickname': nickname,
       if (customFuelPrice != null) 'customFuelPrice': customFuelPrice,
@@ -66,5 +66,14 @@ class FuelRepository {
   Future<List<FuelPrice>> getFuelPrices() async {
     final res = await _dio.get('/api/fuel/prices');
     return (res.data as List).map((e) => FuelPrice.fromJson(e)).toList();
+  }
+}
+
+class CalculationRepository {
+  final Dio _dio = ApiClient.instance;
+
+  Future<RouteCostResponse> calculateRouteCost(RouteCostRequest request) async {
+    final res = await _dio.post('/api/calculate/route-cost', data: request.toJson());
+    return RouteCostResponse.fromJson(res.data);
   }
 }
