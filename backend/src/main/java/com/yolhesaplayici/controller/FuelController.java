@@ -1,6 +1,7 @@
 package com.yolhesaplayici.controller;
 
-import com.yolhesaplayici.entity.FuelPrice;
+import com.yolhesaplayici.dto.FuelPriceResponseDto;
+import com.yolhesaplayici.mapper.FuelPriceMapper;
 import com.yolhesaplayici.service.FuelPriceService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,16 +15,18 @@ import java.util.List;
 public class FuelController {
 
     private final FuelPriceService fuelPriceService;
+    private final FuelPriceMapper fuelPriceMapper;
 
     /** GET /api/fuel/prices */
     @GetMapping("/prices")
-    public ResponseEntity<List<FuelPrice>> getAllPrices() {
-        return ResponseEntity.ok(fuelPriceService.getAllPrices());
+    public ResponseEntity<List<FuelPriceResponseDto>> getAllPrices() {
+        return ResponseEntity.ok(fuelPriceMapper.toDtoList(fuelPriceService.getAllPrices()));
     }
 
     /** GET /api/fuel/prices/{type} */
     @GetMapping("/prices/{type}")
-    public ResponseEntity<FuelPrice> getPriceByType(@PathVariable String type) {
-        return ResponseEntity.ok(fuelPriceService.getPriceByType(type));
+    public ResponseEntity<FuelPriceResponseDto> getPriceByType(@PathVariable String type) {
+        return ResponseEntity.ok(fuelPriceMapper.toDto(fuelPriceService.getPriceByType(type)));
     }
 }
+

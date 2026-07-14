@@ -1,5 +1,7 @@
 com\yolhesaplayici\service\FuelTypeValidator.class
 com\yolhesaplayici\dto\RouteCostRequest$Coordinate.class
+com\yolhesaplayici\dto\VehicleSuggestionRequestDto.class
+com\yolhesaplayici\mapper\FuelPriceMapperImpl.class
 com\yolhesaplayici\controller\UserVehicleController.class
 com\yolhesaplayici\exception\GlobalExceptionHandler.class
 com\yolhesaplayici\exception\ResourceNotFoundException.class
@@ -10,6 +12,8 @@ com\yolhesaplayici\repository\BrandRepository.class
 com\yolhesaplayici\dto\OsrmRouteResponse.class
 com\yolhesaplayici\entity\UserVehicle.class
 com\yolhesaplayici\dto\OsrmSegment.class
+com\yolhesaplayici\dto\TrimDetailResponseDto.class
+com\yolhesaplayici\dto\VehicleSuggestionResponseDto.class
 com\yolhesaplayici\dto\TrimResponseDto.class
 com\yolhesaplayici\service\VehicleService.class
 com\yolhesaplayici\exception\RouteNotFoundException.class
@@ -25,12 +29,16 @@ com\yolhesaplayici\service\UserVehicleService.class
 com\yolhesaplayici\dto\RouteCostResponse.class
 com\yolhesaplayici\exception\OsrmServiceException.class
 com\yolhesaplayici\entity\VehicleSuggestion.class
+com\yolhesaplayici\mapper\VehicleMapper.class
 com\yolhesaplayici\dto\RouteCostResponse$CombinedCost.class
 com\yolhesaplayici\repository\TrimRepository.class
 com\yolhesaplayici\service\GeocodingService$1.class
 com\yolhesaplayici\entity\Brand.class
+com\yolhesaplayici\dto\BrandResponseDto.class
+com\yolhesaplayici\dto\FuelPriceResponseDto.class
 com\yolhesaplayici\dto\RouteCostResponse$RouteCostResponseBuilder.class
 com\yolhesaplayici\dto\RouteLegCost$RouteLegCostBuilder.class
+com\yolhesaplayici\mapper\VehicleMapperImpl.class
 com\yolhesaplayici\service\FuelPriceService.class
 com\yolhesaplayici\repository\VehicleSuggestionRepository.class
 com\yolhesaplayici\dto\UserVehicleRequestDto.class
@@ -46,6 +54,8 @@ com\yolhesaplayici\repository\FuelPriceRepository.class
 com\yolhesaplayici\dto\UserVehicleResponseDto.class
 com\yolhesaplayici\service\GeocodingService.class
 com\yolhesaplayici\dto\RouteCostResponse$CombinedCost$CombinedCostBuilder.class
+com\yolhesaplayici\dto\CarModelResponseDto.class
+com\yolhesaplayici\mapper\FuelPriceMapper.class
 com\yolhesaplayici\config\RestTemplateConfig.class
 com\yolhesaplayici\entity\Trim.class
 com\yolhesaplayici\service\CalculationEngineService.class

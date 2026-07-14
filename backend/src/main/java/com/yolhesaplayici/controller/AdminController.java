@@ -1,6 +1,8 @@
 package com.yolhesaplayici.controller;
 
+import com.yolhesaplayici.dto.VehicleSuggestionResponseDto;
 import com.yolhesaplayici.entity.VehicleSuggestion;
+import com.yolhesaplayici.mapper.VehicleMapper;
 import com.yolhesaplayici.service.VehicleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,28 +17,30 @@ import java.util.Map;
 public class AdminController {
 
     private final VehicleService vehicleService;
+    private final VehicleMapper vehicleMapper;
 
     /** GET /api/admin/suggestions */
     @GetMapping("/suggestions")
-    public ResponseEntity<List<VehicleSuggestion>> getPendingSuggestions() {
-        return ResponseEntity.ok(vehicleService.getPendingSuggestions());
+    public ResponseEntity<List<VehicleSuggestionResponseDto>> getPendingSuggestions() {
+        return ResponseEntity.ok(vehicleMapper.toSuggestionDtoList(vehicleService.getPendingSuggestions()));
     }
 
     /** PUT /api/admin/suggestions/{id}/approve */
     @PutMapping("/suggestions/{id}/approve")
-    public ResponseEntity<VehicleSuggestion> approve(
+    public ResponseEntity<VehicleSuggestionResponseDto> approve(
             @PathVariable Long id,
             @RequestBody(required = false) Map<String, String> body) {
         String note = body != null ? body.get("adminNote") : null;
-        return ResponseEntity.ok(vehicleService.approveSuggestion(id, note));
+        return ResponseEntity.ok(vehicleMapper.toSuggestionDto(vehicleService.approveSuggestion(id, note)));
     }
 
     /** PUT /api/admin/suggestions/{id}/reject */
     @PutMapping("/suggestions/{id}/reject")
-    public ResponseEntity<VehicleSuggestion> reject(
+    public ResponseEntity<VehicleSuggestionResponseDto> reject(
             @PathVariable Long id,
             @RequestBody(required = false) Map<String, String> body) {
         String note = body != null ? body.get("adminNote") : null;
-        return ResponseEntity.ok(vehicleService.rejectSuggestion(id, note));
+        return ResponseEntity.ok(vehicleMapper.toSuggestionDto(vehicleService.rejectSuggestion(id, note)));
     }
 }
+
