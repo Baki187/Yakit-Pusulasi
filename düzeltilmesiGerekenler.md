@@ -2,26 +2,11 @@
 
 Proje analizinde (13.11.2026) tespit edilen sorunlar. Öncelik sırasına göre dizilmiştir.
 
-> 02.12.2026: Çözülen maddeler (2 Flyway silme riski, 3 korumasız admin endpoint'leri, 7 araç erişim kontrolü, 11 güncel olmayan not dosyası) listeden çıkarıldı. Diğer maddelerin numaraları değiştirilmedi.
-
----
-
-## 🔴 Yüksek Öncelik
-
-### 1. Paylaşılan link çözümlemesinde `m.find()` hatası
-- **Dosya:** `backend/src/main/java/com/yolhesaplayici/service/GeocodingService.java` → `resolveSharedLink()`
-- **Sorun:** Regex eşleşmesi bulunduktan sonra `if (m.find())` ile `find()` ikinci kez çağrılıyor. İkinci çağrı bir *sonraki* eşleşmeyi aradığı için `false` dönüyor.
-- **Sonuç:** Google Maps linklerindeki `!3d…!4d…` ve `@lat,lon` formatları hiç çalışmıyor; yalnızca `?q=lat,lon` formatı çalışıyor. Diğer linkler ya `/place/` fallback'ine düşüyor ya da boş sonuç dönüyor.
-- **Çözüm önerisi:** Her pattern için `find()`'ı bir kez çağırıp sonucu bir boolean değişkende tutmak.
+> 02.12.2026: Çözülen maddeler (1 Google Maps link hatası, 2 Flyway silme riski, 3 korumasız admin endpoint'leri, 4 PHEV hesabı, 7 araç erişim kontrolü, 11 güncel olmayan not dosyası) listeden çıkarıldı. Diğer maddelerin numaraları değiştirilmedi.
 
 ---
 
 ## 🟠 Orta Öncelik
-
-### 4. PHEV menzil aşımı hesabı eksik
-- **Dosya:** `backend/src/main/java/com/yolhesaplayici/service/CalculationEngineService.java` → `calculateLegCost()`
-- **Sorun:** PHEV elektrik modunda menzil aşıldığında `else` dalı ile `if` dalı aynı hesabı yapıyor; hesaplanan `electricRatio`/`petrolRatio` değerleri kullanılmıyor. Menzil aşan kısım benzin fiyatıyla ayrı fiyatlanmıyor.
-- **Çözüm önerisi:** Menzil sonrası kısmı benzin tüketimi ve benzin fiyatı ile ayrı hesaplamak (gerekirse PHEV trim'leri için ayrı benzin tüketim kolonu eklemek).
 
 ### 5. `osrm.base-url` ayarı kullanılmıyor
 - **Dosya:** `backend/src/main/java/com/yolhesaplayici/service/OsrmService.java`
