@@ -15,12 +15,15 @@ public class RouteCostResponse {
     private String fuelPriceSource; // "api" veya "custom"
     private LocalDateTime fuelPriceUpdatedAt; // "api" kaynağında fiyatın son güncellenme zamanı (custom ise null)
     private boolean fuelPriceStale;           // true ise kullanılan API fiyatı güncel değil
+    private Double petrolPriceUsed;           // Yalnızca PHEV elektrik modu: menzil sonrası benzin için kullanılan fiyat
     
     @Data
     @Builder
     public static class CombinedCost {
         private double totalDistanceKm;
         private double estimatedFuelL; // Veya kWh
+        private Double electricKwh;    // Yalnızca PHEV elektrik modu
+        private Double petrolL;        // Yalnızca PHEV elektrik modu
         private double totalCostTL;
     }
 }

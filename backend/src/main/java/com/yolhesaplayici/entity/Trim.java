@@ -48,6 +48,13 @@ public class Trim {
     @Column(name = "consumption_highway_l_100km", precision = 5, scale = 2)
     private BigDecimal consumptionHighwayL100km;
 
+    /**
+     * Yalnızca PHEV: elektrik modunda tüketim (kWh/100km).
+     * PHEV'lerde consumptionCity/Highway benzin tüketimini (L/100km) tutar.
+     */
+    @Column(name = "consumption_electric_kwh_100km", precision = 5, scale = 2)
+    private BigDecimal consumptionElectricKwh100km;
+
     // BEV ve PHEV için elektrik menzili
     @Column(name = "electric_range_km")
     private Integer electricRangeKm;

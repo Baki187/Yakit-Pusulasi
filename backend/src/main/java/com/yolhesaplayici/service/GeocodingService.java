@@ -14,10 +14,16 @@ import org.springframework.web.client.RestTemplate;
 
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -68,7 +74,8 @@ public class GeocodingService {
         return new HttpEntity<>(headers);
     }
 
-    @Cacheable(value = "geocodeSearch", key = "#query")
+    // Boş sonuç (hata veya eşleşme yok) önbelleğe alınmaz; Nominatim bir kez hata verirse sonraki aramada tekrar denenir.
+    @Cacheable(value = "geocodeSearch", key = "#query", unless = "#result == null || #result.isEmpty()")
     public List<Map<String, Object>> search(String query) {
         throttle();
         String url = "https://nominatim.openstreetmap.org/search?q={query}&format=jsonv2&addressdetails=1&limit=5";
@@ -95,7 +102,7 @@ public class GeocodingService {
         }
     }
 
-    @Cacheable(value = "geocodeReverse", key = "#lat + '_' + #lon")
+    @Cacheable(value = "geocodeReverse", key = "#lat + '_' + #lon", unless = "#result == null || #result.isEmpty()")
     public Map<String, Object> reverse(double lat, double lon) {
         throttle();
         String url = "https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lon}&format=jsonv2&addressdetails=1";
@@ -118,14 +125,30 @@ public class GeocodingService {
         }
     }
 
+    /** Google Maps linklerindeki koordinat biçimleri, öncelik sırasıyla. */
+    private static final List<Pattern> COORDINATE_PATTERNS = List.of(
+            Pattern.compile("!3d(-?\\d+(?:\\.\\d+)?)!4d(-?\\d+(?:\\.\\d+)?)"),     // yer işaretinin kendisi
+            Pattern.compile("@(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)"),         // harita merkezi
+            Pattern.compile("[?&]q=(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)")     // ?q=lat,lon
+    );
+
+    private static final Pattern PLACE_PATTERN = Pattern.compile("/place/([^/?]+)");
+
+    /** Yalnızca bu adreslerdeki kısa linkler için sunucu dışarıya istek atar. */
+    private static final Set<String> SHORT_LINK_HOSTS = Set.of("goo.gl", "maps.app.goo.gl");
+
     public Map<String, Object> resolveSharedLink(String url) {
-        String longUrl = url;
-        
-        // 1. Kısa linkse redirect'i takip et
-        if (url.contains("goo.gl") || url.contains("maps.app.goo.gl")) {
+        Map<String, Object> result = new HashMap<>();
+        if (url == null || url.isBlank()) {
+            return result;
+        }
+        String longUrl = url.trim();
+
+        // 1. Kısa linkse yönlendirmeyi oku (yalnızca goo.gl / maps.app.goo.gl)
+        if (isGoogleShortLink(longUrl)) {
             try {
                 ResponseEntity<String> response = noRedirectRestTemplate.exchange(
-                        url, HttpMethod.GET, getHeaders(), String.class);
+                        longUrl, HttpMethod.GET, getHeaders(), String.class);
                 if (response.getStatusCode().is3xxRedirection()) {
                     URI location = response.getHeaders().getLocation();
                     if (location != null) {
@@ -133,43 +156,27 @@ public class GeocodingService {
                     }
                 }
             } catch (Exception e) {
-                log.warn("Kısa link çözülemedi: " + url, e);
+                log.warn("Kısa link çözülemedi: {}", longUrl, e);
             }
         }
 
-        Map<String, Object> result = new HashMap<>();
-        
-        // 2. Regex ile koordinat ara
-        Pattern p1 = Pattern.compile("!3d(-?\\d+\\.\\d+)!4d(-?\\d+\\.\\d+)");
-        Pattern p2 = Pattern.compile("@(-?\\d+\\.\\d+),(-?\\d+\\.\\d+)");
-        Pattern p3 = Pattern.compile("[?&]q=(-?\\d+\\.\\d+),(-?\\d+\\.\\d+)");
-        
-        Matcher m = p1.matcher(longUrl);
-        if (!m.find()) {
-            m = p2.matcher(longUrl);
-            if (!m.find()) {
-                m = p3.matcher(longUrl);
-            }
-        }
-        
-        if (m.find()) {
-            double lat = Double.parseDouble(m.group(1));
-            double lon = Double.parseDouble(m.group(2));
+        // 2. Linkten koordinat çıkar
+        Optional<double[]> coords = extractCoordinates(longUrl);
+        if (coords.isPresent()) {
+            double lat = coords.get()[0];
+            double lon = coords.get()[1];
             result.put("lat", lat);
             result.put("lon", lon);
-            
-            // Reverse geocode ile adını bul
+
             Map<String, Object> rev = reverse(lat, lon);
             result.put("label", rev.getOrDefault("displayName", "Paylaşılan Konum"));
             return result;
         }
-        
-        // 3. Koordinat yoksa, URL içindeki yer adını arat (Fallback)
-        // Örn: /place/Kadikoy+Moda/...
-        Pattern placePattern = Pattern.compile("/place/([^/]+)/");
-        Matcher placeMatcher = placePattern.matcher(longUrl);
+
+        // 3. Koordinat yoksa linkteki yer adını arat (ör. /place/Kadikoy+Moda/...)
+        Matcher placeMatcher = PLACE_PATTERN.matcher(longUrl);
         if (placeMatcher.find()) {
-            String placeName = placeMatcher.group(1).replace("+", " ");
+            String placeName = URLDecoder.decode(placeMatcher.group(1), StandardCharsets.UTF_8);
             List<Map<String, Object>> searchResults = search(placeName);
             if (!searchResults.isEmpty()) {
                 Map<String, Object> first = searchResults.get(0);
@@ -181,5 +188,39 @@ public class GeocodingService {
         }
 
         return result; // Boş döner
+    }
+
+    /**
+     * Linkteki ilk geçerli koordinatı döner: [lat, lon].
+     * Her desen için find() yalnızca bir kez çağrılır (eski kodda ikinci çağrı eşleşmeyi kaçırıyordu).
+     */
+    static Optional<double[]> extractCoordinates(String url) {
+        for (Pattern pattern : COORDINATE_PATTERNS) {
+            Matcher m = pattern.matcher(url);
+            if (m.find()) {
+                double lat = Double.parseDouble(m.group(1));
+                double lon = Double.parseDouble(m.group(2));
+                if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+                    return Optional.of(new double[]{lat, lon});
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Linkin adresi tam olarak goo.gl veya maps.app.goo.gl mi? ("goo.gl" geçmesi yetmez) */
+    static boolean isGoogleShortLink(String url) {
+        try {
+            URI uri = new URI(url.trim());
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            return scheme != null && host != null
+                    && (scheme.equalsIgnoreCase("https") || scheme.equalsIgnoreCase("http"))
+                    && uri.getPort() == -1
+                    && uri.getUserInfo() == null
+                    && SHORT_LINK_HOSTS.contains(host.toLowerCase(Locale.ROOT));
+        } catch (URISyntaxException e) {
+            return false;
+        }
     }
 }

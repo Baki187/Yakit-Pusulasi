@@ -244,6 +244,10 @@ class RouteLegCost {
   final double cityKm;
   final double highwayKm;
   final double estimatedFuelL;
+
+  /// Yalnızca PHEV elektrik modu: elektrikle (kWh) ve menzil bitince benzinle (L) harcanan
+  final double? electricKwh;
+  final double? petrolL;
   final double totalCostTL;
   final List<OsrmSegment> segments;
   final List<LatLng> routeGeometry;
@@ -253,6 +257,8 @@ class RouteLegCost {
     required this.cityKm,
     required this.highwayKm,
     required this.estimatedFuelL,
+    this.electricKwh,
+    this.petrolL,
     required this.totalCostTL,
     required this.segments,
     required this.routeGeometry,
@@ -263,6 +269,8 @@ class RouteLegCost {
         cityKm: (json['cityKm'] as num).toDouble(),
         highwayKm: (json['highwayKm'] as num).toDouble(),
         estimatedFuelL: (json['estimatedFuelL'] as num).toDouble(),
+        electricKwh: (json['electricKwh'] as num?)?.toDouble(),
+        petrolL: (json['petrolL'] as num?)?.toDouble(),
         totalCostTL: (json['totalCostTL'] as num).toDouble(),
         segments: (json['segments'] as List)
             .map((e) => OsrmSegment.fromJson(e))
@@ -280,17 +288,23 @@ class RouteLegCost {
 class CombinedCost {
   final double totalDistanceKm;
   final double estimatedFuelL;
+  final double? electricKwh; // Yalnızca PHEV elektrik modu
+  final double? petrolL;     // Yalnızca PHEV elektrik modu
   final double totalCostTL;
 
   const CombinedCost({
     required this.totalDistanceKm,
     required this.estimatedFuelL,
+    this.electricKwh,
+    this.petrolL,
     required this.totalCostTL,
   });
 
   factory CombinedCost.fromJson(Map<String, dynamic> json) => CombinedCost(
         totalDistanceKm: (json['totalDistanceKm'] as num).toDouble(),
         estimatedFuelL: (json['estimatedFuelL'] as num).toDouble(),
+        electricKwh: (json['electricKwh'] as num?)?.toDouble(),
+        petrolL: (json['petrolL'] as num?)?.toDouble(),
         totalCostTL: (json['totalCostTL'] as num).toDouble(),
       );
 }
@@ -304,6 +318,9 @@ class RouteCostResponse {
   final DateTime? fuelPriceUpdatedAt;
   final bool fuelPriceStale;
 
+  /// Yalnızca PHEV elektrik modu: menzil sonrası benzin için kullanılan fiyat (₺/L)
+  final double? petrolPriceUsed;
+
   const RouteCostResponse({
     required this.outbound,
     this.returnLeg,
@@ -312,6 +329,7 @@ class RouteCostResponse {
     required this.fuelPriceSource,
     this.fuelPriceUpdatedAt,
     this.fuelPriceStale = false,
+    this.petrolPriceUsed,
   });
 
   factory RouteCostResponse.fromJson(Map<String, dynamic> json) =>
@@ -329,5 +347,6 @@ class RouteCostResponse {
             ? DateTime.tryParse(json['fuelPriceUpdatedAt'] as String)
             : null,
         fuelPriceStale: json['fuelPriceStale'] as bool? ?? false,
+        petrolPriceUsed: (json['petrolPriceUsed'] as num?)?.toDouble(),
       );
 }

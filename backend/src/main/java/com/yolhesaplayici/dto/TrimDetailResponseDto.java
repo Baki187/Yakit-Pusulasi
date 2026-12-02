@@ -11,5 +11,6 @@ public record TrimDetailResponseDto(
     String engineFuelType,
     BigDecimal consumptionCityL100km,
     BigDecimal consumptionHighwayL100km,
-    Integer electricRangeKm
+    Integer electricRangeKm,
+    BigDecimal consumptionElectricKwh100km // yalnızca PHEV
 ) {}

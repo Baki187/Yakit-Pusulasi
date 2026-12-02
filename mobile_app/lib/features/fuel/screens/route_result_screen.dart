@@ -88,6 +88,8 @@ class RouteResultScreen extends StatelessWidget {
                             context,
                             distanceKm: result.combined!.totalDistanceKm,
                             estimatedFuel: result.combined!.estimatedFuelL,
+                            electricKwh: result.combined!.electricKwh,
+                            petrolL: result.combined!.petrolL,
                             totalCost: result.combined!.totalCostTL,
                             cityKm: result.outbound.cityKm + result.returnLeg!.cityKm,
                             highwayKm: result.outbound.highwayKm + result.returnLeg!.highwayKm,
@@ -96,6 +98,8 @@ class RouteResultScreen extends StatelessWidget {
                             context,
                             distanceKm: result.outbound.totalDistanceKm,
                             estimatedFuel: result.outbound.estimatedFuelL,
+                            electricKwh: result.outbound.electricKwh,
+                            petrolL: result.outbound.petrolL,
                             totalCost: result.outbound.totalCostTL,
                             cityKm: result.outbound.cityKm,
                             highwayKm: result.outbound.highwayKm,
@@ -104,6 +108,8 @@ class RouteResultScreen extends StatelessWidget {
                             context,
                             distanceKm: result.returnLeg!.totalDistanceKm,
                             estimatedFuel: result.returnLeg!.estimatedFuelL,
+                            electricKwh: result.returnLeg!.electricKwh,
+                            petrolL: result.returnLeg!.petrolL,
                             totalCost: result.returnLeg!.totalCostTL,
                             cityKm: result.returnLeg!.cityKm,
                             highwayKm: result.returnLeg!.highwayKm,
@@ -128,6 +134,8 @@ class RouteResultScreen extends StatelessWidget {
                 context,
                 distanceKm: result.outbound.totalDistanceKm,
                 estimatedFuel: result.outbound.estimatedFuelL,
+                electricKwh: result.outbound.electricKwh,
+                petrolL: result.outbound.petrolL,
                 totalCost: result.outbound.totalCostTL,
                 cityKm: result.outbound.cityKm,
                 highwayKm: result.outbound.highwayKm,
@@ -211,7 +219,9 @@ class RouteResultScreen extends StatelessWidget {
           _buildDetailRow(
             icon: Icons.local_gas_station,
             label: 'Yakıt Birim Fiyatı',
-            value: '₺${result.fuelPriceUsed.toStringAsFixed(2)} / L (veya kWh)',
+            value: result.petrolPriceUsed != null
+                ? 'Elektrik ₺${result.fuelPriceUsed.toStringAsFixed(2)}/kWh · Benzin ₺${result.petrolPriceUsed!.toStringAsFixed(2)}/L'
+                : '₺${result.fuelPriceUsed.toStringAsFixed(2)} / L (veya kWh)',
           ),
           const Divider(color: Colors.white12, height: 24),
           _buildDetailRow(
@@ -248,6 +258,8 @@ class RouteResultScreen extends StatelessWidget {
     BuildContext context, {
     required double distanceKm,
     required double estimatedFuel,
+    double? electricKwh,
+    double? petrolL,
     required double totalCost,
     required double cityKm,
     required double highwayKm,
@@ -269,7 +281,14 @@ class RouteResultScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStatItem('Tüketim', '${estimatedFuel.toStringAsFixed(1)} L/kWh'),
+              _buildStatItem(
+                'Tüketim',
+                electricKwh != null
+                    // PHEV elektrik modu: menzil bitince benzine geçer
+                    ? '${electricKwh.toStringAsFixed(1)} kWh'
+                        '${(petrolL ?? 0) > 0 ? ' + ${petrolL!.toStringAsFixed(1)} L' : ''}'
+                    : '${estimatedFuel.toStringAsFixed(1)} L/kWh',
+              ),
               _buildStatItem('Mesafe', '${distanceKm.toStringAsFixed(1)} km'),
               _buildStatItem('Maliyet', '₺${totalCost.toStringAsFixed(2)}'),
             ],
