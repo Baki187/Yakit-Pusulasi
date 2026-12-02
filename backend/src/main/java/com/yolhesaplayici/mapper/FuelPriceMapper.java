@@ -2,13 +2,29 @@ package com.yolhesaplayici.mapper;
 
 import com.yolhesaplayici.dto.FuelPriceResponseDto;
 import com.yolhesaplayici.entity.FuelPrice;
-import org.mapstruct.Mapper;
+import com.yolhesaplayici.service.FuelPriceService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
 import java.util.List;
 
-@Mapper(componentModel = "spring")
-public interface FuelPriceMapper {
+/** FuelPrice → DTO. "stale" alanı FuelPriceService'teki yaş kuralından hesaplanır. */
+@Component
+@RequiredArgsConstructor
+public class FuelPriceMapper {
 
-    FuelPriceResponseDto toDto(FuelPrice entity);
+    private final FuelPriceService fuelPriceService;
 
-    List<FuelPriceResponseDto> toDtoList(List<FuelPrice> entities);
+    public FuelPriceResponseDto toDto(FuelPrice entity) {
+        if (entity == null) return null;
+        return new FuelPriceResponseDto(
+                entity.getFuelType(),
+                entity.getPriceTl(),
+                entity.getUpdatedAt(),
+                fuelPriceService.isStale(entity));
+    }
+
+    public List<FuelPriceResponseDto> toDtoList(List<FuelPrice> entities) {
+        return entities.stream().map(this::toDto).toList();
+    }
 }

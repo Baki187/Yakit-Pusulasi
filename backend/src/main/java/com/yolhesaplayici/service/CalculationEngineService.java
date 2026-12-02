@@ -24,6 +24,7 @@ public class CalculationEngineService {
     private final TrimRepository trimRepository;
     private final FuelPriceRepository fuelPriceRepository;
     private final OsrmService osrmService;
+    private final FuelPriceService fuelPriceService;
 
     public RouteCostResponse calculateRouteCost(RouteCostRequest request) {
         if (request.getOrigin().getLat() == request.getDestination().getLat() &&
@@ -40,8 +41,11 @@ public class CalculationEngineService {
 
         validateFuelTypeConstraints(trim.getEngineFuelType().toLowerCase(), request.getActiveFuelType().toLowerCase());
 
-        double fuelPrice = determineFuelPrice(request.getActiveFuelType().toLowerCase(), request.getCustomFuelPrice());
-        String fuelPriceSource = request.getCustomFuelPrice() != null ? "custom" : "api";
+        FuelPrice apiPrice = request.getCustomFuelPrice() == null
+                ? findApiPrice(request.getActiveFuelType().toLowerCase())
+                : null;
+        double fuelPrice = apiPrice != null ? apiPrice.getPriceTl().doubleValue() : request.getCustomFuelPrice();
+        String fuelPriceSource = apiPrice != null ? "api" : "custom";
 
         // Gidiş rotası
         OsrmRouteResponse outboundOsrm = getRouteOrThrow(
@@ -75,6 +79,8 @@ public class CalculationEngineService {
                 .combined(combinedCost)
                 .fuelPriceUsed(fuelPrice)
                 .fuelPriceSource(fuelPriceSource)
+                .fuelPriceUpdatedAt(apiPrice != null ? apiPrice.getUpdatedAt() : null)
+                .fuelPriceStale(apiPrice != null && fuelPriceService.isStale(apiPrice))
                 .build();
     }
 
@@ -101,13 +107,9 @@ public class CalculationEngineService {
         }
     }
 
-    private double determineFuelPrice(String activeFuel, Double customPrice) {
-        if (customPrice != null) {
-            return customPrice;
-        }
-        FuelPrice price = fuelPriceRepository.findByFuelType(activeFuel)
+    private FuelPrice findApiPrice(String activeFuel) {
+        return fuelPriceRepository.findByFuelType(activeFuel)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Sistemde yakıt fiyatı bulunamadı, lütfen manuel girin."));
-        return price.getPriceTl().doubleValue();
     }
 
     private RouteLegCost calculateLegCost(OsrmRouteResponse route, Trim trim, String activeFuel, double pricePerUnit) {

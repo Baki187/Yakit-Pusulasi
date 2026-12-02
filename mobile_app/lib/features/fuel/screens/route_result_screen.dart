@@ -217,8 +217,28 @@ class RouteResultScreen extends StatelessWidget {
           _buildDetailRow(
             icon: Icons.info_outline,
             label: 'Fiyat Kaynağı',
-            value: result.fuelPriceSource == 'custom' ? 'Kullanıcı Girişi' : 'Güncel API',
+            value: result.fuelPriceSource == 'custom'
+                ? 'Kullanıcı Girişi'
+                : result.fuelPriceUpdatedAt != null
+                    ? 'Sistem (${formatTrDate(result.fuelPriceUpdatedAt!)})'
+                    : 'Sistem',
           ),
+          if (result.fuelPriceStale) ...[
+            const SizedBox(height: 12),
+            const Row(
+              children: [
+                Icon(Icons.warning_amber_rounded,
+                    color: Colors.orangeAccent, size: 18),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Kullanılan yakıt fiyatı güncel değil; tutar gerçek maliyetten farklı olabilir.',
+                    style: TextStyle(color: Colors.orangeAccent, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

@@ -6,5 +6,7 @@ import java.time.LocalDateTime;
 public record FuelPriceResponseDto(
     String fuelType,
     BigDecimal priceTl,
-    LocalDateTime updatedAt
+    LocalDateTime updatedAt,
+    /** true ise fiyat fuel.price.max-age-days günden eski: kullanıcı uyarılmalı */
+    boolean stale
 ) {}

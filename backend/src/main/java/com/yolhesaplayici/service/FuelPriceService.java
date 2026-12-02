@@ -7,6 +7,8 @@ import com.yolhesaplayici.repository.FuelPriceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +31,31 @@ public class FuelPriceService {
 
     @Value("${collectapi.key:}")
     private String collectApiKey;
+
+    @Value("${fuel.price.max-age-days:7}")
+    private int maxAgeDays;
+
+    /** Fiyat tanımlı süreden (varsayılan 7 gün) eskiyse veya tarihi yoksa güncel sayılmaz. */
+    public boolean isStale(FuelPrice price) {
+        if (price.getUpdatedAt() == null) return true;
+        return Duration.between(price.getUpdatedAt(), LocalDateTime.now()).toDays() >= maxAgeDays;
+    }
+
+    /**
+     * Uygulama açılışında fiyatları hemen güncellemeye çalışır (sabah 08:00'i beklemeden)
+     * ve hâlâ eski kalan fiyatları loglar.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    @Transactional
+    public void syncOnStartup() {
+        syncFuelPrices();
+        for (FuelPrice fp : fuelPriceRepository.findAll()) {
+            if (isStale(fp)) {
+                log.warn("'{}' fiyatı güncel değil (son güncelleme: {}). Admin API ile güncelleyin: PUT /api/admin/fuel/prices",
+                        fp.getFuelType(), fp.getUpdatedAt());
+            }
+        }
+    }
 
     public List<FuelPrice> getAllPrices() {
         return fuelPriceRepository.findAll();
@@ -101,6 +129,7 @@ public class FuelPriceService {
                         updatePriceIfExists("diesel", dieselPrice);
                         updatePriceIfExists("lpg", lpgPrice);
 
+                        // Not: CollectAPI elektrik (kWh) fiyatı vermez; elektrik yalnızca admin API ile güncellenir.
                         log.info("Yakıt fiyatları CollectAPI ile güncellendi (Referans Marka: {}). Benzin: {}, Motorin: {}, LPG: {}",
                                 targetBrand.get("marka"), petrolPrice, dieselPrice, lpgPrice);
                     }

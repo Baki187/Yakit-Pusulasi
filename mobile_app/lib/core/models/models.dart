@@ -155,15 +155,32 @@ class UserVehicle {
   }
 }
 
+/// Tarihi Türkçe biçimde yazar: 06.07.2026
+String formatTrDate(DateTime d) =>
+    '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+
 class FuelPrice {
   final String fuelType;
   final double priceTl;
+  final DateTime? updatedAt;
 
-  const FuelPrice({required this.fuelType, required this.priceTl});
+  /// true ise fiyat backend'deki süreden (varsayılan 7 gün) eski
+  final bool stale;
+
+  const FuelPrice({
+    required this.fuelType,
+    required this.priceTl,
+    this.updatedAt,
+    this.stale = false,
+  });
 
   factory FuelPrice.fromJson(Map<String, dynamic> json) => FuelPrice(
         fuelType: json['fuelType'] as String,
         priceTl: (json['priceTl'] as num).toDouble(),
+        updatedAt: json['updatedAt'] != null
+            ? DateTime.tryParse(json['updatedAt'] as String)
+            : null,
+        stale: json['stale'] as bool? ?? false,
       );
 
   String get displayName {
@@ -284,6 +301,8 @@ class RouteCostResponse {
   final CombinedCost? combined;
   final double fuelPriceUsed;
   final String fuelPriceSource;
+  final DateTime? fuelPriceUpdatedAt;
+  final bool fuelPriceStale;
 
   const RouteCostResponse({
     required this.outbound,
@@ -291,6 +310,8 @@ class RouteCostResponse {
     this.combined,
     required this.fuelPriceUsed,
     required this.fuelPriceSource,
+    this.fuelPriceUpdatedAt,
+    this.fuelPriceStale = false,
   });
 
   factory RouteCostResponse.fromJson(Map<String, dynamic> json) =>
@@ -304,5 +325,9 @@ class RouteCostResponse {
             : null,
         fuelPriceUsed: (json['fuelPriceUsed'] as num).toDouble(),
         fuelPriceSource: json['fuelPriceSource'] as String,
+        fuelPriceUpdatedAt: json['fuelPriceUpdatedAt'] != null
+            ? DateTime.tryParse(json['fuelPriceUpdatedAt'] as String)
+            : null,
+        fuelPriceStale: json['fuelPriceStale'] as bool? ?? false,
       );
 }

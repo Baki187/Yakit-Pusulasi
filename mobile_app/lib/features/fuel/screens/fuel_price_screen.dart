@@ -72,12 +72,16 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+
+            // Sistemdeki güncel fiyat ve tarihi
+            _buildSystemPrice(),
+            const SizedBox(height: 16),
 
             // Özel fiyat seçeneği
             SwitchListTile(
               title: const Text('Özel Yakıt Fiyatı Gir'),
-              subtitle: const Text('Kapalıysa güncel API fiyatı kullanılır'),
+              subtitle: const Text('Kapalıysa yukarıdaki sistem fiyatı kullanılır'),
               value: _useCustomPrice,
               onChanged: (v) => setState(() => _useCustomPrice = v),
               activeColor: const Color(0xFF6C63FF),
@@ -171,6 +175,70 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
         setState(() => _calculating = false);
       }
     }
+  }
+
+  /// Seçili yakıt türü için sistemdeki fiyatı, güncellenme tarihini
+  /// ve fiyat eskiyse uyarıyı gösterir.
+  Widget _buildSystemPrice() {
+    final pricesAsync = ref.watch(fuelPricesProvider);
+    final fuelType = widget.vehicle.activeFuelType;
+
+    return pricesAsync.when(
+      loading: () => const LinearProgressIndicator(minHeight: 2),
+      error: (_, __) => const Text(
+        'Sistem fiyatı alınamadı. Özel fiyat girebilirsiniz.',
+        style: TextStyle(color: Colors.orangeAccent),
+      ),
+      data: (prices) {
+        final matches = prices.where((p) => p.fuelType == fuelType);
+        if (matches.isEmpty) {
+          return const Text(
+            'Bu yakıt türü için sistemde fiyat yok. Lütfen özel fiyat girin.',
+            style: TextStyle(color: Colors.orangeAccent),
+          );
+        }
+        final price = matches.first;
+        final dateText = price.updatedAt != null
+            ? formatTrDate(price.updatedAt!)
+            : 'bilinmiyor';
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Sistem fiyatı: ${price.priceTl.toStringAsFixed(2)} ${price.unit}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 4),
+            Text('Son güncelleme: $dateText',
+                style: const TextStyle(color: Colors.white70)),
+            if (price.stale) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.orangeAccent),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Bu fiyat güncel olmayabilir. Doğru sonuç için güncel '
+                        'pompa fiyatını "Özel Yakıt Fiyatı" ile girin.',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
   }
 
   String _fuelLabel(String t) {
