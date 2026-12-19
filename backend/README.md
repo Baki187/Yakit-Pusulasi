@@ -1,0 +1,72 @@
+# Yakıt Pusulası — Backend
+
+Spring Boot 3.3.1 · Java 17 · PostgreSQL · Flyway
+
+## Gereksinimler
+
+- JDK 17+ (proje 17 hedefler)
+- Maven 3.9+
+- PostgreSQL (yerelde çalışıyor olmalı; veritabanı `yolhesaplayici`)
+
+## Ortam değişkenleri
+
+Veritabanı bilgileri **kodda varsayılan değer olarak yoktur.** Şu üç değişken
+tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söyler:
+
+| Değişken | Açıklama | Örnek |
+|---|---|---|
+| `DB_URL` | JDBC bağlantı adresi | `jdbc:postgresql://localhost:5432/yolhesaplayici` |
+| `DB_USERNAME` | Veritabanı kullanıcısı | `postgres` |
+| `DB_PASSWORD` | Veritabanı parolası | (kendi parolan) |
+
+İsteğe bağlı değişkenler (`ADMIN_API_KEY`, `OSRM_URL`, `COLLECTAPI_KEY`,
+`CORS_ORIGINS`, `FUEL_PRICE_MAX_AGE_DAYS`, `PORT`) için kök dizindeki
+`.env.example` dosyasına bak.
+
+## Yerel çalıştırma
+
+### Birincil yol: IntelliJ IDEA
+
+1. **Run → Edit Configurations…** → `BackendApplication` konfigürasyonunu aç
+   (yoksa `+` → *Spring Boot* ile `com.yolhesaplayici.BackendApplication` ekle).
+2. **Environment variables** alanına değerleri gir, örnek:
+   `DB_URL=jdbc:postgresql://localhost:5432/yolhesaplayici;DB_USERNAME=postgres;DB_PASSWORD=<parolan>`
+3. Çalıştır. Flyway `V1`–`V6` migration'larını sırayla uygular.
+
+> Parolayı konfigürasyona yazmak yerelde kabul edilir; ancak bu konfigürasyon
+> dosyasını (`.idea/workspace.xml` vb.) commit etme.
+
+### İkincil yol: komut satırı
+
+PowerShell:
+
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5432/yolhesaplayici"
+$env:DB_USERNAME = "postgres"
+$env:DB_PASSWORD = "<parolan>"
+cd backend
+mvn spring-boot:run
+```
+
+Git Bash / Linux / macOS:
+
+```bash
+export DB_URL="jdbc:postgresql://localhost:5432/yolhesaplayici"
+export DB_USERNAME="postgres"
+export DB_PASSWORD="<parolan>"
+cd backend && mvn spring-boot:run
+```
+
+## Testler
+
+Testler ortam değişkeni gerektirmez:
+
+```bash
+cd backend
+mvn test
+```
+
+## Veritabanını sıfırlama (yalnızca geliştirme)
+
+Flyway temizleme (`clean`) kapalıdır; veri yanlışlıkla silinmez. Sıfırlamak
+gerekirse `reset_db.sql` dosyasını DBeaver'da elle çalıştır.
