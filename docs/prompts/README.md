@@ -67,6 +67,24 @@ referans verir ve adımlara somut dosya, sınıf, tablo, endpoint adlarıyla yan
 4. Gerçek parola, anahtar, token'ı koda, loga veya rapora yazma.
 5. Commit atma; değişiklikleri çalışma dizininde bırak.
 6. Kabul kriterlerindeki komutları gerçekten çalıştır; çalıştırmadığını "çalıştırılmadı" olarak raporla.
+7. Prompt hedef durumu tarif eder. Hedefin bir parçası projede zaten varsa yeniden yazma; kabul kriterini çalıştırıp doğrula, yalnızca farkı düzelt. Klasör boşsa her şeyi üret.
+
+## 3.1 Standart yapı (tüm prompt'larda aynı)
+
+Prompt'ların içeriği farklıdır, **iskeleti aynıdır**. Yeni prompt yazılırken ve eskisi düzeltilirken şunlar korunur:
+
+1. Başlık: `# P<nn> — Ad`; hemen altında beş satırlı özet tablosu (ID, Modül, Bağımlılık, Girdi dokümanları, Hedef).
+2. Altı numaralı bölüm, bu sırayla ve bu adlarla: `## 1. Amaç ve kapsam`, `## 2. Girdi dokümanları`, `## 3. Kısıtlar`, `## 4. Adımlar`, `## 5. Kabul kriterleri`, `## 6. Bitiş raporu`; en sonda `## Sürüm notları`.
+3. Bölüm 1'in sonunda (hedef durum cümlesi) sabit kural 7'nin hatırlatması bulunur.
+4. Bölüm 3'ün alt başlıkları: sürüm veya bağımlılık içeren prompt'ta `Sabit sürümler`, her prompt'ta **en son alt başlık** `YAPMA listesi`. Alt başlıklar `### 3.1`, `### 3.2` biçiminde numaralanır.
+5. Bölüm 4: tek sayı dizisi, her adımın başında **[İNSAN]** veya **[AJAN]**; son adım her zaman doğrulamadır ("Bölüm 5'teki komutları çalıştır, gerçek çıktıyı rapora işle").
+6. Bölüm 5: sütunları `K | Bağlı adım | Komut | Beklenen` olan tek tablo; tablonun altında "çalıştırılamazsa 'çalıştırılmadı' yaz" notu.
+7. Bölüm 6: raporun yolunu (`raporlar/P<nn>_rapor.md`) ve prompt'a özgü ek bilgileri yazar; şablonun kendisi bu README'dedir.
+8. Sürüm notları: `- vN (tarih): ne değişti, neden`.
+9. Dil Türkçedir; dosya, sınıf, komut adları olduğu gibi yazılır. Dokümanda ders veya hoca anılmaz, açık soru bırakılmaz.
+
+Hızlı denetim (her prompt dosyasında 7 başlığın hepsi bulunmalı):
+`grep -c "^## [1-6]\. \|^## Sürüm notları" P<nn>_*.md` çıktısı `7` olmalıdır.
 
 ## 4. Bitiş raporu şablonu
 
@@ -75,7 +93,7 @@ aynı özeti ajan oturumuna da yazar:
 
 ```
 # P<nn> Raporu
-Tarih: ...        Kullanılan araç/model (bilgi için): ...
+Tarih: ...
 
 ## Adım sonuçları
 | Adım | Sonuç (geçti / kaldı / atlandı) | Not |
@@ -97,8 +115,9 @@ Durum değerleri: **Taslak** (yazıldı), **Çalıştırıldı** (ajan uyguladı
 
 | ID | Ad | Modül | Bağımlılık | Gereksinim kodları | Durum |
 |---|---|---|---|---|---|
-| P00 | Temizlik ve Android derleme (bakım) | Altyapı | yok | — | Çalıştırıldı |
-| P01 | Ortam kurulumu ve doğrulama | Altyapı | yok | — | Taslak |
-| P02 | Depo iskeleti ve ilk derleme | Altyapı | P01 | — | Planlandı |
+| P00 | Temizlik ve Android derleme (bakım) | Altyapı | yok | — | Doğrulandı (K8: paylaşım alındı, konum çözümleme P02 sonrası backend ile denenecek) |
+| P01 | Ortam kurulumu ve doğrulama | Altyapı | yok | — | Doğrulandı |
+| P02 | Backend iskeleti | Altyapı (backend) | P01 | — | Doğrulandı (v2, K1–K10 geçti; 29 test) |
+| P03 | Mobil iskelet (Flutter) | Altyapı (mobil) | P01 | — | Taslak |
 
 Gereksinim kodları (FR-xx) `docs/02-functional-requirements.md` yazıldığında doldurulacak.
