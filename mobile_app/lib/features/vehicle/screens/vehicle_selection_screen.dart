@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/models.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/providers/providers.dart';
-import 'my_vehicles_screen.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../auth/providers/permission_provider.dart';
+import '../../auth/widgets/auth_form.dart';
 
 /// 3 adımlı araç seçim akışı: Marka → Model → Trim
 class VehicleSelectionScreen extends ConsumerStatefulWidget {
@@ -17,10 +20,13 @@ class VehicleSelectionScreen extends ConsumerStatefulWidget {
 
 class _VehicleSelectionScreenState
     extends ConsumerState<VehicleSelectionScreen> {
+  Brand? _selectedBrand;
+  CarModel? _selectedModel;
   Trim? _selectedTrim;
   String? _activeFuelType;
   final _nicknameController = TextEditingController();
 
+  bool _saving = false;
   int _step = 0; // 0=marka, 1=model, 2=trim, 3=yakıt/kaydet
 
   @override
@@ -31,9 +37,12 @@ class _VehicleSelectionScreenState
 
   @override
   Widget build(BuildContext context) {
+    final canSave = hasPermission(ref, AppPermission.vehicleOwnManage);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Araç Ekle'),
+        title: canSave
+            ? const Text('Araç Ekle')
+            : Text(AppLocalizations.of(context).vehicleChoose),
         leading: _step > 0
             ? IconButton(
                 icon: const Icon(Icons.arrow_back),
@@ -47,6 +56,7 @@ class _VehicleSelectionScreenState
           _BrandStep(
             key: const ValueKey(0),
             onSelected: (brand) {
+              _selectedBrand = brand;
               ref.read(selectedBrandIdProvider.notifier).state = brand.id;
               setState(() => _step = 1);
             },
@@ -54,6 +64,7 @@ class _VehicleSelectionScreenState
           _ModelStep(
             key: const ValueKey(1),
             onSelected: (model) {
+              _selectedModel = model;
               ref.read(selectedModelIdProvider.notifier).state = model.id;
               setState(() => _step = 2);
             },
@@ -72,37 +83,53 @@ class _VehicleSelectionScreenState
             activeFuelType: _activeFuelType,
             nicknameController: _nicknameController,
             onFuelChanged: (f) => setState(() => _activeFuelType = f),
-            onSave: _saveVehicle,
+            saveLabel: canSave
+                ? 'Aracı Kaydet'
+                : AppLocalizations.of(context).vehicleUse,
+            onSave: _saving ? null : (canSave ? _saveVehicle : _useUnsaved),
           ),
         ][_step],
       ),
     );
   }
 
+  String? get _nickname {
+    final text = _nicknameController.text.trim();
+    return text.isEmpty ? null : text;
+  }
+
+  /// Misafir: seçim sunucuya gönderilmeden yalnızca bellekte tutulur.
+  void _useUnsaved() {
+    final trim = _selectedTrim;
+    final fuel = _activeFuelType;
+    if (trim == null || fuel == null) return;
+    ref.read(selectedUserVehicleProvider.notifier).state = UserVehicle.unsaved(
+      trim: trim,
+      activeFuelType: fuel,
+      nickname: _nickname,
+      brandName: _selectedBrand?.name,
+      modelName: _selectedModel?.name,
+    );
+    Navigator.pop(context);
+  }
+
   Future<void> _saveVehicle() async {
     if (_selectedTrim == null || _activeFuelType == null) return;
+    setState(() => _saving = true);
     try {
       final repo = ref.read(vehicleRepositoryProvider);
       await repo.addUserVehicle(
         trimId: _selectedTrim!.id,
         activeFuelType: _activeFuelType!,
-        nickname: _nicknameController.text.trim().isEmpty
-            ? null
-            : _nicknameController.text.trim(),
+        nickname: _nickname,
       );
       ref.invalidate(userVehiclesProvider);
-      if (mounted) {
-        Navigator.pushReplacement(context,
-            MaterialPageRoute(builder: (_) => const MyVehiclesScreen()));
-      }
+      // Bu ekran Araçlarım'dan açılır; geri dönünce yenilenen liste görünür.
+      if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted) {
-        final msg = e.toString().contains('409')
-            ? 'Maksimum 5 araç kaydedebilirsiniz!'
-            : 'Araç kaydedilemedi: $e';
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(msg), backgroundColor: Theme.of(context).colorScheme.error));
-      }
+      if (mounted) showApiErrorSnackBar(context, e);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 }
@@ -117,7 +144,10 @@ class _BrandStep extends ConsumerWidget {
     final brands = ref.watch(brandsProvider);
     return brands.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Hata: $e')),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(brandsProvider),
+      ),
       data: (list) => ListView.builder(
         padding: const EdgeInsets.all(12),
         itemCount: list.length,
@@ -142,7 +172,10 @@ class _ModelStep extends ConsumerWidget {
     final models = ref.watch(modelsProvider);
     return models.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Hata: $e')),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(modelsProvider),
+      ),
       data: (list) => ListView.builder(
         padding: const EdgeInsets.all(12),
         itemCount: list.length,
@@ -167,7 +200,10 @@ class _TrimStep extends ConsumerWidget {
     final trims = ref.watch(trimsProvider);
     return trims.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('Hata: $e')),
+      error: (e, _) => ErrorView(
+        error: e,
+        onRetry: () => ref.invalidate(trimsProvider),
+      ),
       data: (list) => ListView.builder(
         padding: const EdgeInsets.all(12),
         itemCount: list.length,
@@ -199,13 +235,15 @@ class _SaveStep extends StatelessWidget {
   final String? activeFuelType;
   final TextEditingController nicknameController;
   final ValueChanged<String> onFuelChanged;
-  final VoidCallback onSave;
+  final String saveLabel;
+  final VoidCallback? onSave;
 
   const _SaveStep({
     required this.trim,
     required this.activeFuelType,
     required this.nicknameController,
     required this.onFuelChanged,
+    required this.saveLabel,
     required this.onSave,
     super.key,
   });
@@ -258,7 +296,7 @@ class _SaveStep extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onSave,
               icon: const Icon(Icons.check),
-              label: const Text('Aracı Kaydet'),
+              label: Text(saveLabel),
             ),
           ),
         ],

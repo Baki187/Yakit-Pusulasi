@@ -37,8 +37,12 @@ yoktur. Diğer tüm modüller kimliği ve yetkiyi bu modülden alır; bu modül 
 | `models/` | `auth_tokens.dart`, `user_profile.dart` |
 | `services/` | `auth_api.dart`, `token_storage.dart` |
 | `providers/` | `auth_controller.dart`, `permission_provider.dart` |
-| `screens/` | `login_screen.dart`, `register_screen.dart`, `profile_screen.dart`, `change_password_screen.dart`, `delete_account_screen.dart` |
+| `screens/` | `login_screen.dart`, `register_screen.dart`, `guest_account_screen.dart`, `profile_screen.dart`, `change_password_screen.dart`, `delete_account_screen.dart` |
+| `widgets/` | `login_required_sheet.dart` |
 | `lib/core/network/` | `auth_interceptor.dart` (Dio) |
+| `lib/core/navigation/` | `home_shell.dart` (yetkiye göre sekmeler) |
+| `lib/core/providers/` | `locale_provider.dart` |
+| `lib/features/settings/screens/` | `settings_screen.dart` (S19) |
 
 ## 3. Veritabanı tabloları
 
@@ -52,7 +56,7 @@ modülü gelene kadar arayüzün uygulaması hiçbir şey yazmaz (no-op), V12 il
 
 | Ekran | Dosya | Davranış |
 |---|---|---|
-| S01 Açılış | `splash_screen.dart` (`lib/core`) | Depodaki yenileme token'ı varsa sessiz `refresh`; başarılıysa S04, değilse S02 |
+| S01 Açılış | `splash_screen.dart` (`lib/core`) | Depodaki yenileme token'ı varsa sessiz `refresh`; başarılıysa S04, değilse S02. Token yoksa ve misafir modu hatırlanmışsa S04 |
 | S02 Giriş | `login_screen.dart` | E-posta + parola; "Misafir olarak devam et" → S04; kayıt bağlantısı → S03 |
 | S03 Kayıt | `register_screen.dart` | E-posta, parola, görünen ad; parola kuralı ipucu görünür |
 | S17 Profil | `profile_screen.dart` | Görünen ad düzenleme, e-posta ve rol gösterimi, çıkış |

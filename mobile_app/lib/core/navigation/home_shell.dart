@@ -1,0 +1,197 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/auth/providers/auth_controller.dart';
+import '../../features/auth/providers/permission_provider.dart';
+import '../../features/auth/screens/guest_account_screen.dart';
+import '../../features/auth/screens/profile_screen.dart';
+import '../../features/fuel/screens/fuel_price_screen.dart';
+import '../../features/map/screens/map_screen.dart';
+import '../../features/vehicle/screens/my_vehicles_screen.dart';
+import '../../l10n/app_localizations.dart';
+
+enum HomeTab { calculate, prices, vehicles, guestAccount, profile }
+
+class _TabDefinition {
+  final HomeTab tab;
+  final IconData icon;
+  final IconData selectedIcon;
+  final String Function(AppLocalizations l10n) label;
+
+  /// `null` ise sekme yetkiyle değil [guestOnly] ile sınırlanır.
+  final String? permission;
+  final bool guestOnly;
+
+  const _TabDefinition({
+    required this.tab,
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    this.permission,
+    this.guestOnly = false,
+  });
+
+  bool isVisible({required bool isGuest, required Set<String> permissions}) {
+    if (guestOnly && !isGuest) return false;
+    return permission == null || permissions.contains(permission);
+  }
+}
+
+final List<_TabDefinition> _definitions = [
+  _TabDefinition(
+    tab: HomeTab.calculate,
+    icon: Icons.map_outlined,
+    selectedIcon: Icons.map,
+    label: (l10n) => l10n.tabCalculate,
+    permission: AppPermission.calcRun,
+  ),
+  _TabDefinition(
+    tab: HomeTab.prices,
+    icon: Icons.local_gas_station_outlined,
+    selectedIcon: Icons.local_gas_station,
+    label: (l10n) => l10n.tabPrices,
+    guestOnly: true,
+  ),
+  _TabDefinition(
+    tab: HomeTab.vehicles,
+    icon: Icons.directions_car_outlined,
+    selectedIcon: Icons.directions_car,
+    label: (l10n) => l10n.tabVehicles,
+    permission: AppPermission.vehicleOwnManage,
+  ),
+  _TabDefinition(
+    tab: HomeTab.guestAccount,
+    icon: Icons.account_circle_outlined,
+    selectedIcon: Icons.account_circle,
+    label: (l10n) => l10n.tabGuestAccount,
+    guestOnly: true,
+  ),
+  _TabDefinition(
+    tab: HomeTab.profile,
+    icon: Icons.person_outline,
+    selectedIcon: Icons.person,
+    label: (l10n) => l10n.tabProfile,
+    permission: AppPermission.profileOwnManage,
+  ),
+];
+
+/// Ana gezinme: sekmeler kullanıcının yetkilerine göre oluşur.
+class HomeShell extends ConsumerStatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  ConsumerState<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends ConsumerState<HomeShell> {
+  static const double _railBreakpoint = 600;
+  static const Duration _exitWindow = Duration(seconds: 3);
+
+  HomeTab _selected = HomeTab.calculate;
+  DateTime? _lastBackPress;
+
+  void _onBack() {
+    final now = DateTime.now();
+    final last = _lastBackPress;
+    if (last != null && now.difference(last) < _exitWindow) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBackPress = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context).exitHint),
+        duration: _exitWindow,
+      ));
+  }
+
+  Widget _screen(HomeTab tab) => switch (tab) {
+        HomeTab.calculate => const MapScreen(),
+        HomeTab.prices => const FuelPriceScreen(),
+        HomeTab.vehicles => MyVehiclesScreen(
+            onVehicleSelected: () =>
+                setState(() => _selected = HomeTab.calculate),
+          ),
+        HomeTab.guestAccount => const GuestAccountScreen(),
+        HomeTab.profile => const ProfileScreen(),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final permissions = ref.watch(permissionProvider);
+    final isGuest =
+        ref.watch(authControllerProvider.select((s) => s is AuthGuest));
+    final tabs = [
+      for (final definition in _definitions)
+        if (definition.isVisible(isGuest: isGuest, permissions: permissions))
+          definition,
+    ];
+    // Seçili sekme artık görünmüyorsa ilk sekmeye düşülür.
+    final found = tabs.indexWhere((t) => t.tab == _selected);
+    final index = found < 0 ? 0 : found;
+    void select(int i) => setState(() => _selected = tabs[i].tab);
+
+    // Gezinme bileşenleri en az iki sekme ister.
+    final hasNavigation = tabs.length >= 2;
+    final wide = MediaQuery.sizeOf(context).width >= _railBreakpoint;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: Scaffold(
+        body: Row(
+          children: [
+            if (wide && hasNavigation)
+              SafeArea(
+                right: false,
+                child: NavigationRail(
+                  scrollable: true,
+                  labelType: NavigationRailLabelType.all,
+                  selectedIndex: index,
+                  onDestinationSelected: select,
+                  destinations: [
+                    for (final t in tabs)
+                      NavigationRailDestination(
+                        icon: Icon(t.icon),
+                        selectedIcon: Icon(t.selectedIcon),
+                        label: Text(t.label(l10n)),
+                      ),
+                  ],
+                ),
+              ),
+            // Anahtar: ekran döndürülünce sekmelerin durumu korunur.
+            Expanded(
+              key: const ValueKey('content'),
+              child: IndexedStack(
+                index: index,
+                children: [
+                  for (final t in tabs)
+                    KeyedSubtree(key: ValueKey(t.tab), child: _screen(t.tab)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        bottomNavigationBar: wide || !hasNavigation
+            ? null
+            : NavigationBar(
+                selectedIndex: index,
+                onDestinationSelected: select,
+                destinations: [
+                  for (final t in tabs)
+                    NavigationDestination(
+                      icon: Icon(t.icon),
+                      selectedIcon: Icon(t.selectedIcon),
+                      label: t.label(l10n),
+                    ),
+                ],
+              ),
+      ),
+    );
+  }
+}

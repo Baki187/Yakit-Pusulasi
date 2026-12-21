@@ -9,6 +9,14 @@ String apiErrorText(AppLocalizations l10n, Object error) {
     'RESOURCE_NOT_FOUND' => l10n.errorNotFound,
     'INVALID_REQUEST' => l10n.errorInvalidRequest,
     'MAX_VEHICLE_LIMIT_REACHED' => l10n.errorVehicleLimit,
+    'INVALID_CREDENTIALS' => l10n.errorInvalidCredentials,
+    'EMAIL_ALREADY_EXISTS' => l10n.errorEmailExists,
+    'ACCOUNT_BLOCKED' => l10n.errorAccountBlocked,
+    'TOKEN_EXPIRED' || 'REFRESH_TOKEN_INVALID' => l10n.errorSessionExpired,
+    'FORBIDDEN' => l10n.errorForbidden,
+    'TOO_MANY_REQUESTS' => l10n.errorTooManyRequests,
+    'LAST_SUPER_ADMIN' => l10n.errorLastSuperAdmin,
+    'INTERNAL_ERROR' => l10n.errorGeneric,
     _ => l10n.errorGeneric,
   };
 }

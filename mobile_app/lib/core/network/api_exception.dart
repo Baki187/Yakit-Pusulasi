@@ -18,6 +18,9 @@ class ApiException implements Exception {
   factory ApiException.from(Object error) {
     if (error is ApiException) return error;
     if (error is! DioException) return const ApiException(code: unknown);
+    // Interceptor, token yenileme hatasını özgün isteğin hatası içinde iletir.
+    final inner = error.error;
+    if (inner is ApiException) return inner;
 
     final statusCode = error.response?.statusCode;
     final data = error.response?.data;

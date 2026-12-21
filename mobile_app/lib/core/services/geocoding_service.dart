@@ -1,6 +1,5 @@
 import 'package:latlong2/latlong.dart';
 import 'package:dio/dio.dart';
-import 'package:mobile_app/core/network/api_client.dart';
 
 class GeocodingResult {
   final String displayName;
@@ -23,8 +22,10 @@ class GeocodingResult {
 }
 
 class GeocodingService {
-  final Dio _dio = ApiClient.instance;
-  
+  final Dio _dio;
+
+  GeocodingService(this._dio);
+
   Future<List<GeocodingResult>> searchAddress(String query) async {
     if (query.trim().length < 3) return [];
 

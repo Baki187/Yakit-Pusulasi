@@ -190,6 +190,492 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Koyu'**
   String get themeDark;
+
+  /// No description provided for @ok.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get ok;
+
+  /// No description provided for @save.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get save;
+
+  /// No description provided for @exitHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkmak için tekrar geri tuşuna bas.'**
+  String get exitHint;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta veya parola hatalı.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorEmailExists.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu e-posta ile zaten bir hesap var.'**
+  String get errorEmailExists;
+
+  /// No description provided for @errorAccountBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın erişime kapatılmış.'**
+  String get errorAccountBlocked;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumun sona erdi, tekrar giriş yap.'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için yetkin yok.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla istek gönderdin, biraz bekle.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @errorLastSuperAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son yönetici hesabı üzerinde bu işlem yapılamaz.'**
+  String get errorLastSuperAdmin;
+
+  /// No description provided for @accountDeletedBanner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın silindi.'**
+  String get accountDeletedBanner;
+
+  /// No description provided for @tabCalculate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesapla'**
+  String get tabCalculate;
+
+  /// No description provided for @tabPrices.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiyatlar'**
+  String get tabPrices;
+
+  /// No description provided for @tabVehicles.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araçlarım'**
+  String get tabVehicles;
+
+  /// No description provided for @tabGuestAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap'**
+  String get tabGuestAccount;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabım'**
+  String get tabProfile;
+
+  /// No description provided for @signIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get signIn;
+
+  /// No description provided for @signUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt ol'**
+  String get signUp;
+
+  /// No description provided for @signUpPrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın yok mu? Kayıt ol'**
+  String get signUpPrompt;
+
+  /// No description provided for @continueAsGuest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir olarak devam et'**
+  String get continueAsGuest;
+
+  /// No description provided for @email.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola'**
+  String get password;
+
+  /// No description provided for @passwordRepeat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola tekrar'**
+  String get passwordRepeat;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parolayı göster'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parolayı gizle'**
+  String get passwordHide;
+
+  /// No description provided for @displayName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünen ad'**
+  String get displayName;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In tr, this message translates to:
+  /// **'8–72 karakter, en az bir harf ve bir rakam.'**
+  String get passwordRule;
+
+  /// No description provided for @validationEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir e-posta gir.'**
+  String get validationEmail;
+
+  /// No description provided for @validationPasswordRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parolanı gir.'**
+  String get validationPasswordRequired;
+
+  /// No description provided for @validationPasswordRule.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola 8–72 karakter olmalı, en az bir harf ve bir rakam içermeli.'**
+  String get validationPasswordRule;
+
+  /// No description provided for @validationPasswordMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parolalar aynı değil.'**
+  String get validationPasswordMismatch;
+
+  /// No description provided for @validationPasswordSame.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni parola mevcut paroladan farklı olmalı.'**
+  String get validationPasswordSame;
+
+  /// No description provided for @validationDisplayName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünen ad 2–80 karakter olmalı.'**
+  String get validationDisplayName;
+
+  /// No description provided for @loginRequiredTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap veya kayıt ol'**
+  String get loginRequiredTitle;
+
+  /// No description provided for @loginRequiredMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araçlarını kaydetmek ve yönetmek için hesabınla giriş yap.'**
+  String get loginRequiredMessage;
+
+  /// No description provided for @guestAccountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir olarak kullanıyorsun'**
+  String get guestAccountTitle;
+
+  /// No description provided for @guestAccountMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap açarsan araçlarını kaydeder, her hesaplamada yeniden seçmezsin.'**
+  String get guestAccountMessage;
+
+  /// No description provided for @role.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rol'**
+  String get role;
+
+  /// No description provided for @roleUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı'**
+  String get roleUser;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici'**
+  String get roleAdmin;
+
+  /// No description provided for @roleSuperAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem sahibi'**
+  String get roleSuperAdmin;
+
+  /// No description provided for @editDisplayName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünen adı düzenle'**
+  String get editDisplayName;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parolayı değiştir'**
+  String get changePassword;
+
+  /// No description provided for @settings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get settings;
+
+  /// No description provided for @logout.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yap'**
+  String get logout;
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabından çıkmak istiyor musun?'**
+  String get logoutConfirm;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut parola'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni parola'**
+  String get newPassword;
+
+  /// No description provided for @newPasswordRepeat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni parola tekrar'**
+  String get newPasswordRepeat;
+
+  /// No description provided for @currentPasswordWrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut parola hatalı'**
+  String get currentPasswordWrong;
+
+  /// No description provided for @passwordWrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola hatalı'**
+  String get passwordWrong;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parolan değiştirildi, diğer cihazlardaki oturumlar kapatıldı'**
+  String get passwordChanged;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil'**
+  String get settingsLanguage;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem'**
+  String get languageSystem;
+
+  /// No description provided for @languageTurkish.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe'**
+  String get languageTurkish;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In tr, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @settingsRetention.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota saklama süresi'**
+  String get settingsRetention;
+
+  /// No description provided for @retention1m.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 ay'**
+  String get retention1m;
+
+  /// No description provided for @retention3m.
+  ///
+  /// In tr, this message translates to:
+  /// **'3 ay'**
+  String get retention3m;
+
+  /// No description provided for @retention12m.
+  ///
+  /// In tr, this message translates to:
+  /// **'12 ay'**
+  String get retention12m;
+
+  /// No description provided for @retentionUnlimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırsız'**
+  String get retentionUnlimited;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabı sil'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabınla birlikte şunlar silinir:'**
+  String get deleteAccountInfo;
+
+  /// No description provided for @deleteItemAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap bilgilerin'**
+  String get deleteItemAccount;
+
+  /// No description provided for @deleteItemVehicles.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araçların'**
+  String get deleteItemVehicles;
+
+  /// No description provided for @deleteItemRoutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı rotaların'**
+  String get deleteItemRoutes;
+
+  /// No description provided for @deleteItemFuelLogs.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt kayıtların'**
+  String get deleteItemFuelLogs;
+
+  /// No description provided for @deleteItemNotifications.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimlerin'**
+  String get deleteItemNotifications;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem geri alınamaz.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountAcknowledge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri alınamayacağını anlıyorum'**
+  String get deleteAccountAcknowledge;
+
+  /// No description provided for @fuelPricesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt Fiyatları'**
+  String get fuelPricesTitle;
+
+  /// No description provided for @fuelPricesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiyat verisi yok'**
+  String get fuelPricesEmpty;
+
+  /// No description provided for @fuelPricesStale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bazı fiyatlar güncel olmayabilir.'**
+  String get fuelPricesStale;
+
+  /// No description provided for @fuelPriceUpdated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son güncelleme: {date}'**
+  String fuelPriceUpdated(String date);
+
+  /// No description provided for @fuelPetrol.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benzin'**
+  String get fuelPetrol;
+
+  /// No description provided for @fuelDiesel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Motorin'**
+  String get fuelDiesel;
+
+  /// No description provided for @fuelLpg.
+  ///
+  /// In tr, this message translates to:
+  /// **'LPG'**
+  String get fuelLpg;
+
+  /// No description provided for @fuelElectric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elektrik'**
+  String get fuelElectric;
+
+  /// No description provided for @vehicleChoose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç seç'**
+  String get vehicleChoose;
+
+  /// No description provided for @vehicleUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu aracı kullan'**
+  String get vehicleUse;
 }
 
 class _AppLocalizationsDelegate

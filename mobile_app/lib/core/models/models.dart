@@ -94,6 +94,7 @@ class Trim {
 }
 
 class UserVehicle {
+  /// Kaydedilmemiş araçta ([isSaved] `false`) anlamsızdır.
   final int id;
   final int trimId;
   final String? nickname;
@@ -104,6 +105,9 @@ class UserVehicle {
   final String? modelName;
   final String? trimName;
   final int? year;
+
+  /// `false`: misafirin seçimi; yalnızca bellektedir, sunucuda kaydı yoktur.
+  final bool isSaved;
 
   const UserVehicle({
     required this.id,
@@ -116,7 +120,21 @@ class UserVehicle {
     this.modelName,
     this.trimName,
     this.year,
-  });
+  }) : isSaved = true;
+
+  UserVehicle.unsaved({
+    required Trim trim,
+    required this.activeFuelType,
+    this.nickname,
+    this.brandName,
+    this.modelName,
+  })  : id = 0,
+        trimId = trim.id,
+        customFuelPrice = null,
+        isPrimary = false,
+        trimName = trim.trimName,
+        year = trim.year,
+        isSaved = false;
 
   factory UserVehicle.fromJson(Map<String, dynamic> json) => UserVehicle(
         id: json['id'] as int,

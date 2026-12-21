@@ -1,0 +1,131 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_app/core/navigation/home_shell.dart';
+import 'package:mobile_app/features/map/screens/map_screen.dart';
+import 'helpers/auth_test_kit.dart';
+import 'helpers/fake_http_adapter.dart';
+
+List<String> _barLabels(WidgetTester tester) => tester
+    .widgetList<NavigationDestination>(find.byType(NavigationDestination))
+    .map((d) => d.label)
+    .toList();
+
+/// Dio ve konum zamanlayıcılarını bitirir; harita sürekli çizim isteyebildiği
+/// için `pumpAndSettle` kullanılmaz.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<AuthTestKit> _signedIn(
+  WidgetTester tester, {
+  String role = 'USER',
+  List<String> permissions = userPermissions,
+}) async {
+  final kit = AuthTestKit(
+    tokens: oldTokens,
+    handler: (o) => o.path == '/api/me'
+        ? jsonResponse(200, meJson(role: role, permissions: permissions))
+        : happyServer(o),
+  );
+  // Dio gerçek zamanlayıcı kullanır; sahte saatte beklenirse takılır.
+  await tester.runAsync(kit.auth.bootstrap);
+  return kit;
+}
+
+void main() {
+  testWidgets('misafir sekmeleri', (tester) async {
+    final kit = AuthTestKit();
+    await kit.auth.continueAsGuest();
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    expect(_barLabels(tester), ['Hesapla', 'Fiyatlar', 'Hesap']);
+    expect(find.byType(NavigationRail), findsNothing);
+  });
+
+  testWidgets('kullanıcı sekmeleri', (tester) async {
+    final kit = await _signedIn(tester);
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    expect(_barLabels(tester), ['Hesapla', 'Araçlarım', 'Hesabım']);
+  });
+
+  testWidgets('sekmeyi rol adı değil yetki belirler', (tester) async {
+    final kit = await _signedIn(
+      tester,
+      role: 'SUPER_ADMIN',
+      permissions: ['CALC_RUN', 'PROFILE_OWN_MANAGE'],
+    );
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    expect(_barLabels(tester), ['Hesapla', 'Hesabım']);
+  });
+
+  testWidgets('geniş ekranda yan ray; dönünce harita durumu korunur',
+      (tester) async {
+    final kit = await _signedIn(tester);
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    final before = tester.state(find.byType(MapScreen));
+
+    AuthTestKit.setSize(tester, const Size(800, 360));
+    await _settle(tester);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(tester.state(find.byType(MapScreen)), same(before));
+  });
+
+  testWidgets('girişte sekmeler yenilenir, seçim geçerli sekmeye düşer',
+      (tester) async {
+    final kit = AuthTestKit();
+    await kit.auth.continueAsGuest();
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    await tester.tap(find.text('Hesap'));
+    await tester.pump();
+    expect(find.text('Misafir olarak kullanıyorsun'), findsOneWidget);
+    final map = tester.state(find.byType(MapScreen, skipOffstage: false));
+
+    await tester.runAsync(
+        () => kit.auth.login(email: 'a@b.co', password: 'parola123'));
+    await _settle(tester);
+    expect(_barLabels(tester), ['Hesapla', 'Araçlarım', 'Hesabım']);
+    expect(tester.state(find.byType(MapScreen)), same(map));
+  });
+
+  testWidgets('araç seçilince Hesapla sekmesine dönülür', (tester) async {
+    final kit = await _signedIn(tester);
+    kit.server.handler = (o) => o.path == '/api/me/vehicles'
+        ? jsonResponse(200, [
+            {
+              'id': 1,
+              'trim': {'id': 5, 'brandName': 'Fiat', 'modelName': 'Egea'},
+              'activeFuelType': 'petrol',
+              'isPrimary': true,
+            }
+          ])
+        : happyServer(o);
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    await tester.tap(find.text('Araçlarım'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Fiat Egea'));
+    await tester.pump(const Duration(seconds: 1));
+    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(bar.selectedIndex, 0);
+    expect(find.byType(HomeShell), findsOneWidget);
+  });
+
+  testWidgets('geri tuşu önce uyarır', (tester) async {
+    final kit = AuthTestKit();
+    await kit.auth.continueAsGuest();
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('Çıkmak için tekrar geri tuşuna bas.'), findsOneWidget);
+    expect(find.byType(HomeShell), findsOneWidget);
+  });
+}

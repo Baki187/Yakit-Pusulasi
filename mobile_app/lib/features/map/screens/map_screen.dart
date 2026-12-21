@@ -9,7 +9,11 @@ import 'package:latlong2/latlong.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:mobile_app/core/providers/providers.dart';
 import 'package:mobile_app/core/theme/app_colors.dart';
+import 'package:mobile_app/features/auth/providers/permission_provider.dart';
+import 'package:mobile_app/features/auth/widgets/login_required_sheet.dart';
 import 'package:mobile_app/features/vehicle/screens/my_vehicles_screen.dart';
+import 'package:mobile_app/features/vehicle/screens/vehicle_selection_screen.dart';
+import 'package:mobile_app/l10n/app_localizations.dart';
 import 'package:mobile_app/features/fuel/screens/fuel_price_screen.dart';
 import 'package:mobile_app/features/map/widgets/address_search_bar.dart';
 import 'package:mobile_app/core/services/geocoding_service.dart';
@@ -92,12 +96,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     final service = ref.read(geocodingServiceProvider);
     final result = await service.resolveSharedLink(url);
-    
-    // ignore: use_build_context_synchronously
+    // Oturum kapanıp giriş ekranına dönülmüş olabilir.
+    if (!mounted) return;
     Navigator.pop(context); // Yükleniyor'u kapat
 
     if (result == null) {
-      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Bu linkten konum bilgisi alınamadı, lütfen adres aramayı deneyin.')),
       );
@@ -185,6 +188,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             timeLimit: Duration(seconds: 10),
           ),
         );
+        if (!mounted) return;
         setState(() {
           _currentLocation = LatLng(pos.latitude, pos.longitude);
         });
@@ -193,8 +197,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     } catch (e) {
       // GPS alınamazsa Ankara varsayılan
     } finally {
-      setState(() => _loadingLocation = false);
+      if (mounted) setState(() => _loadingLocation = false);
     }
+  }
+
+  Future<void> _openMyVehicles() async {
+    if (!await requireSignIn(context, ref) || !mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const MyVehiclesScreen()),
+    );
   }
 
   void _onMapTap(TapPosition tapPosition, LatLng point) {
@@ -269,11 +281,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   const SizedBox(width: 8),
                   _IconBtn(
                     icon: Icons.directions_car,
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const MyVehiclesScreen()),
-                    ),
+                    tooltip: AppLocalizations.of(context).tabVehicles,
+                    onTap: _openMyVehicles,
                   ),
                 ],
               ),
@@ -305,26 +314,34 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 // ─── Icon Button ─────────────────────────────────────────────────────
 class _IconBtn extends StatelessWidget {
   final IconData icon;
+  final String tooltip;
   final VoidCallback onTap;
-  const _IconBtn({required this.icon, required this.onTap});
+  const _IconBtn({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: scheme.surface.withValues(alpha: 0.95),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(color: scheme.shadow.withValues(alpha: 0.3), blurRadius: 8)
-          ],
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: scheme.surface.withValues(alpha: 0.95),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(color: scheme.shadow.withValues(alpha: 0.3), blurRadius: 8)
+            ],
+          ),
+          child: Icon(icon, color: colors.mutedText),
         ),
-        child: Icon(icon, color: colors.mutedText),
       ),
     );
   }
@@ -353,6 +370,7 @@ class _BottomPanel extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
     final hasRoute = currentLocation != null && destination != null;
+    final canSaveVehicles = hasPermission(ref, AppPermission.vehicleOwnManage);
 
     return Container(
       margin: const EdgeInsets.all(12),
@@ -371,6 +389,24 @@ class _BottomPanel extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Misafir aracını katalogdan seçer (kaydedilmez)
+          if (!canSaveVehicles)
+            Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                leading: Icon(Icons.directions_car, color: colors.mutedText),
+                title: Text(
+                  ref.watch(selectedUserVehicleProvider)?.displayName ??
+                      AppLocalizations.of(context).vehicleChoose,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: Icon(Icons.chevron_right, color: colors.mutedText),
+                onTap: () => _chooseVehicle(context),
+              ),
+            ),
           // Gidiş-Dönüş toggle
           Row(
             children: [
@@ -417,7 +453,7 @@ class _BottomPanel extends ConsumerWidget {
                 flex: 2,
                 child: ElevatedButton.icon(
                   onPressed: hasRoute
-                      ? () => _onCalculate(context, ref)
+                      ? () => _onCalculate(context, ref, canSaveVehicles)
                       : null,
                   icon: const Icon(Icons.calculate_outlined, size: 20),
                   label: const Text('Hesapla',
@@ -437,10 +473,19 @@ class _BottomPanel extends ConsumerWidget {
     );
   }
 
-  void _onCalculate(BuildContext context, WidgetRef ref) {
+  void _chooseVehicle(BuildContext context) => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const VehicleSelectionScreen()),
+      );
+
+  void _onCalculate(BuildContext context, WidgetRef ref, bool canSaveVehicles) {
     final scheme = Theme.of(context).colorScheme;
     final vehicle = ref.read(selectedUserVehicleProvider);
     if (vehicle == null) {
+      if (!canSaveVehicles) {
+        _chooseVehicle(context);
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Önce bir araç seçin (sağ üstteki araç ikonuna dokunun)'),
@@ -452,7 +497,7 @@ class _BottomPanel extends ConsumerWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FuelPriceScreen(
+        builder: (_) => RouteFuelPriceScreen(
           origin: currentLocation!,
           destination: destination!,
           vehicle: vehicle,

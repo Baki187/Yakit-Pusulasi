@@ -85,6 +85,13 @@ void main() {
       'RESOURCE_NOT_FOUND',
       'INVALID_REQUEST',
       'MAX_VEHICLE_LIMIT_REACHED',
+      'INVALID_CREDENTIALS',
+      'EMAIL_ALREADY_EXISTS',
+      'ACCOUNT_BLOCKED',
+      'TOKEN_EXPIRED',
+      'FORBIDDEN',
+      'TOO_MANY_REQUESTS',
+      'LAST_SUPER_ADMIN',
       'UNKNOWN',
     ];
 
@@ -98,5 +105,12 @@ void main() {
       trTexts.add(trText);
     }
     expect(trTexts, hasLength(codes.length));
+  });
+
+  test('aynı metni paylaşan kodlar', () {
+    final tr = AppLocalizationsTr();
+    String text(String code) => apiErrorText(tr, ApiException(code: code));
+    expect(text('REFRESH_TOKEN_INVALID'), text('TOKEN_EXPIRED'));
+    expect(text('INTERNAL_ERROR'), text('UNKNOWN'));
   });
 }

@@ -84,7 +84,7 @@ C katmanı (topluluk) ekranları ayrı tanımlanır ve yukarıdaki sayıya dahil
 2. Bildirimler, uygulama çubuğundaki zil simgesinden açılır (S16); okunmamış sayısı rozetle gösterilir.
 3. Ayarlar (S19) Hesabım içinden açılır; misafirde Hesap sekmesinden.
 4. Yönetim ekranları S22'den açılır; ADMIN'in göremediği ekranlar (S29, S30, rol atama) hiç listelenmez.
-5. Geri tuşu bir üst ekrana döner; kök sekmede iki kez basınca uygulamadan çıkış sorulur.
+5. Geri tuşu bir üst ekrana döner; kök sekmede ilk basışta "Çıkmak için tekrar bas" uyarısı çıkar, 3 saniye içinde ikinci basış uygulamadan çıkar.
 
 ### 3.2 Kritik akışlar
 

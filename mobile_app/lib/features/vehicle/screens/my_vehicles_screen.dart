@@ -4,14 +4,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/models/models.dart';
+import '../../../core/widgets/error_view.dart';
+import '../../auth/widgets/auth_form.dart';
 import 'vehicle_selection_screen.dart';
 
 class MyVehiclesScreen extends ConsumerWidget {
-  const MyVehiclesScreen({super.key});
+  /// Araç seçilince çağrılır; verilmezse ekran kapanır. Sekme olarak
+  /// kullanıldığında kapatılacak bir ekran yoktur, bu yüzden verilmelidir.
+  final VoidCallback? onVehicleSelected;
+
+  const MyVehiclesScreen({super.key, this.onVehicleSelected});
+
+  Future<void> _update(
+    BuildContext context,
+    WidgetRef ref,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+      ref.invalidate(userVehiclesProvider);
+    } catch (e) {
+      if (context.mounted) showApiErrorSnackBar(context, e);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
     final vehicles = ref.watch(userVehiclesProvider);
 
@@ -32,8 +50,10 @@ class MyVehiclesScreen extends ConsumerWidget {
       ),
       body: vehicles.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-            child: Text('Araçlar yüklenemedi', style: TextStyle(color: scheme.error))),
+        error: (e, _) => ErrorView(
+          error: e,
+          onRetry: () => ref.invalidate(userVehiclesProvider),
+        ),
         data: (list) {
           if (list.isEmpty) {
             return _EmptyVehicles(
@@ -72,22 +92,25 @@ class MyVehiclesScreen extends ConsumerWidget {
                   itemCount: list.length,
                   itemBuilder: (_, i) => _VehicleCard(
                     vehicle: list[i],
-                    onSetPrimary: () async {
-                      await ref
+                    onSetPrimary: () => _update(
+                      context,
+                      ref,
+                      () => ref
                           .read(vehicleRepositoryProvider)
-                          .setPrimaryVehicle(list[i].id);
-                      ref.invalidate(userVehiclesProvider);
-                    },
-                    onDelete: () async {
-                      await ref
+                          .setPrimaryVehicle(list[i].id),
+                    ),
+                    onDelete: () => _update(
+                      context,
+                      ref,
+                      () => ref
                           .read(vehicleRepositoryProvider)
-                          .deleteUserVehicle(list[i].id);
-                      ref.invalidate(userVehiclesProvider);
-                    },
+                          .deleteUserVehicle(list[i].id),
+                    ),
                     onSelect: () {
                       ref.read(selectedUserVehicleProvider.notifier).state =
                           list[i];
-                      Navigator.pop(context);
+                      final onSelected = onVehicleSelected;
+                      onSelected != null ? onSelected() : Navigator.pop(context);
                     },
                   ),
                 ),
@@ -163,10 +186,12 @@ class _VehicleCard extends StatelessWidget {
                                 style: TextStyle(
                                     color: scheme.onPrimaryContainer, fontSize: 10)),
                           ),
-                        Text(
-                          vehicle.displayName,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w600, fontSize: 15),
+                        Flexible(
+                          child: Text(
+                            vehicle.displayName,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w600, fontSize: 15),
+                          ),
                         ),
                       ],
                     ),

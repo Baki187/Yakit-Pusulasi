@@ -1,39 +1,39 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/auth/providers/auth_controller.dart';
+import '../../features/auth/services/auth_api.dart';
+import '../../features/auth/services/token_storage.dart';
 import '../config/app_config.dart';
-import '../services/user_identity_service.dart';
+import 'auth_interceptor.dart';
 
-/// Backend REST API ile tüm iletişimi yöneten Dio istemcisi.
-/// Her istekte X-User-ID header'ı otomatik eklenir.
+/// Uygulamanın backend istemcisi; token ekleme ve yenileme dahildir.
+final dioProvider = Provider<Dio>((ref) {
+  final dio = ApiClient.create();
+  final refreshDio = ref.watch(refreshDioProvider);
+  dio.interceptors.add(AuthInterceptor(
+    dio: dio,
+    storage: ref.watch(tokenStorageProvider),
+    refresh: (token) => AuthApi.refreshWith(refreshDio, token),
+    onSessionEnded: (reason) =>
+        ref.read(authControllerProvider.notifier).sessionEnded(reason),
+  ));
+  return dio;
+});
+
+/// Yalnızca token yenileme için; interceptor içermez (sonsuz döngü olmasın).
+final refreshDioProvider = Provider<Dio>((ref) => ApiClient.create());
+
+/// Backend istemcilerinin ortak ayarları.
 class ApiClient {
-  static Dio? _instance;
+  ApiClient._();
 
-  static Dio get instance {
-    _instance ??= _createDio();
-    return _instance!;
-  }
-
-  static Dio _createDio() {
-    final dio = Dio(BaseOptions(
-      baseUrl: AppConfig.apiBaseUrl,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 15),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-    ));
-
-    // Her istekte X-User-ID header'ı ekle
-    dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) {
-        options.headers['X-User-ID'] = UserIdentityService.userId;
-        return handler.next(options);
-      },
-      onError: (error, handler) {
-        return handler.next(error);
-      },
-    ));
-
-    return dio;
-  }
+  static Dio create() => Dio(BaseOptions(
+        baseUrl: AppConfig.apiBaseUrl,
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 15),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ));
 }

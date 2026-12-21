@@ -218,7 +218,7 @@ Format `07-coding-standards.md` ile aynı: `{error, message, timestamp}`. Mobil 
 
 ## 6. Mobil uygulama
 
-1. **Başlangıç:** `flutter_secure_storage`'da yenileme token'ı varsa sessizce `refresh` denenir; başarılıysa ana ekran, değilse giriş ekranı. Token yoksa giriş ekranı; "Misafir olarak devam et" seçeneği ana ekrana götürür.
+1. **Başlangıç:** `flutter_secure_storage`'da yenileme token'ı varsa sessizce `refresh` denenir; başarılıysa ana ekran, değilse giriş ekranı. Token yoksa giriş ekranı; "Misafir olarak devam et" seçeneği ana ekrana götürür ve bu seçim cihazda hatırlanır (sonraki açılışlarda token yoksa doğrudan ana ekran). Giriş, kayıt veya çıkışta bu seçim silinir.
 2. **Dio interceptor:** her isteğe `Authorization: Bearer` ekler. `401 TOKEN_EXPIRED` alırsa **tek seferlik** `refresh` çağrılır, eşzamanlı istekler bu çağrıyı bekler, sonra istek yinelenir. `REFRESH_TOKEN_INVALID` veya `ACCOUNT_BLOCKED` → depolanan token'lar silinir, giriş ekranına dönülür. Eski `X-User-ID` interceptor'ı ve `UserIdentityService` kaldırılır.
 3. **Rol bilgisi:** `GET /api/me` yanıtındaki yetki listesi bellekte tutulur (Riverpod). Menü ve ekranlar **yetkiye** göre gösterilir (`hasPermission('FUEL_PRICE_UPDATE')`), rol adına göre değil. Gizleme yalnızca kullanım kolaylığıdır; asıl denetim backend'dedir (NFR-01).
 4. **Misafir:** kayıt gerektiren eylemler (araç ekleme, rota kaydetme, yakıt defteri) tıklanınca "Giriş yap veya kayıt ol" yönlendirmesi gösterir; misafirin yaptığı hesaplama sunucuda kullanıcıya bağlanmaz.

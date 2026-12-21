@@ -1,40 +1,63 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/navigation/home_shell.dart';
+import 'core/providers/locale_provider.dart';
 import 'core/providers/theme_mode_provider.dart';
+import 'core/splash_screen.dart';
 import 'core/theme/app_theme.dart';
-import 'features/map/screens/map_screen.dart';
+import 'features/auth/providers/auth_controller.dart';
+import 'features/auth/screens/login_screen.dart';
 import 'l10n/app_localizations.dart';
 
-class App extends ConsumerWidget {
+class App extends ConsumerStatefulWidget {
   const App({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<App> createState() => _AppState();
+}
+
+class _AppState extends ConsumerState<App> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  Widget build(BuildContext context) {
+    // Oturum kapanınca açık ekranlar kapanır; kökte giriş ekranı görünür.
+    ref.listen(authControllerProvider, (_, next) {
+      if (next is AuthSignedOut) {
+        _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+      }
+    });
+
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ref.watch(themeModeProvider),
+      locale: ref.watch(localeProvider).locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       // Sistem dili Türkçe veya İngilizce değilse Türkçe açılır.
       localeResolutionCallback: (locale, _) =>
           Locale(locale?.languageCode == 'en' ? 'en' : 'tr'),
-      // İlk açılışta araç kayıtlı değilse VehicleSelection, kayıtlıysa Map göster
       home: const AppRouter(),
     );
   }
 }
 
+/// Kök ekranı oturum durumuna göre seçer.
 class AppRouter extends ConsumerWidget {
   const AppRouter({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Şimdilik direkt harita ekranına gidiyoruz
-    // İleride araç kontrolü eklenecek
-    return const MapScreen();
+    return switch (ref.watch(authControllerProvider)) {
+      AuthUnknown() => const SplashScreen(),
+      // Misafir giriş yapınca aynı kabuk kalır, harita durumu korunur.
+      AuthGuest() || AuthSignedIn() => const HomeShell(),
+      AuthSignedOut() => const LoginScreen(isRoot: true),
+    };
   }
 }

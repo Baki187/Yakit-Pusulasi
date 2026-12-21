@@ -140,6 +140,21 @@ class AppTheme {
           );
         }),
       ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: surface,
+        indicatorColor: scheme.primaryContainer,
+        indicatorShape: const StadiumBorder(),
+        selectedLabelTextStyle: TextStyle(
+          fontSize: 12,
+          color: text,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelTextStyle: TextStyle(
+          fontSize: 12,
+          color: colors.mutedText,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     );
   }
 }

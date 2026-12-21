@@ -1,12 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/auth/providers/auth_controller.dart';
+import '../../features/auth/providers/permission_provider.dart';
+import '../network/api_client.dart';
 import '../repositories/repositories.dart';
 import '../models/models.dart';
 import '../services/geocoding_service.dart';
 // ─── Repository Providers ───────────────────────────────────────────
-final vehicleRepositoryProvider = Provider((_) => VehicleRepository());
-final fuelRepositoryProvider = Provider((_) => FuelRepository());
-final geocodingServiceProvider = Provider((_) => GeocodingService());
-final calculationRepositoryProvider = Provider((_) => CalculationRepository());
+final vehicleRepositoryProvider =
+    Provider((ref) => VehicleRepository(ref.watch(dioProvider)));
+final fuelRepositoryProvider =
+    Provider((ref) => FuelRepository(ref.watch(dioProvider)));
+final geocodingServiceProvider =
+    Provider((ref) => GeocodingService(ref.watch(dioProvider)));
+final calculationRepositoryProvider =
+    Provider((ref) => CalculationRepository(ref.watch(dioProvider)));
 
 // ─── Brand List ─────────────────────────────────────────────────────
 final brandsProvider = FutureProvider<List<Brand>>((ref) {
@@ -32,12 +39,23 @@ final trimsProvider = FutureProvider<List<Trim>>((ref) async {
 });
 
 // ─── User Vehicles ───────────────────────────────────────────────────
-final userVehiclesProvider = FutureProvider<List<UserVehicle>>((ref) {
+final userVehiclesProvider = FutureProvider<List<UserVehicle>>((ref) async {
+  // Kullanıcı değişince liste yeniden çekilir.
+  ref.watch(signedInUserIdProvider);
+  final canManage = ref.watch(permissionProvider
+      .select((codes) => codes.contains(AppPermission.vehicleOwnManage)));
+  if (!canManage) return const [];
   return ref.read(vehicleRepositoryProvider).getUserVehicles();
 });
 
 // ─── Selected Vehicle (for calculation) ─────────────────────────────
-final selectedUserVehicleProvider = StateProvider<UserVehicle?>((ref) => null);
+final selectedUserVehicleProvider = StateProvider<UserVehicle?>((ref) {
+  // Misafirin seçimi girişten sonra korunur; oturum kapanınca silinir.
+  ref.listen(signedInUserIdProvider, (previous, _) {
+    if (previous != null) ref.controller.state = null;
+  });
+  return null;
+});
 
 // ─── Fuel Prices ─────────────────────────────────────────────────────
 final fuelPricesProvider = FutureProvider<List<FuelPrice>>((ref) {

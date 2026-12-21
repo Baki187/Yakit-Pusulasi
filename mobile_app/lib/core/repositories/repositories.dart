@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
-import '../network/api_client.dart';
 import '../models/models.dart';
-import '../services/user_identity_service.dart';
 
 class VehicleRepository {
-  final Dio _dio = ApiClient.instance;
+  final Dio _dio;
+
+  VehicleRepository(this._dio);
 
   Future<List<Brand>> getBrands() async {
     final res = await _dio.get('/api/vehicles/brands');
@@ -27,8 +27,7 @@ class VehicleRepository {
   }
 
   Future<List<UserVehicle>> getUserVehicles() async {
-    final userId = UserIdentityService.userId;
-    final res = await _dio.get('/api/users/$userId/vehicles');
+    final res = await _dio.get('/api/me/vehicles');
     return (res.data as List).map((e) => UserVehicle.fromJson(e)).toList();
   }
 
@@ -38,8 +37,7 @@ class VehicleRepository {
     String? nickname,
     double? customFuelPrice,
   }) async {
-    final userId = UserIdentityService.userId;
-    final res = await _dio.post('/api/users/$userId/vehicles', data: {
+    final res = await _dio.post('/api/me/vehicles', data: {
       'trimId': trimId,
       'activeFuelType': activeFuelType,
       if (nickname != null) 'nickname': nickname,
@@ -49,19 +47,19 @@ class VehicleRepository {
   }
 
   Future<void> deleteUserVehicle(int vehicleId) async {
-    final userId = UserIdentityService.userId;
-    await _dio.delete('/api/users/$userId/vehicles/$vehicleId');
+    await _dio.delete('/api/me/vehicles/$vehicleId');
   }
 
   Future<UserVehicle> setPrimaryVehicle(int vehicleId) async {
-    final userId = UserIdentityService.userId;
-    final res = await _dio.patch('/api/users/$userId/vehicles/$vehicleId/primary');
+    final res = await _dio.patch('/api/me/vehicles/$vehicleId/primary');
     return UserVehicle.fromJson(res.data);
   }
 }
 
 class FuelRepository {
-  final Dio _dio = ApiClient.instance;
+  final Dio _dio;
+
+  FuelRepository(this._dio);
 
   Future<List<FuelPrice>> getFuelPrices() async {
     final res = await _dio.get('/api/fuel/prices');
@@ -70,7 +68,9 @@ class FuelRepository {
 }
 
 class CalculationRepository {
-  final Dio _dio = ApiClient.instance;
+  final Dio _dio;
+
+  CalculationRepository(this._dio);
 
   Future<RouteCostResponse> calculateRouteCost(RouteCostRequest request) async {
     final res = await _dio.post('/api/calculate/route-cost', data: request.toJson());
