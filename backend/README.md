@@ -28,7 +28,7 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 | `DB_PASSWORD` | Veritabanı parolası | (kendi parolan) |
 | `JWT_SECRET` | Erişim token'ı imza anahtarı, en az 32 bayt | (ör. rastgele 48 karakter) |
 
-İsteğe bağlı değişkenler (`OSRM_URL`, `COLLECTAPI_KEY`,
+İsteğe bağlı değişkenler (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `OSRM_URL`, `COLLECTAPI_KEY`,
 `CORS_ORIGINS`, `FUEL_PRICE_MAX_AGE_DAYS`, `PORT`) için kök dizindeki
 `.env.example` dosyasına bak.
 
@@ -80,13 +80,53 @@ export JWT_SECRET="<anahtarın>"
 cd backend && mvn spring-boot:run
 ```
 
+## İlk yönetici hesabı
+
+`SUPER_ADMIN` rolü uygulama üzerinden atanamaz; ilk hesap açılışta iki ortam değişkeninden oluşturulur.
+
+1. IntelliJ → **Run → Edit Configurations…** → `BackendApplication` → **Environment variables** satırının
+   sonuna ekle: `;BOOTSTRAP_ADMIN_EMAIL=<e-postan>;BOOTSTRAP_ADMIN_PASSWORD=<güçlü parola>`
+   (8–72 karakter, en az bir harf ve bir rakam; veritabanı parolandan farklı; `;` içermemeli).
+2. Uygulamayı bir kez çalıştır ve konsolda `İlk SUPER_ADMIN hesabı oluşturuldu` satırını gör.
+3. İki değişkeni kaldırabilirsin. Hesap kalır; `SUPER_ADMIN` varken değişkenler zaten yok sayılır.
+
+Değişkenlerden yalnızca biri tanımlıysa veya değer kurala uymuyorsa uygulama başlamaz ve hangi değişkenin
+hatalı olduğunu söyler. E-posta başka bir hesapta kayıtlıysa hesap oluşturulmaz, uyarı loglanır.
+
 ## Testler
 
-Testler ortam değişkeni gerektirmez:
+Birim testleri ortam değişkeni ve veritabanı gerektirmez:
 
 ```bash
 cd backend
 mvn test
+```
+
+## Entegrasyon testleri
+
+`*IT` sınıfları gerçek güvenlik zinciri ve ayrı bir test veritabanıyla çalışır; `mvn test` bunları çalıştırmaz.
+
+> **Uyarı:** testler veritabanındaki tüm kullanıcıları ve onlara bağlı verileri siler. Adı `_test` ile
+> bitmeyen bir veritabanında çalışmayı reddederler.
+
+Bir kez, test veritabanını oluştur (tabloları Flyway kurar):
+
+```bash
+psql -h localhost -U postgres -c "CREATE DATABASE yolhesaplayici_test;"
+```
+
+| Değişken | Örnek |
+|---|---|
+| `TEST_DB_URL` | `jdbc:postgresql://localhost:5432/yolhesaplayici_test` |
+| `TEST_DB_USERNAME` | `postgres` |
+| `TEST_DB_PASSWORD` | (kendi parolan) |
+| `TEST_JWT_SECRET` | en az 32 bayt rastgele değer (yukarıdaki PowerShell komutuyla üretilebilir) |
+
+Dördünü komut oturumunda tanımla, sonra:
+
+```bash
+cd backend
+mvn verify -Pit
 ```
 
 ## Veritabanını sıfırlama (yalnızca geliştirme)

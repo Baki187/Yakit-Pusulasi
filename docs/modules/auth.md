@@ -18,12 +18,13 @@ yoktur. Diğer tüm modüller kimliği ve yetkiyi bu modülden alır; bu modül 
 |---|---|
 | `entity` | `User`, `Role`, `Permission`, `RefreshToken` |
 | `repository` | `UserRepository`, `RoleRepository`, `PermissionRepository`, `RefreshTokenRepository` |
-| `dto` | `RegisterRequestDto`, `LoginRequestDto`, `RefreshRequestDto`, `LogoutRequestDto`, `AuthResponseDto`, `UserSummaryDto`, `MeResponseDto`, `UpdateProfileRequestDto`, `ChangePasswordRequestDto`, `DeleteAccountRequestDto`, `UpdateSettingsRequestDto`, `AdminUserSummaryDto`, `AdminUserDetailDto`, `AssignRoleRequestDto` |
+| `dto` | `RegisterRequestDto`, `LoginRequestDto`, `RefreshRequestDto`, `LogoutRequestDto`, `AuthResponseDto`, `UserSummaryDto`, `MeResponseDto`, `UpdateProfileRequestDto`, `ChangePasswordRequestDto`, `DeleteAccountRequestDto`, `UpdateSettingsRequestDto`, `AdminUserSummaryDto`, `AdminUserDetailDto`, `AssignRoleRequestDto`, `PageResponseDto` |
 | `mapper` | `UserMapper` (MapStruct) |
 | `security` (yeni paket) | `SecurityConfig`, `JwtService`, `JwtAuthenticationFilter`, `AuthenticatedUser`, `PermissionCache`, `RestAuthenticationEntryPoint`, `RestAccessDeniedHandler` |
-| `service` | `AuthService`, `RefreshTokenService`, `UserService`, `LoginThrottleService`, `AdminUserService` |
+| `service` | `AuthService`, `RefreshTokenService`, `UserService`, `LoginThrottleService`, `AdminUserService`, `PasswordPolicy` |
+| `controller` | `AuthController`, `MeController`, `AdminUserController` |
 | `config` | `BootstrapAdminInitializer` |
-| `exception` | `InvalidCredentialsException`, `AccountBlockedException`, `EmailAlreadyExistsException`, `LastSuperAdminException`, `RefreshTokenInvalidException`, `TooManyRequestsException` |
+| `exception` | `InvalidCredentialsException`, `AccountBlockedException`, `EmailAlreadyExistsException`, `LastSuperAdminException`, `RefreshTokenInvalidException`, `TooManyRequestsException`, `WrongPasswordException` |
 
 `GlobalExceptionHandler` bu istisnaları `06` Bölüm 5'teki HTTP kodu ve `error` koduyla eşler.
 `MeResponseDto`: `id`, `email`, `displayName`, `preferredLanguage`, `routeRetention`, `role`
@@ -69,8 +70,8 @@ Sunucu uyuyorsa ilk istekte "Sunucu uyanıyor…" bandı (NFR-05). Gezinme ve ro
 3. Oturum: erişim token'ı 15 dk, yenileme token'ı 30 gün, yenilemede rotation ve yeniden kullanım tespiti (`06` Bölüm 2.1).
 4. Çıkış: yenileme token'ı iptal edilir; ağ hatasında bile yerel token'lar silinir.
 5. Profil: görünen ad değiştirilebilir; e-posta değiştirilemez (ilk sürüm).
-6. Parola değiştirme: mevcut parola istenir; başarıda diğer tüm yenileme token'ları iptal edilir.
-7. Hesap silme: parola istenir; kullanıcı ve bağlı veriler silinir (`04` Bölüm 6); son `SUPER_ADMIN` silinemez.
+6. Parola değiştirme: mevcut parola istenir; başarıda tüm yenileme token'ları iptal edilir ve işlemi yapan cihaza yeni token çifti verilir. Yanlış mevcut parola `400 INVALID_REQUEST` (`fields`: `currentPassword`) döner ve giriş deneme sayacına işlenir.
+7. Hesap silme: parola istenir (yanlışsa `400 INVALID_REQUEST`, `fields`: `password`); kullanıcı ve bağlı veriler silinir (`04` Bölüm 6); son `SUPER_ADMIN` silinemez.
 8. Ayarlar: `preferredLanguage` ve `routeRetention` `PUT /api/me/settings` ile güncellenir.
 9. Yönetim: `ADMIN`/`SUPER_ADMIN` engelleyebilir, `SUPER_ADMIN` rol atar; engelleme ve rol kuralları `06` Bölüm 1.3.
 10. İlk `SUPER_ADMIN`: `BootstrapAdminInitializer`, `SUPER_ADMIN` yoksa `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` ile hesabı oluşturur (`06` Bölüm 1.4).
@@ -85,7 +86,7 @@ Sunucu uyuyorsa ilk istekte "Sunucu uyanıyor…" bandı (NFR-05). Gezinme ve ro
 | `POST /api/auth/logout` | `{refreshToken}` | 204 |
 | `GET /api/me` | — | 200 `MeResponseDto` |
 | `PUT /api/me` | `{displayName}` | 200 `MeResponseDto` |
-| `PUT /api/me/password` | `{currentPassword, newPassword}` | 204 |
+| `PUT /api/me/password` | `{currentPassword, newPassword}` | 200 `{accessToken, refreshToken, user}` (diğer oturumlar kapanır) |
 | `PUT /api/me/settings` | `{preferredLanguage?, routeRetention?}` | 200 `MeResponseDto` |
 | `DELETE /api/me` | `{password}` | 204 |
 | `GET /api/admin/users` | sorgu: `q`, `status`, `page`, `size` | 200 sayfalı `AdminUserSummaryDto` |
@@ -93,6 +94,7 @@ Sunucu uyuyorsa ilk istekte "Sunucu uyanıyor…" bandı (NFR-05). Gezinme ve ro
 | `PUT /api/admin/users/{id}/block`, `/unblock` | — | 200 `AdminUserDetailDto` |
 | `PUT /api/admin/users/{id}/role` | `{role}` (`USER` \| `ADMIN`) | 200 `AdminUserDetailDto` |
 
+Sayfalı yanıt: `PageResponseDto` `{content, page, size, totalElements, totalPages}`; `size` en çok 100, varsayılan 20.
 `AuthResponseDto.user`: `UserSummaryDto` (`id`, `email`, `displayName`, `role`). Başlık: `Authorization: Bearer <accessToken>`.
 JSON alanları `camelCase`, hata biçimi `{error, message, timestamp}`.
 

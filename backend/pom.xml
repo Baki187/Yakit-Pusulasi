@@ -179,4 +179,38 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Entegrasyon testleri (*IT): mvn verify -Pit. Test veritabanı ister, veriyi siler (bkz. README) -->
+        <profile>
+            <id>it</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                            <!-- XML raporu sistem özelliklerini (parola ve anahtar dahil) dosyaya yazardı -->
+                            <disableXmlReport>true</disableXmlReport>
+                            <systemPropertyVariables>
+                                <DB_URL>${env.TEST_DB_URL}</DB_URL>
+                                <DB_USERNAME>${env.TEST_DB_USERNAME}</DB_USERNAME>
+                                <DB_PASSWORD>${env.TEST_DB_PASSWORD}</DB_PASSWORD>
+                                <JWT_SECRET>${env.TEST_JWT_SECRET}</JWT_SECRET>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

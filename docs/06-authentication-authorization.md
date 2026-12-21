@@ -54,6 +54,7 @@ Yetki kodları `permissions` tablosundaki başlangıç kodlarıdır (`04-databas
 4. Sistemdeki son `SUPER_ADMIN` engellenemez, silinemez, rolü değiştirilemez.
 5. Kullanıcı kendi rolünü değiştiremez, kendini engelleyemez.
 6. Engellenen kullanıcının tüm yenileme token'ları iptal edilir; sonraki istek `403 ACCOUNT_BLOCKED` döner.
+7. Kural sırası: hedef yoksa `404`; `ADMIN` aktör `USER` olmayan hedefe `403`; hedef son `SUPER_ADMIN` ise `409 LAST_SUPER_ADMIN`; kendisi `403`; diğer `SUPER_ADMIN` hedef `403`.
 
 ### 1.4 İlk SUPER_ADMIN
 
@@ -103,8 +104,11 @@ Token özeti `refresh_tokens`'ta aranır; yoksa, iptalliyse veya süresi dolmuş
 **Çıkış** — `POST /api/auth/logout` `{refreshToken}`
 İlgili token `revoked_at` ile iptal edilir. Token zaten geçersizse de `204` döner.
 
+**Parola değiştirme** — `PUT /api/me/password` `{currentPassword, newPassword}`
+Mevcut parola yanlışsa `400 INVALID_REQUEST` (alan: `currentPassword`) ve deneme sayacı artar; yeni parola bölüm 2.3 kurallarına uyar ve mevcut paroladan farklıdır. Başarıda kullanıcının tüm yenileme token'ları iptal edilir ve yanıt `200` ile yeni token çifti döner; işlemi yapan cihaz oturumda kalır, diğer cihazlar çıkar.
+
 **Hesap silme** — `DELETE /api/me` `{password}`
-Parola yeniden doğrulanır. Doğruysa kullanıcı ve bağlı veriler silinir (`04-database-design.md` Bölüm 6), tüm token'lar geçersiz olur. Son `SUPER_ADMIN` silinemez (bölüm 1.3). Denetim kaydı yazılır; kaydın `actor_user_id` alanı silme sonrası boşalır, e-posta gibi kişisel veri `details` içine yazılmaz.
+Parola yeniden doğrulanır (yanlışsa `400 INVALID_REQUEST`, alan: `password`). Doğruysa kullanıcı ve bağlı veriler silinir (`04-database-design.md` Bölüm 6), tüm token'lar geçersiz olur. Son `SUPER_ADMIN` silinemez (bölüm 1.3). Denetim kaydı yazılır; kaydın `actor_user_id` alanı silme sonrası boşalır, e-posta gibi kişisel veri `details` içine yazılmaz.
 
 ### 2.3 Doğrulama kuralları
 

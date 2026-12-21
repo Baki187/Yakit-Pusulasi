@@ -183,6 +183,25 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void lastSuperAdminReturns409() throws Exception {
+        mockMvc.perform(get("/last-super-admin"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("LAST_SUPER_ADMIN"))
+                .andExpect(jsonPath("$.message")
+                        .value("Sistemdeki son sistem sahibi hesabı üzerinde bu işlem yapılamaz"));
+    }
+
+    @Test
+    void wrongPasswordReturns400WithFieldName() throws Exception {
+        mockMvc.perform(get("/wrong-password"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Parola hatalı"))
+                .andExpect(jsonPath("$.fields.length()").value(1))
+                .andExpect(jsonPath("$.fields[0]").value("currentPassword"));
+    }
+
+    @Test
     void tooManyRequestsReturns429() throws Exception {
         mockMvc.perform(get("/too-many-requests"))
                 .andExpect(status().isTooManyRequests())
@@ -262,6 +281,16 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/email-already-exists")
         void emailAlreadyExists() {
             throw new EmailAlreadyExistsException();
+        }
+
+        @GetMapping("/last-super-admin")
+        void lastSuperAdmin() {
+            throw new LastSuperAdminException();
+        }
+
+        @GetMapping("/wrong-password")
+        void wrongPassword() {
+            throw new WrongPasswordException("currentPassword");
         }
 
         @GetMapping("/too-many-requests")

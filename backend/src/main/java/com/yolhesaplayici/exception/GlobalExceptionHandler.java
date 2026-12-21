@@ -107,6 +107,17 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "EMAIL_ALREADY_EXISTS", ex.getMessage());
     }
 
+    @ExceptionHandler(LastSuperAdminException.class)
+    public ResponseEntity<ApiErrorDto> handleLastSuperAdmin(LastSuperAdminException ex) {
+        return error(HttpStatus.CONFLICT, "LAST_SUPER_ADMIN", ex.getMessage());
+    }
+
+    @ExceptionHandler(WrongPasswordException.class)
+    public ResponseEntity<ApiErrorDto> handleWrongPassword(WrongPasswordException ex) {
+        return ResponseEntity.badRequest()
+                .body(ApiErrorDto.of(INVALID_REQUEST, ex.getMessage(), List.of(ex.getField())));
+    }
+
     @ExceptionHandler(TooManyRequestsException.class)
     public ResponseEntity<ApiErrorDto> handleTooManyRequests(TooManyRequestsException ex) {
         return error(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS", ex.getMessage());

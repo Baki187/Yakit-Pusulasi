@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -52,6 +53,7 @@ public class User {
 
     /** EAGER: güvenlik filtresi rolü, açık bir oturum olmadan okur. */
     @ManyToMany(fetch = FetchType.EAGER)
+    @BatchSize(size = 100) // kullanıcı listesinde roller satır satır değil, topluca okunur
     @JoinTable(name = "user_roles",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))

@@ -10,6 +10,8 @@ import com.yolhesaplayici.repository.RoleRepository;
 import com.yolhesaplayici.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Duration;
 import java.util.Optional;
@@ -48,8 +50,21 @@ public class PermissionCache {
         return guest.get(GUEST, this::loadRolePermissions);
     }
 
+    /**
+     * Açık bir işlem varsa kayıt, işlem tamamlanınca silinir: daha erken silinseydi eşzamanlı bir istek
+     * henüz değişmemiş satırı okuyup eski yetkileri yeniden önbelleğe alabilirdi.
+     */
     public void evict(Long userId) {
-        users.invalidate(userId);
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            users.invalidate(userId);
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                users.invalidate(userId);
+            }
+        });
     }
 
     public void evictAll() {

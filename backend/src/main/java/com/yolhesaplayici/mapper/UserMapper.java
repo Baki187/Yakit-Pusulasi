@@ -1,5 +1,8 @@
 package com.yolhesaplayici.mapper;
 
+import com.yolhesaplayici.dto.AdminUserDetailDto;
+import com.yolhesaplayici.dto.AdminUserSummaryDto;
+import com.yolhesaplayici.dto.MeResponseDto;
 import com.yolhesaplayici.dto.UserSummaryDto;
 import com.yolhesaplayici.entity.Role;
 import com.yolhesaplayici.entity.User;
@@ -18,6 +21,16 @@ public interface UserMapper {
 
     @Mapping(target = "role", expression = "java(highestRole(user.getRoles()))")
     UserSummaryDto toSummaryDto(User user);
+
+    @Mapping(target = "role", expression = "java(highestRole(user.getRoles()))")
+    @Mapping(target = "permissions", expression = "java(permissions.stream().sorted().toList())")
+    MeResponseDto toMeDto(User user, Set<String> permissions);
+
+    @Mapping(target = "role", expression = "java(highestRole(user.getRoles()))")
+    AdminUserSummaryDto toAdminSummaryDto(User user);
+
+    @Mapping(target = "role", expression = "java(highestRole(user.getRoles()))")
+    AdminUserDetailDto toAdminDetailDto(User user, long vehicleCount);
 
     /** Kullanıcının rolleri arasından en yüksek olanın kodu; rolü yoksa null */
     default String highestRole(Set<Role> roles) {

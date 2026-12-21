@@ -21,9 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.Locale;
 
 /** Kayıt, giriş, oturum yenileme ve çıkış. */
 @Service
@@ -31,9 +29,6 @@ import java.util.Locale;
 public class AuthService {
 
     private static final String DEFAULT_ROLE = "USER";
-    /** BCrypt parolanın yalnızca ilk 72 baytını kullanır. */
-    private static final int MAX_PASSWORD_BYTES = 72;
-    private static final int MIN_DISPLAY_NAME_LENGTH = 2;
     /**
      * Hiçbir hesaba ait olmayan özet (maliyet 10). E-posta kayıtlı değilken de karşılaştırma yapılır;
      * yanıt süresi e-postanın kayıtlı olup olmadığını belli etmez.
@@ -52,14 +47,9 @@ public class AuthService {
 
     @Transactional
     public AuthResponseDto register(RegisterRequestDto request) {
-        String email = normalizeEmail(request.email());
-        String displayName = request.displayName().trim();
-        if (displayName.length() < MIN_DISPLAY_NAME_LENGTH) {
-            throw new IllegalArgumentException("Görünen ad 2-80 karakter olmalıdır");
-        }
-        if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new IllegalArgumentException("Parola en fazla 72 bayt olabilir");
-        }
+        String email = PasswordPolicy.normalizeEmail(request.email());
+        String displayName = PasswordPolicy.validateDisplayName(request.displayName());
+        PasswordPolicy.validateNewPassword(request.password());
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new EmailAlreadyExistsException();
         }
@@ -78,14 +68,14 @@ public class AuthService {
             throw new EmailAlreadyExistsException();
         }
 
-        AuthResponseDto response = toResponse(user, refreshTokenService.issue(user.getId()));
+        AuthResponseDto response = issueTokens(user);
         auditService.record("REGISTER", user.getId(), user.getId());
         return response;
     }
 
     @Transactional(noRollbackFor = {InvalidCredentialsException.class, AccountBlockedException.class})
     public AuthResponseDto login(LoginRequestDto request) {
-        String email = normalizeEmail(request.email());
+        String email = PasswordPolicy.normalizeEmail(request.email());
         loginThrottleService.assertNotLocked(email);
 
         User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
@@ -104,7 +94,7 @@ public class AuthService {
         loginThrottleService.reset(email);
         user.setLastLoginAt(LocalDateTime.now());
         userRepository.save(user);
-        AuthResponseDto response = toResponse(user, refreshTokenService.issue(user.getId()));
+        AuthResponseDto response = issueTokens(user);
         auditService.record("LOGIN", user.getId(), user.getId());
         return response;
     }
@@ -128,13 +118,14 @@ public class AuthService {
                 .ifPresent(userId -> auditService.record("LOGOUT", userId, userId));
     }
 
+    /** Kullanıcı için yeni erişim ve yenileme token'ı üretir. */
+    @Transactional
+    public AuthResponseDto issueTokens(User user) {
+        return toResponse(user, refreshTokenService.issue(user.getId()));
+    }
+
     private AuthResponseDto toResponse(User user, String refreshToken) {
         return new AuthResponseDto(jwtService.generateAccessToken(user.getId()), refreshToken,
                 userMapper.toSummaryDto(user));
-    }
-
-    /** Locale.ROOT: Türkçe yerel ayarda "I" harfi "ı" olurdu. */
-    private static String normalizeEmail(String email) {
-        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

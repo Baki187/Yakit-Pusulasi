@@ -1,5 +1,6 @@
 package com.yolhesaplayici.dto;
 
+import com.yolhesaplayici.service.PasswordPolicy;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -12,8 +13,8 @@ public record RegisterRequestDto(
     String email,
 
     @NotBlank(message = "Parola boş olamaz")
-    @Size(min = 8, max = 72, message = "Parola 8-72 karakter olmalıdır")
-    @Pattern(regexp = "(?s)(?=.*\\p{L})(?=.*\\d).*", message = "Parola en az bir harf ve bir rakam içermelidir")
+    @Size(min = PasswordPolicy.MIN_LENGTH, max = PasswordPolicy.MAX_LENGTH, message = PasswordPolicy.LENGTH_MESSAGE)
+    @Pattern(regexp = PasswordPolicy.PATTERN, message = PasswordPolicy.PATTERN_MESSAGE)
     String password,
 
     @NotBlank(message = "Görünen ad boş olamaz")
