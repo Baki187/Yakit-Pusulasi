@@ -123,13 +123,16 @@ Kesin kurallar:
 ```
 mobile_app/lib/
 ├── main.dart, app.dart
+├── l10n/              (app_tr.arb, app_en.arb ve üretilen dosyalar)
 ├── core/
+│   ├── config/        (AppConfig: --dart-define ile gelen ayarlar)
 │   ├── models/        (veri modelleri; her model kendi dosyasında)
 │   ├── network/       (ApiClient)
 │   ├── providers/     (Riverpod provider'ları)
 │   ├── repositories/  (backend çağrıları)
 │   ├── services/      (cihaz/yardımcı servisler)
-│   └── theme/         (AppTheme)
+│   ├── theme/         (AppTheme, AppColors)
+│   └── widgets/       (ortak durum widget'ları: AsyncStateView, ErrorView, ...)
 └── features/<ozellik>/
     ├── screens/       (tam sayfa ekranlar)
     └── widgets/       (o özelliğe ait parçalar)

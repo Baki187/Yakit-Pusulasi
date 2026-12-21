@@ -1,7 +1,9 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/models/models.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/providers/providers.dart';
 import 'route_result_screen.dart';
 
@@ -39,6 +41,8 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     return Scaffold(
       appBar: AppBar(title: const Text('Yakıt Fiyatı')),
       body: Padding(
@@ -50,7 +54,7 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A2E),
+                color: scheme.surface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
@@ -84,7 +88,6 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
               subtitle: const Text('Kapalıysa yukarıdaki sistem fiyatı kullanılır'),
               value: _useCustomPrice,
               onChanged: (v) => setState(() => _useCustomPrice = v),
-              activeColor: const Color(0xFF6C63FF),
               contentPadding: EdgeInsets.zero,
             ),
             if (_useCustomPrice) ...[
@@ -99,7 +102,7 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
                       ? '₺/kWh'
                       : '₺/L',
                   prefixIcon:
-                      const Icon(Icons.attach_money, color: Colors.white54),
+                      Icon(Icons.attach_money, color: colors.mutedText),
                 ),
               ),
             ],
@@ -111,11 +114,11 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
               child: ElevatedButton.icon(
                 onPressed: _calculating ? null : _calculate,
                 icon: _calculating
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white))
+                            strokeWidth: 2, color: scheme.onSurface))
                     : const Icon(Icons.calculate_outlined),
                 label:
                     Text(_calculating ? 'Hesaplanıyor...' : 'Maliyeti Hesapla'),
@@ -166,7 +169,7 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Hesaplama başarısız oldu: $e'),
-            backgroundColor: Colors.red[700],
+            backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
@@ -180,21 +183,22 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
   /// Seçili yakıt türü için sistemdeki fiyatı, güncellenme tarihini
   /// ve fiyat eskiyse uyarıyı gösterir.
   Widget _buildSystemPrice() {
+    final colors = context.appColors;
     final pricesAsync = ref.watch(fuelPricesProvider);
     final fuelType = widget.vehicle.activeFuelType;
 
     return pricesAsync.when(
       loading: () => const LinearProgressIndicator(minHeight: 2),
-      error: (_, __) => const Text(
+      error: (_, __) => Text(
         'Sistem fiyatı alınamadı. Özel fiyat girebilirsiniz.',
-        style: TextStyle(color: Colors.orangeAccent),
+        style: TextStyle(color: colors.onWarningSurface),
       ),
       data: (prices) {
         final matches = prices.where((p) => p.fuelType == fuelType);
         if (matches.isEmpty) {
-          return const Text(
+          return Text(
             'Bu yakıt türü için sistemde fiyat yok. Lütfen özel fiyat girin.',
-            style: TextStyle(color: Colors.orangeAccent),
+            style: TextStyle(color: colors.onWarningSurface),
           );
         }
         final price = matches.first;
@@ -211,21 +215,21 @@ class _FuelPriceScreenState extends ConsumerState<FuelPriceScreen> {
             ),
             const SizedBox(height: 4),
             Text('Son güncelleme: $dateText',
-                style: const TextStyle(color: Colors.white70)),
+                style: TextStyle(color: colors.mutedText)),
             if (price.stale) ...[
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.15),
+                  color: colors.warningSurface,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.orangeAccent),
+                  border: Border.all(color: colors.onWarningSurface),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent),
-                    SizedBox(width: 8),
-                    Expanded(
+                    Icon(Icons.warning_amber_rounded, color: colors.onWarningSurface),
+                    const SizedBox(width: 8),
+                    const Expanded(
                       child: Text(
                         'Bu fiyat güncel olmayabilir. Doğru sonuç için güncel '
                         'pompa fiyatını "Özel Yakıt Fiyatı" ile girin.',
@@ -260,18 +264,20 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: const Color(0xFF6C63FF)),
+          Icon(icon, size: 16, color: scheme.primary),
           const SizedBox(width: 8),
           Text('$label: ',
-              style: const TextStyle(color: Colors.white54, fontSize: 13)),
+              style: TextStyle(color: colors.mutedText, fontSize: 13)),
           Expanded(
             child: Text(value,
                 style:
-                    const TextStyle(color: Colors.white, fontSize: 13)),
+                    TextStyle(color: scheme.onSurface, fontSize: 13)),
           ),
         ],
       ),

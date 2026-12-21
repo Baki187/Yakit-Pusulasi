@@ -199,7 +199,7 @@ Metin tonu: kısa, doğrudan, suçlamayan ("sen" diliyle); teknik terim ve hata 
 | Soluk metin | `#55657D` | `#9AA9C2` | Açıklama, etiket |
 | Vurgu | `#C2410C` | `#FFB020` | Ana düğme, seçili sekme, toplam tutar |
 | Vurgu üstü metin | `#FFFFFF` | `#1A1200` | Vurgu rengi üzerindeki yazı |
-| Vurgu yüzeyi | `#FDE9DD` | `#3A2A08` | Rozet, seçili sekme zemini |
+| Vurgu yüzeyi | `#FFF1E8` | `#3A2A08` | Rozet, seçili sekme zemini |
 | Uyarı zemini / metni | `#FEF3C7` / `#78350F` | `#3A2C0A` / `#FCD98A` | Eskimiş fiyat, "tahmini" rozeti, tüketim uyarısı |
 | Grafik 2 (otoyol, köprü) | `#2563EB` | `#60A5FA` | Grafik ve çubuklarda ikinci seri |
 | Grafik 3 (otoyol ücreti) | `#B45309` | `#FB923C` | Grafikte üçüncü seri |

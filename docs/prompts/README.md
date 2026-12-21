@@ -118,6 +118,6 @@ Durum değerleri: **Taslak** (yazıldı), **Çalıştırıldı** (ajan uyguladı
 | P00 | Temizlik ve Android derleme (bakım) | Altyapı | yok | — | Doğrulandı (K8: paylaşım alındı, konum çözümleme P02 sonrası backend ile denenecek) |
 | P01 | Ortam kurulumu ve doğrulama | Altyapı | yok | — | Doğrulandı |
 | P02 | Backend iskeleti | Altyapı (backend) | P01 | — | Doğrulandı (v2, K1–K10 geçti; 29 test) |
-| P03 | Mobil iskelet (Flutter) | Altyapı (mobil) | P01 | — | Taslak |
+| P03 | Mobil iskelet (Flutter) | Altyapı (mobil) | P01 | — | Doğrulandı (v2, K1–K9 geçti; 34 test) |
 
 Gereksinim kodları (FR-xx) `docs/02-functional-requirements.md` yazıldığında doldurulacak.

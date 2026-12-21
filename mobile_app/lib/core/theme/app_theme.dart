@@ -1,75 +1,145 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
 
+/// Açık ve koyu tema (renkler: docs/05 Bölüm 7.1).
 class AppTheme {
-  static const _primary = Color(0xFF6C63FF);   // Mor-mavi
-  static const _secondary = Color(0xFF03DAC6); // Teal accent
-  static const _bg = Color(0xFF0F0F1A);        // Derin lacivert
-  static const _surface = Color(0xFF1A1A2E);   // Kart arka planı
-  static const _surfaceVariant = Color(0xFF252542);
+  AppTheme._();
 
-  static ThemeData get darkTheme => ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        colorScheme: const ColorScheme.dark(
-          primary: _primary,
-          secondary: _secondary,
-          surface: _surface,
-          onPrimary: Colors.white,
-          onSecondary: Colors.black,
-          onSurface: Colors.white,
+  static final ThemeData light = _build(
+    brightness: Brightness.light,
+    colors: AppColors.light,
+    background: const Color(0xFFF1F4F9),
+    surface: const Color(0xFFFFFFFF),
+    text: const Color(0xFF0E1B2E),
+    accent: const Color(0xFFC2410C),
+    onAccent: const Color(0xFFFFFFFF),
+    onSecondary: const Color(0xFFFFFFFF),
+    error: const Color(0xFFB91C1C),
+    onError: const Color(0xFFFFFFFF),
+  );
+
+  static final ThemeData dark = _build(
+    brightness: Brightness.dark,
+    colors: AppColors.dark,
+    background: const Color(0xFF0A1220),
+    surface: const Color(0xFF131E32),
+    text: const Color(0xFFEAF0FA),
+    accent: const Color(0xFFFFB020),
+    onAccent: const Color(0xFF1A1200),
+    onSecondary: const Color(0xFF0A1220),
+    error: const Color(0xFFF87171),
+    onError: const Color(0xFF1A0000),
+  );
+
+  static ThemeData _build({
+    required Brightness brightness,
+    required AppColors colors,
+    required Color background,
+    required Color surface,
+    required Color text,
+    required Color accent,
+    required Color onAccent,
+    required Color onSecondary,
+    required Color error,
+    required Color onError,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final scheme = ColorScheme(
+      brightness: brightness,
+      primary: accent,
+      onPrimary: onAccent,
+      primaryContainer: colors.accentSurface,
+      onPrimaryContainer: colors.onAccentSurface,
+      secondary: colors.chart2,
+      onSecondary: onSecondary,
+      error: error,
+      onError: onError,
+      surface: surface,
+      onSurface: text,
+      onSurfaceVariant: colors.mutedText,
+      surfaceContainerHighest: colors.surfaceAlt,
+      outline: colors.border,
+      outlineVariant: colors.border,
+    );
+    const buttonSize = Size(64, 52);
+    final buttonShape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    final inputRadius = BorderRadius.circular(12);
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: background,
+      cardColor: surface,
+      dividerColor: colors.border,
+      extensions: [colors],
+      textTheme: const TextTheme(
+        displayMedium: TextStyle(fontWeight: FontWeight.w800),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: background,
+        foregroundColor: text,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+      ),
+      cardTheme: CardThemeData(
+        color: surface,
+        elevation: isDark ? 0 : 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: isDark ? BorderSide(color: colors.border) : BorderSide.none,
         ),
-        scaffoldBackgroundColor: _bg,
-        cardColor: _surface,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: _bg,
-          elevation: 0,
-          centerTitle: true,
-          titleTextStyle: TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-          ),
-          iconTheme: IconThemeData(color: Colors.white),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: onAccent,
+          minimumSize: buttonSize,
+          shape: buttonShape,
         ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: _primary,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            elevation: 4,
-          ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: onAccent,
+          minimumSize: buttonSize,
+          shape: buttonShape,
         ),
-        cardTheme: CardThemeData(
-          color: _surface,
-          elevation: 6,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: buttonSize,
+          shape: buttonShape,
+          side: BorderSide(color: colors.border),
         ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: _surfaceVariant,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-          labelStyle: const TextStyle(color: Colors.white70),
-          hintStyle: const TextStyle(color: Colors.white38),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerHighest,
+        border: OutlineInputBorder(
+          borderRadius: inputRadius,
+          borderSide: BorderSide.none,
         ),
-        textTheme: const TextTheme(
-          headlineMedium: TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold, fontSize: 24),
-          titleLarge: TextStyle(
-              color: Colors.white, fontWeight: FontWeight.w600, fontSize: 18),
-          bodyLarge: TextStyle(color: Colors.white, fontSize: 16),
-          bodyMedium: TextStyle(color: Colors.white70, fontSize: 14),
-          labelSmall: TextStyle(color: Colors.white54, fontSize: 12),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: inputRadius,
+          borderSide: BorderSide(color: accent, width: 2),
         ),
-        dividerColor: Colors.white12,
-        iconTheme: const IconThemeData(color: Colors.white70),
-      );
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        indicatorColor: scheme.primaryContainer,
+        indicatorShape: const StadiumBorder(),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            color: selected ? text : colors.mutedText,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          );
+        }),
+      ),
+    );
+  }
 }

@@ -1,6 +1,8 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/models.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/providers/providers.dart';
 import 'my_vehicles_screen.dart';
 
@@ -99,7 +101,7 @@ class _VehicleSelectionScreenState
             ? 'Maksimum 5 araç kaydedebilirsiniz!'
             : 'Araç kaydedilemedi: $e';
         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(msg), backgroundColor: Colors.red[700]));
+            SnackBar(content: Text(msg), backgroundColor: Theme.of(context).colorScheme.error));
       }
     }
   }
@@ -236,13 +238,19 @@ class _SaveStep extends StatelessWidget {
           Text('Aktif Yakıt Türü',
               style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 8),
-          ...allowedFuels.map((fuel) => RadioListTile<String>(
-                value: fuel,
-                groupValue: activeFuelType,
-                title: Text(_fuelLabel(fuel)),
-                onChanged: (v) => v != null ? onFuelChanged(v) : null,
-                activeColor: const Color(0xFF6C63FF),
-              )),
+          RadioGroup<String>(
+            groupValue: activeFuelType,
+            onChanged: (v) => v != null ? onFuelChanged(v) : null,
+            child: Column(
+              children: [
+                for (final fuel in allowedFuels)
+                  RadioListTile<String>(
+                    value: fuel,
+                    title: Text(_fuelLabel(fuel)),
+                  ),
+              ],
+            ),
+          ),
 
           const Spacer(),
           SizedBox(
@@ -285,15 +293,17 @@ class _ListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
-        leading: Icon(icon, color: const Color(0xFF6C63FF)),
+        leading: Icon(icon, color: scheme.primary),
         title: Text(title),
         subtitle: subtitle != null && subtitle!.isNotEmpty
             ? Text(subtitle!)
             : null,
-        trailing: const Icon(Icons.chevron_right, color: Colors.white38),
+        trailing: Icon(Icons.chevron_right, color: colors.mutedText),
         onTap: onTap,
       ),
     );

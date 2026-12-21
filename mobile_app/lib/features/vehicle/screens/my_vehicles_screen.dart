@@ -1,6 +1,8 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/models/models.dart';
 import 'vehicle_selection_screen.dart';
 
@@ -9,6 +11,8 @@ class MyVehiclesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     final vehicles = ref.watch(userVehiclesProvider);
 
     return Scaffold(
@@ -29,7 +33,7 @@ class MyVehiclesScreen extends ConsumerWidget {
       body: vehicles.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
-            child: Text('Araçlar yüklenemedi', style: TextStyle(color: Colors.red[300]))),
+            child: Text('Araçlar yüklenemedi', style: TextStyle(color: scheme.error))),
         data: (list) {
           if (list.isEmpty) {
             return _EmptyVehicles(
@@ -47,17 +51,17 @@ class MyVehiclesScreen extends ConsumerWidget {
                   margin: const EdgeInsets.all(12),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.15),
+                    color: colors.warningSurface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.orange.withOpacity(0.4)),
+                    border: Border.all(color: colors.onWarningSurface.withValues(alpha: 0.4)),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.info_outline, color: Colors.orange, size: 18),
-                      SizedBox(width: 8),
+                      Icon(Icons.info_outline, color: colors.onWarningSurface, size: 18),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text('Maksimum 5 araç limitine ulaştınız.',
-                            style: TextStyle(color: Colors.orange, fontSize: 13)),
+                            style: TextStyle(color: colors.onWarningSurface, fontSize: 13)),
                       ),
                     ],
                   ),
@@ -111,6 +115,8 @@ class _VehicleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: InkWell(
@@ -126,15 +132,15 @@ class _VehicleCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: vehicle.isPrimary
-                      ? const Color(0xFF6C63FF).withOpacity(0.2)
-                      : Colors.white.withOpacity(0.05),
+                      ? scheme.primaryContainer
+                      : scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.directions_car,
                   color: vehicle.isPrimary
-                      ? const Color(0xFF6C63FF)
-                      : Colors.white38,
+                      ? scheme.primary
+                      : colors.mutedText,
                 ),
               ),
               const SizedBox(width: 12),
@@ -150,12 +156,12 @@ class _VehicleCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6C63FF).withOpacity(0.3),
+                              color: scheme.primaryContainer,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text('Ana Araç',
+                            child: Text('Ana Araç',
                                 style: TextStyle(
-                                    color: Color(0xFF6C63FF), fontSize: 10)),
+                                    color: scheme.onPrimaryContainer, fontSize: 10)),
                           ),
                         Text(
                           vehicle.displayName,
@@ -167,35 +173,35 @@ class _VehicleCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '${_fuelLabel(vehicle.activeFuelType)}${vehicle.subDetails.isNotEmpty ? ' • ${vehicle.subDetails}' : ''}',
-                      style: const TextStyle(
-                          color: Colors.white54, fontSize: 13),
+                      style: TextStyle(
+                          color: colors.mutedText, fontSize: 13),
                     ),
                   ],
                 ),
               ),
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, color: Colors.white38),
-                color: const Color(0xFF252542),
+                icon: Icon(Icons.more_vert, color: colors.mutedText),
+                color: scheme.surfaceContainerHighest,
                 onSelected: (v) {
                   if (v == 'primary') onSetPrimary();
                   if (v == 'delete') onDelete();
                 },
                 itemBuilder: (_) => [
                   if (!vehicle.isPrimary)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'primary',
                       child: Row(children: [
-                        Icon(Icons.star_outline, size: 18, color: Colors.white70),
-                        SizedBox(width: 8),
-                        Text('Ana Araç Yap'),
+                        Icon(Icons.star_outline, size: 18, color: colors.mutedText),
+                        const SizedBox(width: 8),
+                        const Text('Ana Araç Yap'),
                       ]),
                     ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'delete',
                     child: Row(children: [
-                      Icon(Icons.delete_outline, size: 18, color: Colors.redAccent),
-                      SizedBox(width: 8),
-                      Text('Sil', style: TextStyle(color: Colors.redAccent)),
+                      Icon(Icons.delete_outline, size: 18, color: scheme.error),
+                      const SizedBox(width: 8),
+                      Text('Sil', style: TextStyle(color: scheme.error)),
                     ]),
                   ),
                 ],
@@ -219,14 +225,15 @@ class _EmptyVehicles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.directions_car_outlined, size: 72, color: Colors.white12),
+          Icon(Icons.directions_car_outlined, size: 72, color: colors.border),
           const SizedBox(height: 16),
-          const Text('Henüz araç eklenmedi',
-              style: TextStyle(color: Colors.white54, fontSize: 16)),
+          Text('Henüz araç eklenmedi',
+              style: TextStyle(color: colors.mutedText, fontSize: 16)),
           const SizedBox(height: 24),
           ElevatedButton.icon(
             onPressed: onAdd,

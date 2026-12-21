@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:mobile_app/core/providers/providers.dart';
+import 'package:mobile_app/core/theme/app_colors.dart';
 import 'package:mobile_app/features/vehicle/screens/my_vehicles_screen.dart';
 import 'package:mobile_app/features/fuel/screens/fuel_price_screen.dart';
 import 'package:mobile_app/features/map/widgets/address_search_bar.dart';
@@ -106,6 +108,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   void _showLocationOptions(GeocodingResult result) {
+    final scheme = Theme.of(context).colorScheme;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -118,7 +121,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.location_on, size: 40, color: Color(0xFF6C63FF)),
+                Icon(Icons.location_on, size: 40, color: scheme.primary),
                 const SizedBox(height: 8),
                 Text(
                   "Bu konum paylaşıldı:\n${result.displayName}",
@@ -200,6 +203,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final roundTrip = ref.watch(roundTripProvider);
 
     return Scaffold(
@@ -228,16 +232,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       point: _currentLocation!,
                       width: 40,
                       height: 40,
-                      child: const Icon(Icons.my_location,
-                          color: Color(0xFF6C63FF), size: 36),
+                      child: Icon(Icons.my_location,
+                          color: scheme.primary, size: 36),
                     ),
                   if (_destination != null)
                     Marker(
                       point: _destination!,
                       width: 40,
                       height: 40,
-                      child: const Icon(Icons.location_pin,
-                          color: Color(0xFF03DAC6), size: 40),
+                      child: Icon(Icons.location_pin,
+                          color: scheme.secondary, size: 40),
                     ),
                 ],
               ),
@@ -306,19 +310,21 @@ class _IconBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 48,
         height: 48,
         decoration: BoxDecoration(
-          color: Color.fromRGBO(26, 26, 46, 0.95),
+          color: scheme.surface.withValues(alpha: 0.95),
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
-            BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.3), blurRadius: 8)
+            BoxShadow(color: scheme.shadow.withValues(alpha: 0.3), blurRadius: 8)
           ],
         ),
-        child: Icon(icon, color: Colors.white70),
+        child: Icon(icon, color: colors.mutedText),
       ),
     );
   }
@@ -344,17 +350,19 @@ class _BottomPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     final hasRoute = currentLocation != null && destination != null;
 
     return Container(
       margin: const EdgeInsets.all(12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Color.fromRGBO(26, 26, 46, 0.97),
+        color: scheme.surface.withValues(alpha: 0.97),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Color.fromRGBO(108, 99, 255, 0.15),
+            color: scheme.primary.withValues(alpha: 0.15),
             blurRadius: 20,
             spreadRadius: 2,
           ),
@@ -366,15 +374,14 @@ class _BottomPanel extends ConsumerWidget {
           // Gidiş-Dönüş toggle
           Row(
             children: [
-              const Icon(Icons.swap_horiz, color: Colors.white54, size: 20),
+              Icon(Icons.swap_horiz, color: colors.mutedText, size: 20),
               const SizedBox(width: 8),
-              const Text('Gidiş-Dönüş',
-                  style: TextStyle(color: Colors.white70, fontSize: 14)),
+              Text('Gidiş-Dönüş',
+                  style: TextStyle(color: colors.mutedText, fontSize: 14)),
               const Spacer(),
               Switch(
                 value: roundTrip,
                 onChanged: onRoundTripChanged,
-                activeColor: const Color(0xFF6C63FF),
               ),
             ],
           ),
@@ -395,8 +402,8 @@ class _BottomPanel extends ConsumerWidget {
                       : const Icon(Icons.my_location, size: 18),
                   label: const Text('Konumum'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white70,
-                    side: const BorderSide(color: Colors.white24),
+                    foregroundColor: colors.mutedText,
+                    side: BorderSide(color: colors.border),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -431,12 +438,13 @@ class _BottomPanel extends ConsumerWidget {
   }
 
   void _onCalculate(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
     final vehicle = ref.read(selectedUserVehicleProvider);
     if (vehicle == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Önce bir araç seçin (sağ üstteki araç ikonuna dokunun)'),
-          backgroundColor: Color(0xFF6C63FF),
+        SnackBar(
+          content: const Text('Önce bir araç seçin (sağ üstteki araç ikonuna dokunun)'),
+          backgroundColor: scheme.primary,
         ),
       );
       return;

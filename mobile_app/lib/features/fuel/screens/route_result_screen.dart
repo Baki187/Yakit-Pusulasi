@@ -1,7 +1,9 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../core/models/models.dart';
+import '../../../core/theme/app_colors.dart';
 
 class RouteResultScreen extends StatelessWidget {
   final RouteCostResponse result;
@@ -15,8 +17,9 @@ class RouteResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     final hasRoundTrip = result.returnLeg != null && result.combined != null;
-    final primaryColor = const Color(0xFF6C63FF);
 
     return Scaffold(
       appBar: AppBar(
@@ -29,7 +32,7 @@ class RouteResultScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Prominent Cost Header Card
-            _buildCostHeader(context, hasRoundTrip, primaryColor),
+            _buildCostHeader(context, hasRoundTrip),
             const SizedBox(height: 20),
 
             // Rota Haritası (Polyline)
@@ -54,23 +57,23 @@ class RouteResultScreen extends StatelessWidget {
                       'Güzergah Detayları',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: Colors.white70,
+                            color: colors.mutedText,
                           ),
                     ),
                     const SizedBox(height: 12),
                     Container(
                       height: 48,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF16162E),
+                        color: scheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: TabBar(
                         indicator: BoxDecoration(
-                          color: primaryColor,
+                          color: scheme.primary,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        labelColor: Colors.white,
-                        unselectedLabelColor: Colors.white54,
+                        labelColor: scheme.onPrimary,
+                        unselectedLabelColor: colors.mutedText,
                         dividerColor: Colors.transparent,
                         tabs: const [
                           Tab(text: 'Toplam'),
@@ -126,7 +129,7 @@ class RouteResultScreen extends StatelessWidget {
                 'Güzergah Detayları',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Colors.white70,
+                      color: colors.mutedText,
                     ),
               ),
               const SizedBox(height: 12),
@@ -147,7 +150,8 @@ class RouteResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCostHeader(BuildContext context, bool hasRoundTrip, Color primaryColor) {
+  Widget _buildCostHeader(BuildContext context, bool hasRoundTrip) {
+    final scheme = Theme.of(context).colorScheme;
     final totalCost = hasRoundTrip ? result.combined!.totalCostTL : result.outbound.totalCostTL;
     final totalDistance = hasRoundTrip ? result.combined!.totalDistanceKm : result.outbound.totalDistanceKm;
 
@@ -155,18 +159,11 @@ class RouteResultScreen extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            primaryColor.withOpacity(0.85),
-            primaryColor.withOpacity(0.4),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: scheme.primary,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: primaryColor.withOpacity(0.25),
+            color: scheme.primary.withValues(alpha: 0.25),
             blurRadius: 15,
             spreadRadius: 2,
           ),
@@ -174,25 +171,25 @@ class RouteResultScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             'TAHMİNİ YOL MALİYETİ',
-            style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1.2),
+            style: TextStyle(color: scheme.onPrimary, fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1.2),
           ),
           const SizedBox(height: 10),
           Text(
             '₺${totalCost.toStringAsFixed(2)}',
-            style: const TextStyle(color: Colors.white, fontSize: 42, fontWeight: FontWeight.bold),
+            style: TextStyle(color: scheme.onPrimary, fontSize: 42, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.black26,
+              color: scheme.shadow.withValues(alpha: 0.26),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
               'Toplam Mesafe: ${totalDistance.toStringAsFixed(1)} km',
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              style: TextStyle(color: scheme.onPrimary, fontSize: 13, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -201,30 +198,35 @@ class RouteResultScreen extends StatelessWidget {
   }
 
   Widget _buildDetailsCard(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF16162E),
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.04)),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         children: [
           _buildDetailRow(
+            context,
             icon: Icons.directions_car,
             label: 'Araç Bilgisi',
             value: brandAndModel,
           ),
-          const Divider(color: Colors.white12, height: 24),
+          Divider(color: colors.border, height: 24),
           _buildDetailRow(
+            context,
             icon: Icons.local_gas_station,
             label: 'Yakıt Birim Fiyatı',
             value: result.petrolPriceUsed != null
                 ? 'Elektrik ₺${result.fuelPriceUsed.toStringAsFixed(2)}/kWh · Benzin ₺${result.petrolPriceUsed!.toStringAsFixed(2)}/L'
                 : '₺${result.fuelPriceUsed.toStringAsFixed(2)} / L (veya kWh)',
           ),
-          const Divider(color: Colors.white12, height: 24),
+          Divider(color: colors.border, height: 24),
           _buildDetailRow(
+            context,
             icon: Icons.info_outline,
             label: 'Fiyat Kaynağı',
             value: result.fuelPriceSource == 'custom'
@@ -235,15 +237,15 @@ class RouteResultScreen extends StatelessWidget {
           ),
           if (result.fuelPriceStale) ...[
             const SizedBox(height: 12),
-            const Row(
+            Row(
               children: [
                 Icon(Icons.warning_amber_rounded,
-                    color: Colors.orangeAccent, size: 18),
-                SizedBox(width: 8),
+                    color: colors.onWarningSurface, size: 18),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Kullanılan yakıt fiyatı güncel değil; tutar gerçek maliyetten farklı olabilir.',
-                    style: TextStyle(color: Colors.orangeAccent, fontSize: 13),
+                    style: TextStyle(color: colors.onWarningSurface, fontSize: 13),
                   ),
                 ),
               ],
@@ -264,15 +266,17 @@ class RouteResultScreen extends StatelessWidget {
     required double cityKm,
     required double highwayKm,
   }) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     final cityRatio = distanceKm > 0 ? (cityKm / distanceKm) : 0.0;
     final highwayRatio = distanceKm > 0 ? (highwayKm / distanceKm) : 0.0;
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF16162E),
+        color: scheme.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.04)),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,6 +286,7 @@ class RouteResultScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildStatItem(
+                context,
                 'Tüketim',
                 electricKwh != null
                     // PHEV elektrik modu: menzil bitince benzine geçer
@@ -289,16 +294,16 @@ class RouteResultScreen extends StatelessWidget {
                         '${(petrolL ?? 0) > 0 ? ' + ${petrolL!.toStringAsFixed(1)} L' : ''}'
                     : '${estimatedFuel.toStringAsFixed(1)} L/kWh',
               ),
-              _buildStatItem('Mesafe', '${distanceKm.toStringAsFixed(1)} km'),
-              _buildStatItem('Maliyet', '₺${totalCost.toStringAsFixed(2)}'),
+              _buildStatItem(context, 'Mesafe', '${distanceKm.toStringAsFixed(1)} km'),
+              _buildStatItem(context, 'Maliyet', '₺${totalCost.toStringAsFixed(2)}'),
             ],
           ),
           const SizedBox(height: 24),
 
           // Visual Segment Ratio Bar
-          const Text(
+          Text(
             'Yol Dağılım Oranı',
-            style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+            style: TextStyle(color: colors.mutedText, fontSize: 13, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
           ClipRRect(
@@ -310,12 +315,12 @@ class RouteResultScreen extends StatelessWidget {
                   if (cityKm > 0)
                     Expanded(
                       flex: (cityKm * 1000).round(),
-                      child: Container(color: const Color(0xFF03DAC6)),
+                      child: Container(color: scheme.secondary),
                     ),
                   if (highwayKm > 0)
                     Expanded(
                       flex: (highwayKm * 1000).round(),
-                      child: Container(color: const Color(0xFF6C63FF)),
+                      child: Container(color: scheme.primary),
                     ),
                 ],
               ),
@@ -332,15 +337,15 @@ class RouteResultScreen extends StatelessWidget {
                   Container(
                     width: 10,
                     height: 10,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF03DAC6),
+                    decoration: BoxDecoration(
+                      color: scheme.secondary,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     'Şehir İçi: ${cityKm.toStringAsFixed(1)} km (%${(cityRatio * 100).toStringAsFixed(0)})',
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    style: TextStyle(color: colors.mutedText, fontSize: 12),
                   ),
                 ],
               ),
@@ -349,15 +354,15 @@ class RouteResultScreen extends StatelessWidget {
                   Container(
                     width: 10,
                     height: 10,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF6C63FF),
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     'Şehir Dışı: ${highwayKm.toStringAsFixed(1)} km (%${(highwayRatio * 100).toStringAsFixed(0)})',
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    style: TextStyle(color: colors.mutedText, fontSize: 12),
                   ),
                 ],
               ),
@@ -368,28 +373,33 @@ class RouteResultScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatItem(String label, String value) {
+  Widget _buildStatItem(BuildContext context, String label, String value) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     return Column(
       children: [
-        Text(label, style: const TextStyle(color: Colors.white38, fontSize: 12)),
+        Text(label, style: TextStyle(color: colors.mutedText, fontSize: 12)),
         const SizedBox(height: 6),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+        Text(value, style: TextStyle(color: scheme.onSurface, fontSize: 16, fontWeight: FontWeight.bold)),
       ],
     );
   }
 
-  Widget _buildDetailRow({
+  Widget _buildDetailRow(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required String value,
   }) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     return Row(
       children: [
-        Icon(icon, size: 20, color: const Color(0xFF6C63FF)),
+        Icon(icon, size: 20, color: scheme.primary),
         const SizedBox(width: 12),
-        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 14)),
+        Text(label, style: TextStyle(color: colors.mutedText, fontSize: 14)),
         const Spacer(),
-        Text(value, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+        Text(value, style: TextStyle(color: scheme.onSurface, fontSize: 14, fontWeight: FontWeight.bold)),
       ],
     );
   }
@@ -406,6 +416,7 @@ class _RouteMiniMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final allPoints = [...outboundGeometry, ...returnGeometry];
     if (allPoints.isEmpty) return const SizedBox.shrink();
 
@@ -414,11 +425,11 @@ class _RouteMiniMap extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black26,
+            color: scheme.shadow.withValues(alpha: 0.26),
             blurRadius: 10,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -444,13 +455,13 @@ class _RouteMiniMap extends StatelessWidget {
                 if (outboundGeometry.isNotEmpty)
                   Polyline(
                     points: outboundGeometry,
-                    color: const Color(0xFF6C63FF),
+                    color: scheme.primary,
                     strokeWidth: 4.5,
                   ),
                 if (returnGeometry.isNotEmpty)
                   Polyline(
                     points: returnGeometry,
-                    color: const Color(0xFF03DAC6),
+                    color: scheme.secondary,
                     strokeWidth: 3.5,
                     pattern: StrokePattern.dashed(segments: const [10, 8]),
                   ),
@@ -463,14 +474,14 @@ class _RouteMiniMap extends StatelessWidget {
                     point: outboundGeometry.first,
                     width: 30,
                     height: 30,
-                    child: const Icon(Icons.my_location, color: Color(0xFF6C63FF), size: 24),
+                    child: Icon(Icons.my_location, color: scheme.primary, size: 24),
                   ),
                 if (outboundGeometry.isNotEmpty)
                   Marker(
                     point: outboundGeometry.last,
                     width: 30,
                     height: 30,
-                    child: const Icon(Icons.location_pin, color: Color(0xFF03DAC6), size: 28),
+                    child: Icon(Icons.location_pin, color: scheme.secondary, size: 28),
                   ),
               ],
             ),

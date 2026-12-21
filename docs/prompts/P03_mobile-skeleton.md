@@ -41,11 +41,13 @@ Klasör boşsa her şeyi oluştur (`flutter create` ile paket adı `com.yolhesap
 
 `pubspec.yaml` içinde `flutter:` bölümüne `generate: true` eklenir.
 
+**Bilinen sürüm davranışı:** Flutter 3.50.3 `package:flutter/material.dart` importunu "deprecated" sayıp başka bir pakete yönlendirir; yeni paket eklemek yasak olduğundan bu import satırlarının hemen üstüne `// ignore: deprecated_member_use` yazılır (başka deprecated kullanım susturulmaz). Üretilen `lib/l10n/app_localizations*.dart` dosyaları aynı uyarıyı verdiği için `analysis_options.yaml` içindeki `analyzer: exclude` listesine `lib/l10n/app_localizations*.dart` eklenir.
+
 ### 3.2 YAPMA listesi
 
 1. Başka paket ekleme (`go_router`, `google_fonts`, `freezed`, `json_serializable`, `flutter_hooks` vb. yasak). Gezinme `Navigator` ile yapılır.
 2. Yazı tipi dosyası veya ağdan yazı tipi ekleme; sistem yazı tipi kullanılır.
-3. Gerçek bir IP adresi veya üretim URL'sini kodda sabit bırakma (Bölüm 4, adım 4).
+3. Gerçek bir IP adresi veya üretim URL'sini kodda sabit bırakma (Bölüm 4, adım 4); harita karo adresi (`openstreetmap.org`) bu yasağın dışındadır.
 4. Kullanımdan kaldırılmış (deprecated) API kullanma: ör. `Color.withOpacity` yerine `withValues(alpha: ...)`, `WillPopScope` yerine `PopScope`.
 5. Mevcut ekranların iş davranışını değiştirme; yalnızca renk kaynağını tema'ya bağla.
 6. `UserIdentityService` ve `X-User-ID` başlığını kaldırma. Oturum modeline geçişte auth prompt'ları kaldırır.
@@ -97,7 +99,7 @@ Klasör boşsa her şeyi oluştur (`flutter create` ile paket adı `com.yolhesap
 
 8. **[AJAN] `lib/core/theme/app_colors.dart`**: `AppColors extends ThemeExtension<AppColors>`; alanlar: `mutedText`, `accentSurface`, `onAccentSurface`, `warningSurface`, `onWarningSurface`, `chart2`, `chart3`, `success`, `border`, `surfaceAlt`. `copyWith` ve `lerp` gerçek uygulamalıdır. Değerler `05` Bölüm 7.1 tablosundaki açık ve koyu sütunlardan alınır: `mutedText`=Soluk metin, `accentSurface`=Vurgu yüzeyi, `onAccentSurface`=Vurgu, `warningSurface`/`onWarningSurface`=Uyarı zemini/metni, `chart2`=Grafik 2, `chart3`=Grafik 3, `success`=Başarı, `border`=Kenarlık, `surfaceAlt`=İkincil yüzey. `static const AppColors light` ve `dark`. Ekranlar bu değerlere `Theme.of(context).extension<AppColors>()!` ile ulaşır; yardımcı olarak `extension AppColorsContext on BuildContext { AppColors get appColors => ... }`.
 
-9. **[AJAN] `lib/core/theme/app_theme.dart`**: `AppTheme.light` ve `AppTheme.dark` (`ThemeData`, `useMaterial3: true`). Renk eşlemesi (`ColorScheme`): Zemin → `scaffoldBackgroundColor`, Yüzey → `ColorScheme.surface` ve kart rengi, Metin → `onSurface`, Soluk metin → `onSurfaceVariant`, Kenarlık → `outline`, İkincil yüzey → `surfaceContainerHighest`, Vurgu → `primary`, Vurgu üstü metin → `onPrimary`, Vurgu yüzeyi → `primaryContainer`, Vurgu → `onPrimaryContainer`, Grafik 2 → `secondary`, Hata → `error`, `onError` açıkta ve koyuda `#FFFFFF`/`#1A0000`. Bileşen temaları:
+9. **[AJAN] `lib/core/theme/app_theme.dart`**: `AppTheme.light` ve `AppTheme.dark` (`ThemeData`, `useMaterial3: true`). Renk eşlemesi (`ColorScheme`): Zemin → `scaffoldBackgroundColor`, Yüzey → `ColorScheme.surface` ve kart rengi, Metin → `onSurface`, Soluk metin → `onSurfaceVariant`, Kenarlık → `outline`, İkincil yüzey → `surfaceContainerHighest`, Vurgu → `primary`, Vurgu üstü metin → `onPrimary`, Vurgu yüzeyi → `primaryContainer`, Vurgu → `onPrimaryContainer`, Grafik 2 → `secondary`, Hata → `error`, `onError` açıkta `#FFFFFF`, koyuda `#1A0000`; `onSecondary` açıkta `#FFFFFF`, koyuda `#0A1220`. Bileşen temaları:
    - Kart: köşe 20 dp; açık temada hafif gölge (elevation 2), koyu temada gölge 0 ve `border` renginde 1 dp kenarlık.
    - `ElevatedButton`/`FilledButton`: yükseklik en az 52 dp, köşe 14 dp, vurgu rengi dolgulu. `OutlinedButton`: aynı yükseklik, çerçeveli.
    - `InputDecorationTheme`: dolgulu, `surfaceContainerHighest` zemin, köşe 12 dp, kenarlıksız; odakta `primary` kenarlık.
@@ -123,17 +125,17 @@ Klasör boşsa her şeyi oluştur (`flutter create` ile paket adı `com.yolhesap
     13.3. `empty_view.dart`: `EmptyView({String? message, String? actionLabel, VoidCallback? onAction})`; simge + metin (`message` yoksa `emptyDefault`) + isteğe bağlı birincil düğme. Hata görünümünden farklı simge ve `mutedText` rengi kullanır.
     13.4. `async_state_view.dart`: `AsyncStateView<T>({required AsyncValue<T> value, required Widget Function(T data) data, bool Function(T data)? isEmpty, Widget? empty, VoidCallback? onRetry})`.
          - `loading`: **300 ms geçmeden hiçbir şey göstermez** (boş `SizedBox`), sonra `LoadingList`.
-         - `error`: `ErrorView`; yenileme sırasında önceki değer varsa (`value.hasValue`) önceki veri `data` ile gösterilir ve üstte hata `StatusBanner`'ı çıkar.
+         - `error`: `ErrorView`; yenileme sırasında önceki değer varsa (`value.hasValue`) önceki veri `data` ile gösterilir ve üstte hata `StatusBanner`'ı çıkar. Hata sonrası yeniden denenirken önceki değer yoksa hata yerine yükleniyor durumu gösterilir.
          - `data`: `isEmpty` doğruysa `empty ?? EmptyView()`; değilse `data(...)`.
     13.5. `status_banner.dart`: `StatusBanner({required String message, StatusBannerKind kind = StatusBannerKind.warning})`; `kind` `info`, `warning`, `error`; renkler `warningSurface`/`onWarningSurface`, `accentSurface`/`onAccentSurface`, `error` ailesinden. Simge + metin birlikte (yalnızca renge dayanma).
     13.6. `confirm_dialog.dart`: `Future<bool> showConfirmDialog(BuildContext, {required String title, String? message, String? confirmLabel, bool destructive = false})`; `destructive` ise onay düğmesi `error` renginde. Varsayılan etiketler `confirm`/`cancel`.
 
-14. **[AJAN] Mevcut ekranların renk bağı**: `lib/features/**` ve `lib/core/widgets/` altında `Colors.*` (`Colors.transparent` hariç) ve `Color(0x...)` kullanımını kaldır; karşılığını `Theme.of(context).colorScheme` veya `context.appColors`'tan al. Eşleme rehberi: `Color(0xFF6C63FF)` → `colorScheme.primary`; `Color(0xFF03DAC6)` → `colorScheme.secondary`; `Colors.white` → `colorScheme.onSurface`; `Colors.white70/54/38` → `appColors.mutedText`; `Colors.white12` → `appColors.border`; `Colors.orange`, `Colors.orangeAccent` → `appColors.onWarningSurface` (uyarı) ya da `colorScheme.primary` (vurgu; bağlama göre); `Colors.red` → `colorScheme.error`. Ekranın davranışı ve metinleri değişmez.
+14. **[AJAN] Mevcut ekranların renk bağı**: `lib/features/**` ve `lib/core/widgets/` altında `Colors.*` (`Colors.transparent` hariç) ve `Color(0x...)` kullanımını kaldır; karşılığını `Theme.of(context).colorScheme` veya `context.appColors`'tan al. Eşleme rehberi: `Color(0xFF6C63FF)` → `colorScheme.primary`; `Color(0xFF03DAC6)` → `colorScheme.secondary`; `Colors.white` → `colorScheme.onSurface`; `Colors.white70/54/38` → `appColors.mutedText`; `Colors.white12` → `appColors.border`; `Colors.orange`, `Colors.orangeAccent` → `appColors.onWarningSurface` (uyarı) ya da `colorScheme.primary` (vurgu; bağlama göre); `Colors.red` → `colorScheme.error`. Maliyet başlığındaki yarı saydam renk geçişi düz `colorScheme.primary` olur ve üzerindeki yazı `onPrimary` kullanır (açık temada beyaz yazı okunur kalsın). Deprecated `RadioListTile` `groupValue`/`onChanged` kullanımı `RadioGroup`'a taşınır. Ekranın davranışı ve metinleri değişmez.
 
 15. **[AJAN] Testler** (`mobile_app/test/`; `widget_test.dart` placeholder'ı silinir):
     15.1. `api_exception_test.dart`: yanıtlı `DioException` (`{"error":"INVALID_REQUEST","fields":["name"]}`) → kod ve `fields`; zaman aşımı → `NETWORK_ERROR`; yanıtsız bilinmeyen hata → `UNKNOWN`; `apiErrorText` her bilinen kod için TR ve EN'de boş olmayan, farklı metin döndürür.
     15.2. `l10n_keys_test.dart`: `app_tr.arb` ve `app_en.arb` dosyalarını okuyup `@` ile başlamayan anahtar kümelerinin eşit olduğunu doğrular.
-    15.3. `theme_test.dart`: `AppTheme.light` ve `dark` için `extension<AppColors>()` boş değil; `colorScheme.primary` açıkta `#C2410C`, koyuda `#FFB020`; `onSurface`/`scaffoldBackgroundColor` çiftinin kontrast oranı her iki temada ≥ 4.5.
+    15.3. `theme_test.dart`: `AppTheme.light` ve `dark` için `extension<AppColors>()` boş değil; `colorScheme.primary` açıkta `#C2410C`, koyuda `#FFB020`; `onSurface`/`scaffoldBackgroundColor` çiftinin kontrast oranı her iki temada ≥ 4.5; ayrıca `primary` / `primaryContainer` ve `primary` / `surface` çiftleri her iki temada ≥ 4.5.
     15.4. `theme_mode_provider_test.dart`: `SharedPreferences.setMockInitialValues` ile başlangıç `system`; `set(ThemeMode.dark)` sonrası depoda `dark`; geçersiz depo değeri `system`.
     15.5. `async_state_view_test.dart` (TR yerelleştirmeli `MaterialApp` içinde): 300 ms öncesi yükleniyor göstergesi yok, sonrası `LoadingList`; hata → `ErrorView` ve `Tekrar dene` dokununca `onRetry` çağrılır; boş liste → `EmptyView`; dolu → veri widget'ı. Her durum 360×640 ve 800×360 yüzey boyutunda denenir.
 
@@ -152,7 +154,7 @@ Klasör boşsa her şeyi oluştur (`flutter create` ile paket adı `com.yolhesap
 | K3 | 4–16 | `flutter analyze` | `No issues found!` |
 | K4 | 15 | `flutter test` | Tüm testler geçer, başarısız 0 (toplam test sayısı raporda) |
 | K5 | 1–14 | `flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:8080` | `Built build\app\outputs\flutter-apk\app-debug.apk` |
-| K6 | 4, 5 | `grep -rnE "https?://\|192\.168" lib` (Windows'ta `findstr /S /R "http:// 192.168" lib\*.dart`) | Yalnızca `lib/core/config/app_config.dart` içindeki varsayılan adres |
+| K6 | 4, 5 | `grep -rnE "https?://\|192\.168" lib` (Windows'ta `findstr /S /R "http:// 192.168" lib\*.dart`) | `lib/core/config/app_config.dart` içindeki varsayılan adres ve harita karo adresleri (`openstreetmap.org`); başka eşleşme yok |
 | K7 | 14 | `grep -rnE "Colors\.\|Color\(0x" lib/features lib/core/widgets` | Yalnızca `Colors.transparent` (varsa); başka eşleşme yok |
 | K8 | 3 | `flutter test test/l10n_keys_test.dart` | Geçer (TR ve EN anahtar kümesi eşit) |
 | K9 | 18 | Emülatör denemesi | Uygulama açılır; açık ve koyu temada okunur; çökme yok |
@@ -166,3 +168,4 @@ K5 ve K9 için emülatör/Android SDK yoksa "çalıştırılmadı" yaz.
 ## Sürüm notları
 
 - v1 (2026-12-21): ilk yazım.
+- v2 (2026-12-21): P03 raporundan çıkan düzeltmeler. Açık temada vurgu/vurgu yüzeyi kontrastı 4,41:1 çıktığı için Vurgu yüzeyi `#FDE9DD` → `#FFF1E8` (4,69:1; `05` Bölüm 7.1 de güncellendi) ve buna kontrast testi eklendi. Flutter 3.50.3'ün `material.dart` deprecated davranışı, `analysis_options.yaml` dışlaması, `onSecondary`, `RadioGroup`, maliyet başlığı düzeni, `AsyncStateView` yeniden deneme durumu ve K6'daki harita karo istisnası prompt'a işlendi.

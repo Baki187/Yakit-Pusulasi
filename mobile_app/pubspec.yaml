@@ -10,6 +10,11 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Yerelleştirme (intl sürümünü flutter_localizations belirler)
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+
   # HTTP / REST
   dio: ^5.7.0
 
@@ -45,4 +50,5 @@ dev_dependencies:
   flutter_lints: ^4.0.0
 
 flutter:
+  generate: true
   uses-material-design: true

@@ -1,8 +1,10 @@
 import 'dart:async';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mobile_app/core/providers/providers.dart';
+import 'package:mobile_app/core/theme/app_colors.dart';
 import 'package:mobile_app/core/services/geocoding_service.dart';
 
 class AddressSearchBar extends ConsumerStatefulWidget {
@@ -121,46 +123,48 @@ class _AddressSearchBarState extends ConsumerState<AddressSearchBar> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         // Arama Çubuğu
         Container(
           decoration: BoxDecoration(
-            color: const Color.fromRGBO(26, 26, 46, 0.95),
+            color: scheme.surface.withValues(alpha: 0.95),
             borderRadius: BorderRadius.circular(14),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.3),
+                color: scheme.shadow.withValues(alpha: 0.3),
                 blurRadius: 10,
-                offset: Offset(0, 4),
+                offset: const Offset(0, 4),
               ),
             ],
           ),
           child: TextField(
             controller: _controller,
             focusNode: _focusNode,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: scheme.onSurface),
             onChanged: _onSearchChanged,
             decoration: InputDecoration(
               hintText: 'Adres veya mekan ara (örn: Kadıköy Moda)',
-              hintStyle: const TextStyle(color: Colors.white54, fontSize: 14),
-              prefixIcon: const Icon(Icons.search, color: Colors.white54),
+              hintStyle: TextStyle(color: colors.mutedText, fontSize: 14),
+              prefixIcon: Icon(Icons.search, color: colors.mutedText),
               suffixIcon: _isLoading
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
+                  ? Padding(
+                      padding: const EdgeInsets.all(12),
                       child: SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation(Color(0xFF6C63FF)),
+                          valueColor: AlwaysStoppedAnimation(scheme.primary),
                         ),
                       ),
                     )
                   : (_controller.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear, color: Colors.white54),
+                          icon: Icon(Icons.clear, color: colors.mutedText),
                           onPressed: () {
                             _controller.clear();
                             _onSearchChanged('');
@@ -179,24 +183,24 @@ class _AddressSearchBarState extends ConsumerState<AddressSearchBar> {
             margin: const EdgeInsets.only(top: 8),
             constraints: const BoxConstraints(maxHeight: 250),
             decoration: BoxDecoration(
-              color: const Color.fromRGBO(26, 26, 46, 0.95),
+              color: scheme.surface.withValues(alpha: 0.95),
               borderRadius: BorderRadius.circular(14),
             ),
             child: ListView.separated(
               shrinkWrap: true,
               padding: EdgeInsets.zero,
               itemCount: _results.length,
-              separatorBuilder: (_, __) => const Divider(
-                color: Colors.white12,
+              separatorBuilder: (_, __) => Divider(
+                color: colors.border,
                 height: 1,
               ),
               itemBuilder: (context, index) {
                 final r = _results[index];
                 return ListTile(
-                  leading: const Icon(Icons.location_on, color: Color(0xFF6C63FF)),
+                  leading: Icon(Icons.location_on, color: scheme.primary),
                   title: Text(
                     r.displayName,
-                    style: const TextStyle(color: Colors.white, fontSize: 15),
+                    style: TextStyle(color: scheme.onSurface, fontSize: 15),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
