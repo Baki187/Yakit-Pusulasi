@@ -7,7 +7,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import java.util.List;
 
 /**
- * Veritabanı bağlantısı için zorunlu ortam değişkenlerini, Spring bağlamı
+ * Veritabanı bağlantısı ve JWT için zorunlu ortam değişkenlerini, Spring bağlamı
  * oluşmadan ÖNCE kontrol eder. Eksikse uygulama açıklayıcı bir mesajla durur.
  *
  * Varsayılan değer yoktur: application.properties içinde ${DB_URL} gibi
@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class RequiredEnvironmentCheck implements EnvironmentPostProcessor {
 
-    static final List<String> REQUIRED = List.of("DB_URL", "DB_USERNAME", "DB_PASSWORD");
+    static final List<String> REQUIRED = List.of("DB_URL", "DB_USERNAME", "DB_PASSWORD", "JWT_SECRET");
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {

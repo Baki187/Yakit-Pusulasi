@@ -13,14 +13,14 @@ import java.util.Optional;
 @Repository
 public interface UserVehicleRepository extends JpaRepository<UserVehicle, Long> {
 
-    List<UserVehicle> findByUserIdOrderByIsPrimaryDescCreatedAtAsc(String userId);
+    List<UserVehicle> findByUserIdOrderByIsPrimaryDescCreatedAtAsc(Long userId);
 
-    long countByUserId(String userId);
+    long countByUserId(Long userId);
 
-    Optional<UserVehicle> findByUserIdAndIsPrimaryTrue(String userId);
+    Optional<UserVehicle> findByUserIdAndIsPrimaryTrue(Long userId);
 
     /** Tüm araçların is_primary'sini false yap (primary değişimi öncesinde) */
     @Modifying
     @Query("UPDATE UserVehicle v SET v.isPrimary = false WHERE v.userId = :userId")
-    void clearPrimaryForUser(@Param("userId") String userId);
+    void clearPrimaryForUser(@Param("userId") Long userId);
 }

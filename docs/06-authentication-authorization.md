@@ -95,7 +95,7 @@ Değişkenler tanımlı değilse hesap oluşturulmaz ve uygulama uyarı logu yaz
 1. Kullanıcı yok veya parola yanlışsa aynı hata: `401 INVALID_CREDENTIALS` (hangisi olduğu belli edilmez).
 2. Kullanıcı `blocked` ise `403 ACCOUNT_BLOCKED`.
 3. Başarılıysa `last_login_at` güncellenir, token çifti döner, denetim kaydı yazılır.
-4. Aynı e-posta + IP için 5 başarısız denemeden sonra 15 dakika `429 TOO_MANY_REQUESTS` (bellek içi sayaç, Caffeine).
+4. Aynı e-posta için (IP'den bağımsız) 5 başarısız denemeden sonra 15 dakika `429 TOO_MANY_REQUESTS` (bellek içi sayaç, Caffeine).
 
 **Yenileme** — `POST /api/auth/refresh` `{refreshToken}`
 Token özeti `refresh_tokens`'ta aranır; yoksa, iptalliyse veya süresi dolmuşsa `401 REFRESH_TOKEN_INVALID`. Geçerliyse rotation uygulanır ve yeni çift döner. Kullanıcı engelliyse `403 ACCOUNT_BLOCKED`.
@@ -124,7 +124,7 @@ Parola özeti BCrypt (maliyet 10) ile üretilir. Parola ve özeti hiçbir yanıt
 
 | Metot ve yol | Yetki | Not |
 |---|---|---|
-| `POST /api/auth/register`, `/login`, `/refresh` | — | Giriş denemesi sınırlı (bölüm 2.2) |
+| `POST /api/auth/register`, `/login`, `/refresh`, `/logout` | — | Giriş denemesi sınırlı (bölüm 2.2). `logout` yalnızca gövdedeki yenileme token'ını iptal eder; token'ı elinde tutan herkes çağırabilir, erişim token'ı gerekmez |
 | `GET /api/vehicles/**` (marka, model, donanım) | `CATALOG_READ` | |
 | `GET /api/fuel/prices`, `/api/fuel/prices/{type}` | `CATALOG_READ` | |
 | `GET /api/tolls` | `CATALOG_READ` | Geçiş tarifeleri (köprü, otoyol) |
@@ -138,7 +138,6 @@ Misafir isteklerine IP başına dakikada 30 istek sınırı uygulanır (aşılı
 
 | Metot ve yol | Yetki |
 |---|---|
-| `POST /api/auth/logout` | — (token gövdede) |
 | `GET /api/me`, `PUT /api/me` | `PROFILE_OWN_MANAGE` |
 | `PUT /api/me/password` | `PROFILE_OWN_MANAGE` |
 | `DELETE /api/me` | `PROFILE_OWN_MANAGE` |
@@ -257,7 +256,7 @@ Backend entegrasyon testleri (`MockMvc`, gerçek `SecurityFilterChain` ile):
 | T17 | Hesap silme | İlgili tüm tablolarda kullanıcı verisi yok; token'lar geçersiz |
 | T18 | Misafir: katalog ve hesaplama | 200; araç ekleme 401 |
 | T19 | Eski başlıklar: `X-Admin-Key`, `X-User-ID` ile istek | Etkisiz; korumalı yol 401 |
-| T20 | Yol atlatma denemeleri: `/api/%61dmin/users`, `/api//admin/users`, `/api/admin/users/`, `/api/admin;x=1/users`, `/API/ADMIN/users` (token'sız ve `USER` token'ı ile) | Hiçbiri 200 dönmez (401/403/404) |
+| T20 | Yol atlatma denemeleri: `/api/%61dmin/users`, `/api//admin/users`, `/api/admin/users/`, `/api/admin;x=1/users`, `/API/ADMIN/users` (token'sız ve `USER` token'ı ile) | Hiçbiri 200 dönmez (400/401/403/404; Spring Security bazı biçimleri 400 ile reddeder) |
 | T21 | Yanıtlarda ve loglarda parola/token izi | Bulunmaz |
 | T22 | Bakım uç noktası: tokensız / yanlış token / doğru token | 401 / 401 / 200 |
 

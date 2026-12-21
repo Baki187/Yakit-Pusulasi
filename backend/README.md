@@ -18,7 +18,7 @@ psql -h localhost -U postgres -c "CREATE DATABASE yolhesaplayici;"
 
 ## Ortam değişkenleri
 
-Veritabanı bilgileri **kodda varsayılan değer olarak yoktur.** Şu üç değişken
+Veritabanı bilgileri ve JWT anahtarı **kodda varsayılan değer olarak yoktur.** Şu dört değişken
 tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söyler:
 
 | Değişken | Açıklama | Örnek |
@@ -26,8 +26,9 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 | `DB_URL` | JDBC bağlantı adresi | `jdbc:postgresql://localhost:5432/yolhesaplayici` |
 | `DB_USERNAME` | Veritabanı kullanıcısı | `postgres` |
 | `DB_PASSWORD` | Veritabanı parolası | (kendi parolan) |
+| `JWT_SECRET` | Erişim token'ı imza anahtarı, en az 32 bayt | (ör. rastgele 48 karakter) |
 
-İsteğe bağlı değişkenler (`ADMIN_API_KEY`, `OSRM_URL`, `COLLECTAPI_KEY`,
+İsteğe bağlı değişkenler (`OSRM_URL`, `COLLECTAPI_KEY`,
 `CORS_ORIGINS`, `FUEL_PRICE_MAX_AGE_DAYS`, `PORT`) için kök dizindeki
 `.env.example` dosyasına bak.
 
@@ -38,10 +39,22 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 1. **Run → Edit Configurations…** → `BackendApplication` konfigürasyonunu aç
    (yoksa `+` → *Spring Boot* ile `com.yolhesaplayici.BackendApplication` ekle).
 2. **Environment variables** alanına değerleri gir, örnek:
-   `DB_URL=jdbc:postgresql://localhost:5432/yolhesaplayici;DB_USERNAME=postgres;DB_PASSWORD=<parolan>`
-3. Çalıştır. Flyway `V1`–`V6` migration'larını sırayla uygular.
+   `DB_URL=jdbc:postgresql://localhost:5432/yolhesaplayici;DB_USERNAME=postgres;DB_PASSWORD=<parolan>;JWT_SECRET=<anahtarın>`
+3. `JWT_SECRET` için rastgele bir değer üret (aşağıda) ve aynı alana ekle: alanın
+   sağındaki simgeye tıkla → `+` → *Name* `JWT_SECRET`, *Value* ürettiğin değer → **OK** → **Apply**.
+   Değer `;` içermemelidir. PowerShell ile 48 karakterlik değer üretme:
 
-> Parolayı konfigürasyona yazmak yerelde kabul edilir; ancak bu konfigürasyon
+   ```powershell
+   $b = New-Object byte[] 36
+   [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+   [Convert]::ToBase64String($b)
+   ```
+
+4. Çalıştır. Flyway `V1`–`V8` migration'larını sırayla uygular.
+
+> Anahtarı değiştirirsen eski erişim token'ları geçersiz olur.
+>
+> Parolayı ve anahtarı konfigürasyona yazmak yerelde kabul edilir; ancak bu konfigürasyon
 > dosyasını (`.idea/workspace.xml` vb.) commit etme.
 
 ### İkincil yol: komut satırı
@@ -52,6 +65,7 @@ PowerShell:
 $env:DB_URL = "jdbc:postgresql://localhost:5432/yolhesaplayici"
 $env:DB_USERNAME = "postgres"
 $env:DB_PASSWORD = "<parolan>"
+$env:JWT_SECRET = "<anahtarın>"
 cd backend
 mvn spring-boot:run
 ```
@@ -62,6 +76,7 @@ Git Bash / Linux / macOS:
 export DB_URL="jdbc:postgresql://localhost:5432/yolhesaplayici"
 export DB_USERNAME="postgres"
 export DB_PASSWORD="<parolan>"
+export JWT_SECRET="<anahtarın>"
 cd backend && mvn spring-boot:run
 ```
 

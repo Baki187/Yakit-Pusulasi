@@ -100,8 +100,8 @@ JSON alanları `camelCase`, hata biçimi `{error, message, timestamp}`.
 
 Bu modül kimlik doğrulamanın kendisidir. Uç nokta–yetki tablosunun tamamı `06` Bölüm 3'tedir; bu modüldeki uç noktalar:
 
-- Herkese açık: `register`, `login`, `refresh`.
-- `Bearer` + `PROFILE_OWN_MANAGE`: `/api/me/**`, `logout`.
+- Herkese açık: `register`, `login`, `refresh`, `logout` (yalnızca gövdedeki yenileme token'ını iptal eder).
+- `Bearer` + `PROFILE_OWN_MANAGE`: `/api/me/**`.
 - `USER_VIEW`: kullanıcı liste ve detay. `USER_BLOCK`: engelle/engeli kaldır. `ROLE_ASSIGN`: rol atama.
 
 Her yönetim yolu metot düzeyinde `@PreAuthorize("hasAuthority('...')")` ile korunur. `AdminKeyFilter`,

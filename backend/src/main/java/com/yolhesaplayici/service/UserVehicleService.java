@@ -22,7 +22,7 @@ public class UserVehicleService {
     private final TrimRepository trimRepository;
     private final FuelTypeValidator fuelTypeValidator;
 
-    public List<UserVehicle> getVehicles(String userId) {
+    public List<UserVehicle> getVehicles(Long userId) {
         return userVehicleRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
     }
 
@@ -34,7 +34,7 @@ public class UserVehicleService {
      * 3. İlk araç otomatik is_primary = true
      */
     @Transactional
-    public UserVehicle addVehicle(String userId, UserVehicle vehicle) {
+    public UserVehicle addVehicle(Long userId, UserVehicle vehicle) {
         // 5 araç limiti kontrolü
         long count = userVehicleRepository.countByUserId(userId);
         if (count >= MAX_VEHICLES_PER_USER) {
@@ -65,7 +65,7 @@ public class UserVehicleService {
      * Araç bilgilerini günceller (yakıt türü, özel fiyat, nickname).
      */
     @Transactional
-    public UserVehicle updateVehicle(String userId, Long vehicleId, UserVehicle updates) {
+    public UserVehicle updateVehicle(Long userId, Long vehicleId, UserVehicle updates) {
         UserVehicle existing = getVehicleOwnedBy(userId, vehicleId);
 
         // Yakıt türü değişiyorsa kısıt kontrolü
@@ -90,10 +90,14 @@ public class UserVehicleService {
     /**
      * Belirtilen aracı birincil yapar.
      * Aynı userId'e ait tüm diğer araçların is_primary'si false yapılır.
+     * Araç zaten birincilse hiçbir şey değişmez.
      */
     @Transactional
-    public UserVehicle setPrimary(String userId, Long vehicleId) {
+    public UserVehicle setPrimary(Long userId, Long vehicleId) {
         UserVehicle vehicle = getVehicleOwnedBy(userId, vehicleId);
+        if (Boolean.TRUE.equals(vehicle.getIsPrimary())) {
+            return vehicle;
+        }
         userVehicleRepository.clearPrimaryForUser(userId);
         vehicle.setIsPrimary(true);
         return userVehicleRepository.save(vehicle);
@@ -103,7 +107,7 @@ public class UserVehicleService {
      * Aracı siler. Eğer primary araç siliniyorsa en eski araç yeni primary olur.
      */
     @Transactional
-    public void deleteVehicle(String userId, Long vehicleId) {
+    public void deleteVehicle(Long userId, Long vehicleId) {
         UserVehicle vehicle = getVehicleOwnedBy(userId, vehicleId);
         boolean wasPrimary = Boolean.TRUE.equals(vehicle.getIsPrimary());
         userVehicleRepository.delete(vehicle);
@@ -118,7 +122,7 @@ public class UserVehicleService {
         }
     }
 
-    private UserVehicle getVehicleOwnedBy(String userId, Long vehicleId) {
+    private UserVehicle getVehicleOwnedBy(Long userId, Long vehicleId) {
         UserVehicle vehicle = userVehicleRepository.findById(vehicleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Araç bulunamadı: " + vehicleId));
         if (!vehicle.getUserId().equals(userId)) {

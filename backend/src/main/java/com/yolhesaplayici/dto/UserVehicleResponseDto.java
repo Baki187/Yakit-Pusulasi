@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 
 public record UserVehicleResponseDto(
     Long id,
-    String userId,
     TrimResponseDto trim,
     String nickname,
     String activeFuelType,

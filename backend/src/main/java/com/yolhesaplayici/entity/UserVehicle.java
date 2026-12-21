@@ -17,12 +17,9 @@ public class UserVehicle {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * Anonim UUID — flutter_secure_storage'dan gelen cihaz kimliği.
-     * VARCHAR(100) → ileride Firebase Auth UID ile sorunsuz geçiş mümkün.
-     */
-    @Column(name = "user_id", nullable = false, length = 100)
-    private String userId;
+    /** Aracın sahibi (users.id). */
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "trim_id", nullable = false)
@@ -47,7 +44,7 @@ public class UserVehicle {
     private BigDecimal customFuelPrice;
 
     /** Ana ekranda gösterilecek araç. Bir userId için yalnızca bir true. */
-    @Column(name = "is_primary")
+    @Column(name = "is_primary", nullable = false)
     private Boolean isPrimary = false;
 
     @Column(name = "created_at")

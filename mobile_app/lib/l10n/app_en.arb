@@ -1,0 +1,19 @@
+{
+  "@@locale": "en",
+  "appTitle": "Fuel Compass",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "loading": "Loading…",
+  "emptyDefault": "Nothing here yet.",
+  "errorGeneric": "Something went wrong. Try again.",
+  "errorNetwork": "Check your internet connection.",
+  "errorNotFound": "The record you are looking for was not found.",
+  "errorInvalidRequest": "Check the information you entered.",
+  "errorVehicleLimit": "You can add up to 5 vehicles.",
+  "serverWaking": "The server is waking up, this may take a few seconds…",
+  "offlineBanner": "You are offline",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark"
+}

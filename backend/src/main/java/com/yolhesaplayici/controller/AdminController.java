@@ -10,6 +10,7 @@ import com.yolhesaplayici.service.FuelPriceService;
 import com.yolhesaplayici.service.VehicleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,12 +27,14 @@ public class AdminController {
     private final FuelPriceMapper fuelPriceMapper;
 
     /** GET /api/admin/suggestions */
+    @PreAuthorize("hasAuthority('SUGGESTION_REVIEW')")
     @GetMapping("/suggestions")
     public ResponseEntity<List<VehicleSuggestionResponseDto>> getPendingSuggestions() {
         return ResponseEntity.ok(vehicleMapper.toSuggestionDtoList(vehicleService.getPendingSuggestions()));
     }
 
     /** PUT /api/admin/suggestions/{id}/approve */
+    @PreAuthorize("hasAuthority('SUGGESTION_REVIEW')")
     @PutMapping("/suggestions/{id}/approve")
     public ResponseEntity<VehicleSuggestionResponseDto> approve(
             @PathVariable Long id,
@@ -41,6 +44,7 @@ public class AdminController {
     }
 
     /** PUT /api/admin/suggestions/{id}/reject */
+    @PreAuthorize("hasAuthority('SUGGESTION_REVIEW')")
     @PutMapping("/suggestions/{id}/reject")
     public ResponseEntity<VehicleSuggestionResponseDto> reject(
             @PathVariable Long id,
@@ -50,6 +54,7 @@ public class AdminController {
     }
 
     /** PUT /api/admin/fuel/prices */
+    @PreAuthorize("hasAuthority('FUEL_PRICE_UPDATE')")
     @PutMapping("/fuel/prices")
     public ResponseEntity<List<FuelPriceResponseDto>> updateFuelPrices(
             @RequestBody List<FuelPriceUpdateRequestDto> dtos) {
@@ -58,6 +63,7 @@ public class AdminController {
     }
 
     /** POST /api/admin/fuel/prices/sync */
+    @PreAuthorize("hasAuthority('FUEL_PRICE_UPDATE')")
     @PostMapping("/fuel/prices/sync")
     public ResponseEntity<List<FuelPriceResponseDto>> syncFuelPrices() {
         List<FuelPrice> updated = fuelPriceService.syncFuelPricesManual();

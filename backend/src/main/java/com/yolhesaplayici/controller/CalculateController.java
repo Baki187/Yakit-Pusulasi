@@ -6,6 +6,7 @@ import com.yolhesaplayici.service.CalculationEngineService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import com.yolhesaplayici.exception.RouteNotFoundException;
 import com.yolhesaplayici.exception.OsrmServiceException;
@@ -18,6 +19,7 @@ public class CalculateController {
 
     private final CalculationEngineService calculationEngineService;
 
+    @PreAuthorize("hasAuthority('CALC_RUN')")
     @PostMapping("/route-cost")
     public ResponseEntity<RouteCostResponse> calculateRouteCost(@Valid @RequestBody RouteCostRequest request) {
         RouteCostResponse response = calculationEngineService.calculateRouteCost(request);

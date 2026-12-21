@@ -487,7 +487,7 @@ numaralar prompt'larda sabitlenir.
 | Sürüm (plan) | İçerik |
 |---|---|
 | V7 | `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `refresh_tokens`; roller ve yetkiler seed |
-| V8 | `user_vehicles` ve `vehicle_suggestions` kimlik dönüşümü; `fuel_prices.updated_by` |
+| V8 | `user_vehicles` ve `vehicle_suggestions` kimlik dönüşümü; ana araç için kullanıcı başına tekil indeks. (`fuel_prices.updated_by` yakıt fiyatı modülünün migration'ında) |
 | V9 | `saved_routes`, `saved_route_stops`, `fuel_logs`, `route_calculations` |
 | V10 | `toll_points`, `toll_roads` |
 | V11 | `notifications`, `device_tokens`, `notification_preferences` |

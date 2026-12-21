@@ -5,7 +5,7 @@ import java.util.Map;
 
 public record VehicleSuggestionResponseDto(
     Long id,
-    String userId,
+    Long userId,
     String brandName,
     String modelName,
     Integer year,

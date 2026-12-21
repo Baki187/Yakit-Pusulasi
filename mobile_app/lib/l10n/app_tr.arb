@@ -1,0 +1,19 @@
+{
+  "@@locale": "tr",
+  "appTitle": "Yakıt Pusulası",
+  "retry": "Tekrar dene",
+  "cancel": "Vazgeç",
+  "confirm": "Onayla",
+  "loading": "Yükleniyor…",
+  "emptyDefault": "Burada henüz bir şey yok.",
+  "errorGeneric": "Bir şeyler ters gitti. Tekrar dene.",
+  "errorNetwork": "İnternet bağlantını kontrol et.",
+  "errorNotFound": "Aradığın kayıt bulunamadı.",
+  "errorInvalidRequest": "Girdiğin bilgileri kontrol et.",
+  "errorVehicleLimit": "En fazla 5 araç ekleyebilirsin.",
+  "serverWaking": "Sunucu uyanıyor, birkaç saniye sürebilir…",
+  "offlineBanner": "Çevrimdışısın",
+  "themeSystem": "Sistem",
+  "themeLight": "Açık",
+  "themeDark": "Koyu"
+}

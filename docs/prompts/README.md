@@ -119,5 +119,8 @@ Durum değerleri: **Taslak** (yazıldı), **Çalıştırıldı** (ajan uyguladı
 | P01 | Ortam kurulumu ve doğrulama | Altyapı | yok | — | Doğrulandı |
 | P02 | Backend iskeleti | Altyapı (backend) | P01 | — | Doğrulandı (v2, K1–K10 geçti; 29 test) |
 | P03 | Mobil iskelet (Flutter) | Altyapı (mobil) | P01 | — | Doğrulandı (v2, K1–K9 geçti; 34 test) |
+| P04 | Backend kimlik altyapısı ve giriş (V7, V8, güvenlik) | Kimlik ve yetki (backend 1/3) | P02 | FR-AUTH-01..06, FR-ROLE-01..03 | Doğrulandı (v2, K1–K16 geçti; 76 test) |
+| P05 | Backend kullanıcı yönetimi, ilk yönetici ve entegrasyon testleri | Kimlik ve yetki (backend 2/3) | P04 | FR-AUTH-07, FR-AUTH-08, FR-ROLE-05..07 | Planlandı |
+| P06 | Mobil kimlik (giriş, kayıt, profil, yetkiye göre menü) | Kimlik ve yetki (mobil 3/3) | P03, P05 | FR-AUTH-01..04, FR-AUTH-06..08, FR-ROLE-04 | Planlandı |
 
 Gereksinim kodları (FR-xx) `docs/02-functional-requirements.md` yazıldığında doldurulacak.

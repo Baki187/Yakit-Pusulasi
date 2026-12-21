@@ -19,8 +19,9 @@ public class VehicleSuggestion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_id", length = 100)
-    private String userId;
+    /** Öneriyi gönderen (users.id); hesap silinince NULL olur. */
+    @Column(name = "user_id")
+    private Long userId;
 
     @Column(name = "brand_name", length = 100)
     private String brandName;

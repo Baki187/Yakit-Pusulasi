@@ -2,10 +2,17 @@ package com.yolhesaplayici.exception;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,6 +42,11 @@ class GlobalExceptionHandlerTest {
         mockMvc = MockMvcBuilders.standaloneSetup(new ThrowingController())
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
     }
 
     @Test
@@ -142,6 +154,67 @@ class GlobalExceptionHandlerTest {
                 .andExpect(content().string(not(containsString(SECRET_DETAIL))));
     }
 
+    @Test
+    void invalidCredentialsReturns401() throws Exception {
+        mockMvc.perform(get("/invalid-credentials"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("INVALID_CREDENTIALS"));
+    }
+
+    @Test
+    void refreshTokenInvalidReturns401() throws Exception {
+        mockMvc.perform(get("/refresh-token-invalid"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("REFRESH_TOKEN_INVALID"));
+    }
+
+    @Test
+    void accountBlockedReturns403() throws Exception {
+        mockMvc.perform(get("/account-blocked"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("ACCOUNT_BLOCKED"));
+    }
+
+    @Test
+    void emailAlreadyExistsReturns409() throws Exception {
+        mockMvc.perform(get("/email-already-exists"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("EMAIL_ALREADY_EXISTS"));
+    }
+
+    @Test
+    void tooManyRequestsReturns429() throws Exception {
+        mockMvc.perform(get("/too-many-requests"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error").value("TOO_MANY_REQUESTS"));
+    }
+
+    @Test
+    void accessDeniedReturns401ForGuest() throws Exception {
+        authenticate(new AnonymousAuthenticationToken("anahtar", "guest",
+                AuthorityUtils.createAuthorityList("CATALOG_READ")));
+
+        mockMvc.perform(get("/access-denied"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("UNAUTHORIZED"))
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    @Test
+    void accessDeniedReturns403ForUser() throws Exception {
+        authenticate(UsernamePasswordAuthenticationToken.authenticated("kullanici", null,
+                AuthorityUtils.createAuthorityList("CATALOG_READ")));
+
+        mockMvc.perform(get("/access-denied"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("FORBIDDEN"))
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    private static void authenticate(Authentication authentication) {
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
     record SampleRequestDto(@NotBlank(message = "Ad boş olamaz") String name) {
     }
 
@@ -169,6 +242,36 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/response-status/{code}")
         void responseStatus(@PathVariable("code") int code) {
             throw new ResponseStatusException(HttpStatus.valueOf(code), SECRET_DETAIL);
+        }
+
+        @GetMapping("/invalid-credentials")
+        void invalidCredentials() {
+            throw new InvalidCredentialsException();
+        }
+
+        @GetMapping("/refresh-token-invalid")
+        void refreshTokenInvalid() {
+            throw new RefreshTokenInvalidException();
+        }
+
+        @GetMapping("/account-blocked")
+        void accountBlocked() {
+            throw new AccountBlockedException();
+        }
+
+        @GetMapping("/email-already-exists")
+        void emailAlreadyExists() {
+            throw new EmailAlreadyExistsException();
+        }
+
+        @GetMapping("/too-many-requests")
+        void tooManyRequests() {
+            throw new TooManyRequestsException();
+        }
+
+        @GetMapping("/access-denied")
+        void accessDenied() {
+            throw new AccessDeniedException(SECRET_DETAIL);
         }
 
         @GetMapping("/unexpected")

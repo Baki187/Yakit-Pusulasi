@@ -93,7 +93,7 @@ Doğrulama hatasında (`INVALID_REQUEST`) ek olarak `fields` (hatalı alan adlar
 
 Mevcut hata kodları: `RESOURCE_NOT_FOUND` (404), `INVALID_REQUEST` (400), `METHOD_NOT_ALLOWED` (405),
 `UNAUTHORIZED` (401), `FORBIDDEN` (403), `MAX_VEHICLE_LIMIT_REACHED` (409),
-`ADMIN_DISABLED` (503), `INTERNAL_ERROR` (500). Yeni bir hata kodu eklendiğinde ilgili modül dokümanındaki
+`INTERNAL_ERROR` (500). Yeni bir hata kodu eklendiğinde ilgili modül dokümanındaki
 hata tablosuna yazılır. [Karar]
 
 ## 4. Veritabanı (PostgreSQL / Flyway)
