@@ -1,2 +1,5 @@
 # Derleme çıktıları
 backend/target/
+
+# Ortam değişkenleri (gerçek parolalar burada; asla commit edilmez)
+.env

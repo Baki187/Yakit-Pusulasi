@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Gradle derleme çıktısı (kök build dizini ayarı nedeniyle buraya düşer)
+/android/build/
