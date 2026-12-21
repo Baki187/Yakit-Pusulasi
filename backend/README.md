@@ -4,9 +4,17 @@ Spring Boot 3.3.1 · Java 17 · PostgreSQL · Flyway
 
 ## Gereksinimler
 
-- JDK 17+ (proje 17 hedefler)
+- JDK 17
 - Maven 3.9+
-- PostgreSQL (yerelde çalışıyor olmalı; veritabanı `yolhesaplayici`)
+- PostgreSQL 14 (yerelde çalışıyor olmalı)
+
+## Veritabanı oluşturma
+
+Bir kez, boş veritabanını oluştur (parola sorulur). Tabloları Flyway ilk açılışta kurar:
+
+```bash
+psql -h localhost -U postgres -c "CREATE DATABASE yolhesaplayici;"
+```
 
 ## Ortam değişkenleri
 

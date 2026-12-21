@@ -1,0 +1,179 @@
+package com.yolhesaplayici.exception;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class GlobalExceptionHandlerTest {
+
+    private static final String SECRET_DETAIL = "ic-ayrinti-sizmamali";
+
+    private MockMvc mockMvc;
+
+    @BeforeEach
+    void setUp() {
+        mockMvc = MockMvcBuilders.standaloneSetup(new ThrowingController())
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+    }
+
+    @Test
+    void resourceNotFoundReturns404() throws Exception {
+        mockMvc.perform(get("/not-found"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("RESOURCE_NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value("Araç bulunamadı"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty())
+                .andExpect(jsonPath("$.fields").doesNotHaveJsonPath());
+    }
+
+    @Test
+    void illegalArgumentReturns400() throws Exception {
+        mockMvc.perform(get("/illegal-argument"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Geçersiz değer"))
+                .andExpect(jsonPath("$.fields").doesNotHaveJsonPath());
+    }
+
+    @Test
+    void validationErrorReturns400WithFieldMessage() throws Exception {
+        mockMvc.perform(post("/validated").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("name: Ad boş olamaz"))
+                .andExpect(jsonPath("$.fields.length()").value(1))
+                .andExpect(jsonPath("$.fields[0]").value("name"));
+    }
+
+    @Test
+    void malformedJsonReturns400() throws Exception {
+        mockMvc.perform(post("/validated").contentType(MediaType.APPLICATION_JSON).content("{bozuk"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("İstek gövdesi okunamadı"))
+                .andExpect(jsonPath("$.fields").doesNotHaveJsonPath());
+    }
+
+    @Test
+    void wrongMethodReturns405() throws Exception {
+        mockMvc.perform(post("/not-found"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.error").value("METHOD_NOT_ALLOWED"))
+                .andExpect(jsonPath("$.fields").doesNotHaveJsonPath());
+    }
+
+    @Test
+    void missingParameterReturns400() throws Exception {
+        mockMvc.perform(get("/with-param"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Geçersiz veya eksik istek parametresi"))
+                .andExpect(jsonPath("$.fields").doesNotHaveJsonPath());
+    }
+
+    @Test
+    void wrongParameterTypeReturns400() throws Exception {
+        mockMvc.perform(get("/with-param").param("id", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Geçersiz veya eksik istek parametresi"));
+    }
+
+    @Test
+    void unsupportedMediaTypeReturns415() throws Exception {
+        mockMvc.perform(post("/validated").contentType(MediaType.TEXT_PLAIN).content("x"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void responseStatus404KeepsStatus() throws Exception {
+        mockMvc.perform(get("/response-status/404"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("RESOURCE_NOT_FOUND"))
+                .andExpect(jsonPath("$.message").value(SECRET_DETAIL))
+                .andExpect(jsonPath("$.fields").doesNotHaveJsonPath());
+    }
+
+    @Test
+    void responseStatus422KeepsStatus() throws Exception {
+        mockMvc.perform(get("/response-status/422"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value(SECRET_DETAIL));
+    }
+
+    @Test
+    void responseStatus5xxKeepsStatusButHidesReason() throws Exception {
+        mockMvc.perform(get("/response-status/503"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error").value("INTERNAL_ERROR"))
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    @Test
+    void unexpectedExceptionReturns500WithoutDetails() throws Exception {
+        mockMvc.perform(get("/unexpected"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error").value("INTERNAL_ERROR"))
+                .andExpect(jsonPath("$.message").value("Beklenmeyen bir hata oluştu"))
+                .andExpect(jsonPath("$.fields").doesNotHaveJsonPath())
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    record SampleRequestDto(@NotBlank(message = "Ad boş olamaz") String name) {
+    }
+
+    @RestController
+    static class ThrowingController {
+
+        @GetMapping("/not-found")
+        void notFound() {
+            throw new ResourceNotFoundException("Araç bulunamadı");
+        }
+
+        @GetMapping("/illegal-argument")
+        void illegalArgument() {
+            throw new IllegalArgumentException("Geçersiz değer");
+        }
+
+        @PostMapping("/validated")
+        void validated(@Valid @RequestBody SampleRequestDto request) {
+        }
+
+        @GetMapping("/with-param")
+        void withParam(@RequestParam("id") Long id) {
+        }
+
+        @GetMapping("/response-status/{code}")
+        void responseStatus(@PathVariable("code") int code) {
+            throw new ResponseStatusException(HttpStatus.valueOf(code), SECRET_DETAIL);
+        }
+
+        @GetMapping("/unexpected")
+        void unexpected() {
+            throw new RuntimeException(SECRET_DETAIL);
+        }
+    }
+}
