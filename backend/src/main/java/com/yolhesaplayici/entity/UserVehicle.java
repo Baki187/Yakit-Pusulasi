@@ -43,6 +43,18 @@ public class UserVehicle {
     @Column(name = "custom_fuel_price", precision = 8, scale = 2)
     private BigDecimal customFuelPrice;
 
+    /** Fabrika tüketimine yüzde fark. Doğrudan değerlerle birlikte dolu olamaz. */
+    @Column(name = "consumption_adjustment_percent", precision = 5, scale = 2)
+    private BigDecimal consumptionAdjustmentPercent;
+
+    /** Kullanıcının girdiği şehir içi tüketim (elektrikli araçta kWh/100km). */
+    @Column(name = "custom_consumption_city_l_100km", precision = 5, scale = 2)
+    private BigDecimal customConsumptionCityL100km;
+
+    /** Kullanıcının girdiği otoyol tüketimi (elektrikli araçta kWh/100km). */
+    @Column(name = "custom_consumption_highway_l_100km", precision = 5, scale = 2)
+    private BigDecimal customConsumptionHighwayL100km;
+
     /** Ana ekranda gösterilecek araç. Bir userId için yalnızca bir true. */
     @Column(name = "is_primary", nullable = false)
     private Boolean isPrimary = false;

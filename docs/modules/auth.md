@@ -49,8 +49,8 @@ yoktur. Diğer tüm modüller kimliği ve yetkiyi bu modülden alır; bu modül 
 `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `refresh_tokens`
 (`04-database-design.md` Bölüm 4.4). Migration **V7**. V7 aynı zamanda şunları seed eder:
 4 rol, 18 yetki ve `06` Bölüm 1.1'deki rol–yetki matrisinin tamamı. `audit_logs` tablosu
-yönetim modülüne aittir (V12). Bu modül olayları `AuditService` arayüzü üzerinden bildirir; yönetim
-modülü gelene kadar arayüzün uygulaması hiçbir şey yazmaz (no-op), V12 ile gerçek kayıt eklenir.
+yönetim modülüne aittir (V13). Bu modül olayları `AuditService` arayüzü üzerinden bildirir; yönetim
+modülü gelene kadar arayüzün uygulaması hiçbir şey yazmaz (no-op), V13 ile gerçek kayıt eklenir.
 
 ## 4. Ekranlar
 
@@ -69,7 +69,7 @@ Sunucu uyuyorsa ilk istekte "Sunucu uyanıyor…" bandı (NFR-05). Gezinme ve ro
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 
-1. Kayıt: e-posta küçük harfe çevrilir, `USER` rolü atanır, kullanıcı ve rol kaydı tek işlemde oluşur. Varsayılan bildirim tercihleri, tablo (V11) geldiğinde aynı işleme eklenir.
+1. Kayıt: e-posta küçük harfe çevrilir, `USER` rolü atanır, kullanıcı ve rol kaydı tek işlemde oluşur. Varsayılan bildirim tercihleri, tablo (V12) geldiğinde aynı işleme eklenir.
 2. Giriş: yanlış e-posta ve yanlış parola aynı hatayı verir; 5 başarısız denemede 15 dakika kilit.
 3. Oturum: erişim token'ı 15 dk, yenileme token'ı 30 gün, yenilemede rotation ve yeniden kullanım tespiti (`06` Bölüm 2.1).
 4. Çıkış: yenileme token'ı iptal edilir; ağ hatasında bile yerel token'lar silinir.

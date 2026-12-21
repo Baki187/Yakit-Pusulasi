@@ -38,6 +38,26 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "MAX_VEHICLE_LIMIT_REACHED", ex.getMessage());
     }
 
+    @ExceptionHandler(SuggestionLimitExceededException.class)
+    public ResponseEntity<ApiErrorDto> handleSuggestionLimit(SuggestionLimitExceededException ex) {
+        return error(HttpStatus.CONFLICT, "SUGGESTION_LIMIT_REACHED", ex.getMessage());
+    }
+
+    @ExceptionHandler(SuggestionAlreadyReviewedException.class)
+    public ResponseEntity<ApiErrorDto> handleSuggestionAlreadyReviewed(SuggestionAlreadyReviewedException ex) {
+        return error(HttpStatus.CONFLICT, "SUGGESTION_ALREADY_REVIEWED", ex.getMessage());
+    }
+
+    @ExceptionHandler(CatalogDuplicateException.class)
+    public ResponseEntity<ApiErrorDto> handleCatalogDuplicate(CatalogDuplicateException ex) {
+        return error(HttpStatus.CONFLICT, "CATALOG_DUPLICATE", ex.getMessage());
+    }
+
+    @ExceptionHandler(CatalogInUseException.class)
+    public ResponseEntity<ApiErrorDto> handleCatalogInUse(CatalogInUseException ex) {
+        return error(HttpStatus.CONFLICT, "CATALOG_IN_USE", ex.getMessage());
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorDto> handleNotFound(ResourceNotFoundException ex) {
         return error(HttpStatus.NOT_FOUND, RESOURCE_NOT_FOUND, ex.getMessage());

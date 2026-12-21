@@ -1,13 +1,14 @@
 package com.yolhesaplayici.mapper;
 
+import com.yolhesaplayici.dto.TrimResponseDto;
 import com.yolhesaplayici.dto.UserVehicleRequestDto;
 import com.yolhesaplayici.dto.UserVehicleResponseDto;
-import com.yolhesaplayici.dto.TrimResponseDto;
-import com.yolhesaplayici.entity.UserVehicle;
+import com.yolhesaplayici.dto.UserVehicleUpdateRequestDto;
 import com.yolhesaplayici.entity.Trim;
+import com.yolhesaplayici.entity.UserVehicle;
+import com.yolhesaplayici.service.ConsumptionResolver.EffectiveConsumption;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface UserVehicleMapper {
@@ -19,9 +20,16 @@ public interface UserVehicleMapper {
     @Mapping(target = "trim.id", source = "trimId")
     UserVehicle toEntity(UserVehicleRequestDto dto);
 
-    UserVehicleResponseDto toResponseDto(UserVehicle entity);
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "userId", ignore = true)
+    @Mapping(target = "isPrimary", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "trim", ignore = true)
+    UserVehicle toEntity(UserVehicleUpdateRequestDto dto);
 
-    List<UserVehicleResponseDto> toResponseDtoList(List<UserVehicle> entities);
+    @Mapping(target = "effectiveConsumptionCityL100km", source = "effective.city")
+    @Mapping(target = "effectiveConsumptionHighwayL100km", source = "effective.highway")
+    UserVehicleResponseDto toResponseDto(UserVehicle vehicle, EffectiveConsumption effective);
 
     @Mapping(target = "modelName", source = "model.name")
     @Mapping(target = "brandName", source = "model.brand.name")

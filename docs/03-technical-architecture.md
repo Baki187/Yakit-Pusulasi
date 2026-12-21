@@ -286,7 +286,7 @@ Yeni bağımlılık eklemek prompt'ta açıkça yazılır; `07-coding-standards.
 | Mobil API adresi | `ApiClient` içinde sabit yerel IP | `--dart-define=API_BASE_URL` |
 | Mobil kimlik | `UserIdentityService` (UUID) | Güvenli depoda token, `authProvider` |
 | Hesap motoru | Rota maliyeti, gidiş-dönüş, LPG, PHEV | + ara duraklar, geçiş ücretleri, kişisel tüketim |
-| Veritabanı | 6 tablo, V1–V6 | ~23 tablo, V7–V12 (`04` Bölüm 7) |
+| Veritabanı | 6 tablo, V1–V6 | ~23 tablo, V7–V13 (`04` Bölüm 7) |
 | Hata işleme | `OsrmServiceException` ve `RouteNotFoundException` için işleyici yok | Standart JSON'a çevrilir (`ROUTING_UNAVAILABLE`, `ROUTE_NOT_FOUND`, `GEOCODING_UNAVAILABLE`, `INTERNAL_ERROR`) |
 | Sağlık kontrolü | Yok | `GET /api/health` |
 | Yayın | Yerel | Render + Neon |

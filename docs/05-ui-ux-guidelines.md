@@ -175,6 +175,10 @@ Backend `message` metni gösterilmez; mobil `error` kodunu `app_tr.arb` / `app_e
 | `GEOCODING_UNAVAILABLE` | Adres arama şu an çalışmıyor. | S05'te hata |
 | `TOO_MANY_REQUESTS` | Çok fazla istek gönderdin, biraz bekle. | Snackbar |
 | `LAST_SUPER_ADMIN` | Son yönetici hesabı üzerinde bu işlem yapılamaz. | Dialog |
+| `SUGGESTION_LIMIT_REACHED` | En fazla 5 bekleyen önerin olabilir. | Snackbar |
+| `SUGGESTION_ALREADY_REVIEWED` | Bu öneri zaten incelenmiş. | Snackbar |
+| `CATALOG_DUPLICATE` | Bu adla bir kayıt zaten var. | Snackbar |
+| `CATALOG_IN_USE` | Bu kayıt kullanıcı araçlarında kullanıldığı için silinemez. | Snackbar |
 | `INVALID_REQUEST` | Girdiğin bilgileri kontrol et. | Alan altı mesajlar |
 | `INTERNAL_ERROR` ve bilinmeyen | Bir şeyler ters gitti. Tekrar dene. | Tekrar dene |
 | Ağ yok / zaman aşımı | İnternet bağlantını kontrol et. | Tekrar dene |

@@ -3,12 +3,14 @@ package com.yolhesaplayici.controller;
 import com.yolhesaplayici.dto.BrandResponseDto;
 import com.yolhesaplayici.dto.CarModelResponseDto;
 import com.yolhesaplayici.dto.TrimDetailResponseDto;
+import com.yolhesaplayici.dto.TrimSearchResultDto;
 import com.yolhesaplayici.dto.VehicleSuggestionRequestDto;
 import com.yolhesaplayici.dto.VehicleSuggestionResponseDto;
-import com.yolhesaplayici.entity.VehicleSuggestion;
 import com.yolhesaplayici.mapper.VehicleMapper;
 import com.yolhesaplayici.security.AuthenticatedUser;
 import com.yolhesaplayici.service.VehicleService;
+import com.yolhesaplayici.service.VehicleSuggestionService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +26,7 @@ import java.util.List;
 public class VehicleController {
 
     private final VehicleService vehicleService;
+    private final VehicleSuggestionService suggestionService;
     private final VehicleMapper vehicleMapper;
 
     /** GET /api/vehicles/brands */
@@ -54,17 +57,19 @@ public class VehicleController {
         return ResponseEntity.ok(vehicleMapper.toTrimDetailDto(vehicleService.getTrimById(trimId)));
     }
 
+    /** GET /api/vehicles/search */
+    @PreAuthorize("hasAuthority('CATALOG_READ')")
+    @GetMapping("/search")
+    public ResponseEntity<List<TrimSearchResultDto>> search(@RequestParam String q) {
+        return ResponseEntity.ok(vehicleService.search(q));
+    }
+
     /** POST /api/vehicles/suggestions */
     @PreAuthorize("hasAuthority('SUGGESTION_CREATE')")
     @PostMapping("/suggestions")
     public ResponseEntity<VehicleSuggestionResponseDto> submitSuggestion(
-            @RequestBody VehicleSuggestionRequestDto dto,
+            @Valid @RequestBody VehicleSuggestionRequestDto dto,
             @AuthenticationPrincipal AuthenticatedUser user) {
-        VehicleSuggestion suggestion = vehicleMapper.toEntity(dto);
-        suggestion.setUserId(user.id());
-        VehicleSuggestion saved = vehicleService.submitSuggestion(suggestion);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(vehicleMapper.toSuggestionDto(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(suggestionService.submit(user.id(), dto));
     }
 }
-

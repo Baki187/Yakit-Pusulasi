@@ -27,7 +27,7 @@ Future<void> _fill(
 }
 
 void main() {
-  for (final weak in ['kisa1', 'harflervar', '12345678', 'a1${'x' * 71}']) {
+  for (final weak in ['kisa1', 'harflervar', '98765432', 'a1${'x' * 71}']) {
     testWidgets('zayıf parola reddedilir (${weak.length} karakter)',
         (tester) async {
       final kit = AuthTestKit();

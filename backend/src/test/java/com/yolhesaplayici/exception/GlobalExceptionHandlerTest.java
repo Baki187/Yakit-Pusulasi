@@ -192,6 +192,38 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void suggestionLimitReturns409() throws Exception {
+        mockMvc.perform(get("/suggestion-limit"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("SUGGESTION_LIMIT_REACHED"))
+                .andExpect(jsonPath("$.message").value("En fazla 5 bekleyen öneriniz olabilir."));
+    }
+
+    @Test
+    void suggestionAlreadyReviewedReturns409() throws Exception {
+        mockMvc.perform(get("/suggestion-already-reviewed"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("SUGGESTION_ALREADY_REVIEWED"))
+                .andExpect(jsonPath("$.message").value("Bu öneri zaten incelenmiş."));
+    }
+
+    @Test
+    void catalogDuplicateReturns409() throws Exception {
+        mockMvc.perform(get("/catalog-duplicate"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("CATALOG_DUPLICATE"))
+                .andExpect(jsonPath("$.message").value("Bu adla bir kayıt zaten var."));
+    }
+
+    @Test
+    void catalogInUseReturns409() throws Exception {
+        mockMvc.perform(get("/catalog-in-use"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("CATALOG_IN_USE"))
+                .andExpect(jsonPath("$.message").value("Bu kayıt kullanıcı araçlarında kullanıldığı için silinemez."));
+    }
+
+    @Test
     void wrongPasswordReturns400WithFieldName() throws Exception {
         mockMvc.perform(get("/wrong-password"))
                 .andExpect(status().isBadRequest())
@@ -286,6 +318,26 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/last-super-admin")
         void lastSuperAdmin() {
             throw new LastSuperAdminException();
+        }
+
+        @GetMapping("/suggestion-limit")
+        void suggestionLimit() {
+            throw new SuggestionLimitExceededException();
+        }
+
+        @GetMapping("/suggestion-already-reviewed")
+        void suggestionAlreadyReviewed() {
+            throw new SuggestionAlreadyReviewedException();
+        }
+
+        @GetMapping("/catalog-duplicate")
+        void catalogDuplicate() {
+            throw new CatalogDuplicateException();
+        }
+
+        @GetMapping("/catalog-in-use")
+        void catalogInUse() {
+            throw new CatalogInUseException();
         }
 
         @GetMapping("/wrong-password")

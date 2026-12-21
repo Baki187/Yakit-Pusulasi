@@ -12,5 +12,8 @@ public record TrimDetailResponseDto(
     BigDecimal consumptionCityL100km,
     BigDecimal consumptionHighwayL100km,
     Integer electricRangeKm,
-    BigDecimal consumptionElectricKwh100km // yalnızca PHEV
+    BigDecimal consumptionElectricKwh100km, // yalnızca PHEV
+    Integer co2GKm,
+    String dataSource,
+    Boolean verified
 ) {}

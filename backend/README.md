@@ -50,7 +50,7 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
    [Convert]::ToBase64String($b)
    ```
 
-4. Çalıştır. Flyway `V1`–`V8` migration'larını sırayla uygular.
+4. Çalıştır. Flyway `V1`–`V9` migration'larını sırayla uygular.
 
 > Anahtarı değiştirirsen eski erişim token'ları geçersiz olur.
 >

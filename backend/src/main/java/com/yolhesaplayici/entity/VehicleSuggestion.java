@@ -8,7 +8,6 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 
 @Entity
 @Table(name = "vehicle_suggestions")
@@ -23,10 +22,10 @@ public class VehicleSuggestion {
     @Column(name = "user_id")
     private Long userId;
 
-    @Column(name = "brand_name", length = 100)
+    @Column(name = "brand_name", nullable = false, length = 100)
     private String brandName;
 
-    @Column(name = "model_name", length = 150)
+    @Column(name = "model_name", nullable = false, length = 150)
     private String modelName;
 
     @Column
@@ -41,14 +40,22 @@ public class VehicleSuggestion {
     /** Tüketim verileri JSONB olarak saklanır */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "consumption_data", columnDefinition = "jsonb")
-    private Map<String, Object> consumptionData;
+    private SuggestedConsumption consumptionData;
 
     /** 'pending' | 'approved' | 'rejected' */
-    @Column(length = 20)
+    @Column(nullable = false, length = 20)
     private String status = "pending";
 
     @Column(name = "admin_note", columnDefinition = "TEXT")
     private String adminNote;
+
+    /** Öneriyi inceleyen yönetici (users.id); hesap silinince NULL olur. */
+    @Column(name = "reviewed_by")
+    private Long reviewedBy;
+
+    /** Onayda oluşan donanım (trims.id); donanım silinince NULL olur. */
+    @Column(name = "approved_trim_id")
+    private Long approvedTrimId;
 
     @Column(name = "submitted_at")
     private LocalDateTime submittedAt = LocalDateTime.now();

@@ -2,9 +2,11 @@ package com.yolhesaplayici.controller;
 
 import com.yolhesaplayici.dto.UserVehicleRequestDto;
 import com.yolhesaplayici.dto.UserVehicleResponseDto;
+import com.yolhesaplayici.dto.UserVehicleUpdateRequestDto;
 import com.yolhesaplayici.entity.UserVehicle;
 import com.yolhesaplayici.mapper.UserVehicleMapper;
 import com.yolhesaplayici.security.AuthenticatedUser;
+import com.yolhesaplayici.service.ConsumptionResolver;
 import com.yolhesaplayici.service.UserVehicleService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,13 +25,14 @@ public class UserVehicleController {
 
     private final UserVehicleService userVehicleService;
     private final UserVehicleMapper userVehicleMapper;
+    private final ConsumptionResolver consumptionResolver;
 
     /** GET /api/me/vehicles */
     @PreAuthorize("hasAuthority('VEHICLE_OWN_MANAGE')")
     @GetMapping
     public ResponseEntity<List<UserVehicleResponseDto>> getVehicles(@AuthenticationPrincipal AuthenticatedUser user) {
         List<UserVehicle> vehicles = userVehicleService.getVehicles(user.id());
-        return ResponseEntity.ok(userVehicleMapper.toResponseDtoList(vehicles));
+        return ResponseEntity.ok(vehicles.stream().map(this::toResponseDto).toList());
     }
 
     /** POST /api/me/vehicles */
@@ -41,7 +44,7 @@ public class UserVehicleController {
         UserVehicle vehicle = userVehicleMapper.toEntity(vehicleDto);
         UserVehicle saved = userVehicleService.addVehicle(user.id(), vehicle);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(userVehicleMapper.toResponseDto(saved));
+                .body(toResponseDto(saved));
     }
 
     /** PUT /api/me/vehicles/{vehicleId} */
@@ -50,10 +53,10 @@ public class UserVehicleController {
     public ResponseEntity<UserVehicleResponseDto> updateVehicle(
             @AuthenticationPrincipal AuthenticatedUser user,
             @PathVariable Long vehicleId,
-            @Valid @RequestBody UserVehicleRequestDto updatesDto) {
+            @Valid @RequestBody UserVehicleUpdateRequestDto updatesDto) {
         UserVehicle updates = userVehicleMapper.toEntity(updatesDto);
         UserVehicle updated = userVehicleService.updateVehicle(user.id(), vehicleId, updates);
-        return ResponseEntity.ok(userVehicleMapper.toResponseDto(updated));
+        return ResponseEntity.ok(toResponseDto(updated));
     }
 
     /** PATCH /api/me/vehicles/{vehicleId}/primary */
@@ -63,7 +66,7 @@ public class UserVehicleController {
             @AuthenticationPrincipal AuthenticatedUser user,
             @PathVariable Long vehicleId) {
         UserVehicle updated = userVehicleService.setPrimary(user.id(), vehicleId);
-        return ResponseEntity.ok(userVehicleMapper.toResponseDto(updated));
+        return ResponseEntity.ok(toResponseDto(updated));
     }
 
     /** DELETE /api/me/vehicles/{vehicleId} */
@@ -74,5 +77,9 @@ public class UserVehicleController {
             @PathVariable Long vehicleId) {
         userVehicleService.deleteVehicle(user.id(), vehicleId);
         return ResponseEntity.noContent().build();
+    }
+
+    private UserVehicleResponseDto toResponseDto(UserVehicle vehicle) {
+        return userVehicleMapper.toResponseDto(vehicle, consumptionResolver.resolve(vehicle.getTrim(), vehicle));
     }
 }

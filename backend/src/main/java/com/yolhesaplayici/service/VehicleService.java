@@ -1,29 +1,31 @@
 package com.yolhesaplayici.service;
 
+import com.yolhesaplayici.dto.TrimSearchResultDto;
 import com.yolhesaplayici.entity.Brand;
 import com.yolhesaplayici.entity.CarModel;
 import com.yolhesaplayici.entity.Trim;
-import com.yolhesaplayici.entity.VehicleSuggestion;
 import com.yolhesaplayici.exception.ResourceNotFoundException;
 import com.yolhesaplayici.repository.BrandRepository;
 import com.yolhesaplayici.repository.CarModelRepository;
 import com.yolhesaplayici.repository.TrimRepository;
-import com.yolhesaplayici.repository.VehicleSuggestionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
+/** Katalog okuma: marka, model, donanım listeleri ve arama. */
 @Service
 @RequiredArgsConstructor
 public class VehicleService {
 
+    private static final int MIN_QUERY_LENGTH = 2;
+    private static final int MAX_QUERY_LENGTH = 100;
+    private static final int MAX_SEARCH_RESULTS = 20;
+
     private final BrandRepository brandRepository;
     private final CarModelRepository carModelRepository;
     private final TrimRepository trimRepository;
-    private final VehicleSuggestionRepository suggestionRepository;
 
     public List<Brand> getAllBrands() {
         return brandRepository.findAllByOrderByNameAsc();
@@ -48,36 +50,18 @@ public class VehicleService {
                 .orElseThrow(() -> new ResourceNotFoundException("Trim bulunamadı: " + trimId));
     }
 
-    @Transactional
-    public VehicleSuggestion submitSuggestion(VehicleSuggestion suggestion) {
-        suggestion.setStatus("pending");
-        suggestion.setSubmittedAt(LocalDateTime.now());
-        return suggestionRepository.save(suggestion);
+    /** Marka, model veya donanım adında geçen metni arar (büyük/küçük harf duyarsız). */
+    public List<TrimSearchResultDto> search(String q) {
+        String query = q.strip();
+        if (query.length() < MIN_QUERY_LENGTH || query.length() > MAX_QUERY_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Arama metni " + MIN_QUERY_LENGTH + "-" + MAX_QUERY_LENGTH + " karakter olmalıdır");
+        }
+        return trimRepository.search(escapeLike(query), PageRequest.of(0, MAX_SEARCH_RESULTS));
     }
 
-    // ---- Admin ----
-
-    public List<VehicleSuggestion> getPendingSuggestions() {
-        return suggestionRepository.findByStatusOrderBySubmittedAtAsc("pending");
-    }
-
-    @Transactional
-    public VehicleSuggestion approveSuggestion(Long id, String adminNote) {
-        VehicleSuggestion s = suggestionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Öneri bulunamadı: " + id));
-        s.setStatus("approved");
-        s.setAdminNote(adminNote);
-        s.setReviewedAt(LocalDateTime.now());
-        return suggestionRepository.save(s);
-    }
-
-    @Transactional
-    public VehicleSuggestion rejectSuggestion(Long id, String adminNote) {
-        VehicleSuggestion s = suggestionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Öneri bulunamadı: " + id));
-        s.setStatus("rejected");
-        s.setAdminNote(adminNote);
-        s.setReviewedAt(LocalDateTime.now());
-        return suggestionRepository.save(s);
+    /** Aranan metindeki % ve _ joker sayılmaz. */
+    private static String escapeLike(String text) {
+        return text.replace("!", "!!").replace("%", "!%").replace("_", "!_");
     }
 }

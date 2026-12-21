@@ -111,7 +111,7 @@ başkası tarafından da çalıştırılıp doğrulanabilir.
 
 ## 5. İndeks
 
-Durum değerleri: **Taslak** (yazıldı), **Çalıştırıldı** (ajan uyguladı), **Doğrulandı** (kabul kriterleri tek tek geçti).
+Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), **Çalıştırıldı** (ajan uyguladı), **Doğrulandı** (kabul kriterleri tek tek geçti).
 
 | ID | Ad | Modül | Bağımlılık | Gereksinim kodları | Durum |
 |---|---|---|---|---|---|
@@ -122,5 +122,6 @@ Durum değerleri: **Taslak** (yazıldı), **Çalıştırıldı** (ajan uyguladı
 | P04 | Backend kimlik altyapısı ve giriş (V7, V8, güvenlik) | Kimlik ve yetki (backend 1/3) | P02 | FR-AUTH-01..06, FR-ROLE-01..03 | Doğrulandı (v2, K1–K16 geçti; 76 test) |
 | P05 | Backend kullanıcı yönetimi, ilk yönetici ve entegrasyon testleri | Kimlik ve yetki (backend 2/3) | P04 | FR-AUTH-07, FR-AUTH-08, FR-ROLE-05..07 | Doğrulandı (v2, K1–K11 geçti; 96 birim + 64 entegrasyon testi) |
 | P06 | Mobil kimlik (giriş, kayıt, profil, yetkiye göre menü) | Kimlik ve yetki (mobil 3/3) | P03, P05 | FR-AUTH-01..04, FR-AUTH-06..08, FR-ROLE-04 | Doğrulandı (v1, K1–K11 geçti; 95 test) |
+| P07 | Backend araç modülü (V9, kişisel tüketim, öneri inceleme, katalog yönetimi) | Araç (backend) | P05 | FR-VEH-01..07 | Doğrulandı (v2, K1–K8 geçti; 160 birim + 103 entegrasyon testi) |
+| P08 | Mobil araç modülü (S07–S10, S25, S26) | Araç (mobil) | P06, P07 | FR-VEH-01..07 | Planlandı |
 
-Gereksinim kodları (FR-xx) `docs/02-functional-requirements.md` yazıldığında doldurulacak.

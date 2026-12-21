@@ -17,6 +17,14 @@ public interface UserVehicleRepository extends JpaRepository<UserVehicle, Long> 
 
     long countByUserId(Long userId);
 
+    Optional<UserVehicle> findFirstByUserIdOrderByCreatedAtAsc(Long userId);
+
+    boolean existsByTrimId(Long trimId);
+
+    boolean existsByTrim_Model_Id(Long modelId);
+
+    boolean existsByTrim_Model_Brand_Id(Long brandId);
+
     Optional<UserVehicle> findByUserIdAndIsPrimaryTrue(Long userId);
 
     /** Tüm araçların is_primary'sini false yap (primary değişimi öncesinde) */

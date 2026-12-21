@@ -9,6 +9,11 @@ public record UserVehicleResponseDto(
     String nickname,
     String activeFuelType,
     BigDecimal customFuelPrice,
+    BigDecimal consumptionAdjustmentPercent,
+    BigDecimal customConsumptionCityL100km,
+    BigDecimal customConsumptionHighwayL100km,
+    BigDecimal effectiveConsumptionCityL100km,
+    BigDecimal effectiveConsumptionHighwayL100km,
     Boolean isPrimary,
     LocalDateTime createdAt
 ) {}

@@ -32,6 +32,7 @@ public class UserVehicleService {
      * 1. Kullanıcı başına max 5 araç (409 Conflict)
      * 2. active_fuel_type, engine_fuel_type ile uyumlu olmalı
      * 3. İlk araç otomatik is_primary = true
+     * 4. Yüzde düzeltme ile doğrudan tüketim değeri birlikte gönderilemez
      */
     @Transactional
     public UserVehicle addVehicle(Long userId, UserVehicle vehicle) {
@@ -48,6 +49,8 @@ public class UserVehicleService {
         // Yakıt türü kısıt kontrolü
         fuelTypeValidator.validate(trim.getEngineFuelType(), vehicle.getActiveFuelType());
 
+        requireSingleConsumptionMode(vehicle);
+
         vehicle.setUserId(userId);
         vehicle.setTrim(trim);
 
@@ -62,27 +65,21 @@ public class UserVehicleService {
     }
 
     /**
-     * Araç bilgilerini günceller (yakıt türü, özel fiyat, nickname).
+     * Takma ad, aktif yakıt, özel fiyat ve kişisel tüketimi istekteki değerlerle değiştirir.
+     * Null gelen isteğe bağlı alan temizlenir (ör. fabrika tüketimine dönüş). Donanım değişmez.
      */
     @Transactional
     public UserVehicle updateVehicle(Long userId, Long vehicleId, UserVehicle updates) {
         UserVehicle existing = getVehicleOwnedBy(userId, vehicleId);
+        fuelTypeValidator.validate(existing.getTrim().getEngineFuelType(), updates.getActiveFuelType());
+        requireSingleConsumptionMode(updates);
 
-        // Yakıt türü değişiyorsa kısıt kontrolü
-        if (updates.getActiveFuelType() != null) {
-            fuelTypeValidator.validate(
-                    existing.getTrim().getEngineFuelType(),
-                    updates.getActiveFuelType()
-            );
-            existing.setActiveFuelType(updates.getActiveFuelType());
-        }
-
-        if (updates.getCustomFuelPrice() != null) {
-            existing.setCustomFuelPrice(updates.getCustomFuelPrice());
-        }
-        if (updates.getNickname() != null) {
-            existing.setNickname(updates.getNickname());
-        }
+        existing.setNickname(updates.getNickname());
+        existing.setActiveFuelType(updates.getActiveFuelType());
+        existing.setCustomFuelPrice(updates.getCustomFuelPrice());
+        existing.setConsumptionAdjustmentPercent(updates.getConsumptionAdjustmentPercent());
+        existing.setCustomConsumptionCityL100km(updates.getCustomConsumptionCityL100km());
+        existing.setCustomConsumptionHighwayL100km(updates.getCustomConsumptionHighwayL100km());
 
         return userVehicleRepository.save(existing);
     }
@@ -113,12 +110,18 @@ public class UserVehicleService {
         userVehicleRepository.delete(vehicle);
 
         if (wasPrimary) {
-            List<UserVehicle> remaining =
-                    userVehicleRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
-            if (!remaining.isEmpty()) {
-                remaining.get(0).setIsPrimary(true);
-                userVehicleRepository.save(remaining.get(0));
-            }
+            userVehicleRepository.findFirstByUserIdOrderByCreatedAtAsc(userId).ifPresent(oldest -> {
+                oldest.setIsPrimary(true);
+                userVehicleRepository.save(oldest);
+            });
+        }
+    }
+
+    private static void requireSingleConsumptionMode(UserVehicle vehicle) {
+        boolean hasCustomValue = vehicle.getCustomConsumptionCityL100km() != null
+                || vehicle.getCustomConsumptionHighwayL100km() != null;
+        if (vehicle.getConsumptionAdjustmentPercent() != null && hasCustomValue) {
+            throw new IllegalArgumentException("Yüzde düzeltme ile doğrudan tüketim değeri birlikte girilemez");
         }
     }
 

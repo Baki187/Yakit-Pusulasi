@@ -33,6 +33,15 @@ class AdminUserIT extends AbstractIntegrationTest {
             "GET /api/admin/suggestions",
             "PUT /api/admin/suggestions/{id}/approve",
             "PUT /api/admin/suggestions/{id}/reject",
+            "POST /api/admin/catalog/brands",
+            "PUT /api/admin/catalog/brands/{id}",
+            "DELETE /api/admin/catalog/brands/{id}",
+            "POST /api/admin/catalog/brands/{brandId}/models",
+            "PUT /api/admin/catalog/models/{id}",
+            "DELETE /api/admin/catalog/models/{id}",
+            "POST /api/admin/catalog/models/{modelId}/trims",
+            "PUT /api/admin/catalog/trims/{id}",
+            "DELETE /api/admin/catalog/trims/{id}",
             "PUT /api/admin/fuel/prices",
             "POST /api/admin/fuel/prices/sync",
             "GET /api/admin/users",
@@ -75,12 +84,21 @@ class AdminUserIT extends AbstractIntegrationTest {
 
         for (String endpoint : ADMIN_ENDPOINTS) {
             String[] parts = endpoint.split(" ");
+            // Gövde doğrulaması yetki denetiminden önce çalışır; 403 görmek için gövde geçerli olmalıdır
             String body = switch (parts[1]) {
+                case "/api/admin/suggestions/{id}/approve" ->
+                        "{\"brandName\":\"X\",\"modelName\":\"Y\",\"trim\":{\"engineFuelType\":\"petrol\"}}";
+                case "/api/admin/suggestions/{id}/reject" -> "{\"adminNote\":\"Not\"}";
+                case "/api/admin/catalog/brands", "/api/admin/catalog/brands/{id}",
+                     "/api/admin/catalog/brands/{brandId}/models", "/api/admin/catalog/models/{id}" ->
+                        "{\"name\":\"X\"}";
+                case "/api/admin/catalog/models/{modelId}/trims", "/api/admin/catalog/trims/{id}" ->
+                        "{\"engineFuelType\":\"petrol\"}";
                 case "/api/admin/fuel/prices" -> "[]";
                 case "/api/admin/users/{id}/role" -> "{\"role\":\"ADMIN\"}";
                 default -> "{}";
             };
-            performAs(user, request(HttpMethod.valueOf(parts[0]), parts[1].replace("{id}", "1"))
+            performAs(user, request(HttpMethod.valueOf(parts[0]), parts[1].replaceAll("\\{\\w+}", "1"))
                     .contentType(MediaType.APPLICATION_JSON).content(body))
                     .andExpect(result -> assertEquals(403, result.getResponse().getStatus(), endpoint))
                     .andExpect(jsonPath("$.error").value("FORBIDDEN"));

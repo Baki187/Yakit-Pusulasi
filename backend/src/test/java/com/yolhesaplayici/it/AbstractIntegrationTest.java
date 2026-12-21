@@ -45,6 +45,9 @@ abstract class AbstractIntegrationTest {
     static final String PASSWORD = "ornekParola1";
     static final String WRONG_PASSWORD = "yanlisParola1";
 
+    /** Testlerin kataloğa eklediği markalar bu önekle başlar; her testten önce silinir. */
+    static final String TEST_BRAND_PREFIX = "IT-";
+
     private static final String TEST_DATABASE_SUFFIX = "_test";
     private static final String WRONG_DATABASE_MESSAGE =
             "TEST_DB_URL bir test veritabanını (adı _test ile biten) göstermeli";
@@ -93,6 +96,7 @@ abstract class AbstractIntegrationTest {
             throw new IllegalStateException(WRONG_DATABASE_MESSAGE);
         }
         jdbcTemplate.execute("TRUNCATE users RESTART IDENTITY CASCADE");
+        jdbcTemplate.update("DELETE FROM brands WHERE name LIKE ?", TEST_BRAND_PREFIX + "%");
         permissionCache.evictAll();
     }
 
