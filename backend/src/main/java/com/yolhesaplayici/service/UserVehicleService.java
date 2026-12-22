@@ -16,11 +16,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserVehicleService {
 
-    private static final int MAX_VEHICLES_PER_USER = 5;
-
     private final UserVehicleRepository userVehicleRepository;
     private final TrimRepository trimRepository;
     private final FuelTypeValidator fuelTypeValidator;
+    private final AppSettingsService appSettingsService;
 
     public List<UserVehicle> getVehicles(Long userId) {
         return userVehicleRepository.findByUserIdOrderByIsPrimaryDescCreatedAtAsc(userId);
@@ -29,17 +28,18 @@ public class UserVehicleService {
     /**
      * Araç kaydeder.
      * Kurallar:
-     * 1. Kullanıcı başına max 5 araç (409 Conflict)
+     * 1. Kullanıcı başına en çok ayardaki sayıda araç (409 Conflict)
      * 2. active_fuel_type, engine_fuel_type ile uyumlu olmalı
      * 3. İlk araç otomatik is_primary = true
      * 4. Yüzde düzeltme ile doğrudan tüketim değeri birlikte gönderilemez
      */
     @Transactional
     public UserVehicle addVehicle(Long userId, UserVehicle vehicle) {
-        // 5 araç limiti kontrolü
+        // Araç sınırı kontrolü; sınır düşürülse de mevcut araçlar kalır
         long count = userVehicleRepository.countByUserId(userId);
-        if (count >= MAX_VEHICLES_PER_USER) {
-            throw new VehicleLimitExceededException();
+        int limit = appSettingsService.get(AppSettingKey.MAX_VEHICLES);
+        if (count >= limit) {
+            throw new VehicleLimitExceededException(limit);
         }
 
         // Trim doğrulama

@@ -102,7 +102,8 @@ public class SecurityConfig {
                                 "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .requestMatchers(healthCheck).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/vehicles/**",
-                                "/api/fuel/prices", "/api/fuel/prices/{type}", "/api/tolls").hasAuthority("CATALOG_READ")
+                                "/api/fuel/prices", "/api/fuel/prices/{type}", "/api/tolls",
+                                "/api/app-config").hasAuthority("CATALOG_READ")
                         .requestMatchers(HttpMethod.GET, "/api/geocode/search",
                                 "/api/geocode/reverse").hasAuthority("CALC_RUN")
                         .requestMatchers(HttpMethod.POST, "/api/geocode/resolve-shared-link",

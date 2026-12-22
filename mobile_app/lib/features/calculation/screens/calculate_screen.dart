@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/app_config_provider.dart';
 import '../../../core/network/api_error_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/status_banner.dart';
@@ -96,7 +97,8 @@ class _CalculateScreenState extends ConsumerState<CalculateScreen> {
       isScrollControlled: true,
       builder: (_) => _MapActionSheet(
         point: point,
-        canAddStop: ref.read(tripFormProvider).canAddStop,
+        canAddStop: ref.read(canAddStopProvider),
+        maxStops: ref.read(appLimitsProvider).maxRouteStops,
       ),
     );
     if (action == null || !mounted) return;
@@ -303,8 +305,13 @@ class _PassengerStepper extends StatelessWidget {
 class _MapActionSheet extends StatelessWidget {
   final GeoPoint point;
   final bool canAddStop;
+  final int maxStops;
 
-  const _MapActionSheet({required this.point, required this.canAddStop});
+  const _MapActionSheet({
+    required this.point,
+    required this.canAddStop,
+    required this.maxStops,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -315,8 +322,7 @@ class _MapActionSheet extends StatelessWidget {
         enabled: enabled,
         leading: Icon(icon),
         title: Text(label),
-        subtitle:
-            enabled ? null : Text(l10n.tripStopLimit('${TripForm.maxStops}')),
+        subtitle: enabled ? null : Text(l10n.tripStopLimit(maxStops)),
         onTap: () => Navigator.pop(context, action),
       );
     }

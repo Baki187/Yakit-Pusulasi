@@ -78,7 +78,7 @@ sırasında düğmede gösterge, 5 sn aşılırsa "Sunucu uyanıyor…" şeridi.
    varsayılmaz); menzil içindeki km elektrik tüketimiyle (kWh), kalan km benzin tüketimiyle (L) hesaplanır.
    PHEV elektrik tüketimi verisi yoksa `400`.
 6. **Fiyat:** özel fiyat varsa o (`source = custom`); yoksa `fuel_prices` tablosundaki güncel fiyat
-   (`source = national`), güncelleme tarihi ve eskime durumu (`fuel.price.max-age-days`) yanıtta. PHEV elektrik
+   (`source = national`), güncelleme tarihi ve eskime durumu (`fuel.md` Bölüm 5 kural 1) yanıtta. PHEV elektrik
    modunda benzin kısmı benzin fiyatıyla. Fiyat kaydı yoksa `422 FUEL_PRICE_MISSING`.
 7. **Maliyet:** `yakıt_maliyeti = Σ(miktar × birim_fiyat)`; `toplam = yakıt + geçiş`; kişi sayısı 1–9,
    `kişi_başı = toplam / kişi_sayısı`. Para değerleri `BigDecimal`, 2 basamak, `HALF_UP`.

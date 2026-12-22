@@ -8,5 +8,6 @@ public record MaintenanceResultDto(
     int deletedRefreshTokens,
     int deletedNotifications,
     int deletedCalculations,
+    int deletedAuditLogs,
     LocalDateTime ranAt
 ) {}

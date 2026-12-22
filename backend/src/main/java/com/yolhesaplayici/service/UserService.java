@@ -66,7 +66,7 @@ public class UserService {
         user.setUpdatedAt(LocalDateTime.now());
         refreshTokenService.revokeAll(userId);
         loginThrottleService.reset(user.getEmail());
-        auditService.record("PASSWORD_CHANGED", userId, userId);
+        auditService.record(AuditActions.PASSWORD_CHANGED, userId, userId);
         return authService.issueTokens(user);
     }
 
@@ -95,7 +95,7 @@ public class UserService {
                 && userRepository.countByRoles_Code(SUPER_ADMIN) <= 1) {
             throw new LastSuperAdminException();
         }
-        auditService.record("ACCOUNT_DELETED", userId, userId);
+        auditService.record(AuditActions.ACCOUNT_DELETED, userId, userId);
         userRepository.delete(user);
         permissionCache.evict(userId);
     }

@@ -10,7 +10,7 @@
   "errorNetwork": "İnternet bağlantını kontrol et.",
   "errorNotFound": "Aradığın kayıt bulunamadı.",
   "errorInvalidRequest": "Girdiğin bilgileri kontrol et.",
-  "errorVehicleLimit": "En fazla 5 araç ekleyebilirsin.",
+  "errorVehicleLimit": "Araç sınırına ulaştın.",
   "serverWaking": "Sunucu uyanıyor, birkaç saniye sürebilir…",
   "offlineBanner": "Çevrimdışısın",
   "themeSystem": "Sistem",
@@ -355,7 +355,7 @@
   "@tripStopLimit": {
     "placeholders": {
       "max": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -842,5 +842,197 @@
     }
   },
   "settingsFuelAlerts": "Yakıt fiyatı bildirimleri",
-  "settingsFuelAlertsHint": "Araçlarının kullandığı yakıtın fiyatı değişince bildirim al."
+  "settingsFuelAlertsHint": "Araçlarının kullandığı yakıtın fiyatı değişince bildirim al.",
+  "vehicleLimit": "En fazla {max} araç ekleyebilirsin.",
+  "@vehicleLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminPanelTitle": "Yönetim paneli",
+  "adminShortcuts": "Kısayollar",
+  "statsTotalUsers": "Toplam kullanıcı",
+  "statsNewUsers": "Son 7 günde {count} yeni",
+  "@statsNewUsers": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statsToday": "Bugünkü hesaplama",
+  "statsBlocked": "Engelli kullanıcı",
+  "statsPending": "Bekleyen öneri",
+  "statsPeriod": "{days} gün",
+  "@statsPeriod": {
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statsDaily": "Günlük hesaplama",
+  "statsPeriodTotal": "Son {days} günde {count} hesaplama",
+  "@statsPeriodTotal": {
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statsBar": "{date}: {count} hesaplama",
+  "@statsBar": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statsBarHint": "Günün sayısını görmek için çubuğa dokun.",
+  "statsEmpty": "Henüz veri yok",
+  "statsTopVehicles": "En çok kullanılan araçlar",
+  "adminUsersTitle": "Kullanıcılar",
+  "adminUsersSearchHint": "Ad veya e-posta ara",
+  "adminUsersEmpty": "Kullanıcı bulunamadı",
+  "userStatusActive": "Etkin",
+  "userStatusBlocked": "Engelli",
+  "adminUserTitle": "Kullanıcı detayı",
+  "adminUserStatus": "Durum",
+  "adminUserCreatedAt": "Kayıt tarihi",
+  "adminUserLastLogin": "Son giriş",
+  "adminUserNeverSignedIn": "Henüz giriş yapmadı",
+  "adminUserVehicles": "Araç sayısı",
+  "adminUserBlock": "Engelle",
+  "adminUserUnblock": "Engeli kaldır",
+  "adminUserBlockTitle": "Kullanıcıyı engelle",
+  "adminUserBlockMessage": "{name}: açık oturumları kapanır ve yeniden giriş yapamaz.",
+  "@adminUserBlockMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserUnblockMessage": "{name}: yeniden giriş yapabilir.",
+  "@adminUserUnblockMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserBlocked": "Kullanıcı engellendi",
+  "adminUserUnblocked": "Engel kaldırıldı",
+  "adminUserRoleTitle": "Rolü değiştir",
+  "adminUserMakeAdminMessage": "{name}: yönetici olur; kullanıcıları, kataloğu, fiyatları ve tarifeleri yönetebilir.",
+  "@adminUserMakeAdminMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserMakeUserMessage": "{name}: yönetim yetkilerini kaybeder.",
+  "@adminUserMakeUserMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserRoleChanged": "Rol değiştirildi",
+  "adminUserLockedSelf": "Kendi hesabını buradan yönetemezsin.",
+  "adminUserLockedOwner": "Sistem sahibi hesabı yönetilemez.",
+  "adminUserLockedAdmin": "Yönetici hesaplarını yalnızca sistem sahibi yönetebilir.",
+  "auditTitle": "Denetim kaydı",
+  "auditEmpty": "Kayıt yok",
+  "auditActionFilter": "Olay türü",
+  "auditFrom": "Başlangıç tarihi",
+  "auditTo": "Bitiş tarihi",
+  "auditAnyDate": "Seçilmedi",
+  "auditDateOrder": "Başlangıç tarihi bitişten sonra olamaz.",
+  "auditClearFilters": "Filtreleri temizle",
+  "auditActor": "Yapan: {name}",
+  "@auditActor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auditTarget": "Hedef: {target}",
+  "@auditTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "auditNoActor": "Sistem veya silinmiş hesap",
+  "auditActionRegister": "Kayıt olundu",
+  "auditActionLogin": "Giriş yapıldı",
+  "auditActionLoginFailed": "Hatalı giriş denemesi",
+  "auditActionLogout": "Çıkış yapıldı",
+  "auditActionPasswordChanged": "Parola değiştirildi",
+  "auditActionAccountDeleted": "Hesap silindi",
+  "auditActionRoleAssigned": "Rol atandı",
+  "auditActionUserBlocked": "Kullanıcı engellendi",
+  "auditActionUserUnblocked": "Kullanıcının engeli kaldırıldı",
+  "auditActionFuelPriceUpdated": "Yakıt fiyatı güncellendi",
+  "auditActionTollUpdated": "Geçiş tarifesi değişti",
+  "auditActionCatalogChanged": "Katalog değişti",
+  "auditActionSuggestionApproved": "Araç önerisi onaylandı",
+  "auditActionSuggestionRejected": "Araç önerisi reddedildi",
+  "auditActionSettingChanged": "Uygulama ayarı değişti",
+  "auditActionTokenReuse": "Eski oturum anahtarı yeniden kullanıldı",
+  "auditTargetUser": "Kullanıcı",
+  "auditTargetBrand": "Marka",
+  "auditTargetModel": "Model",
+  "auditTargetTrim": "Donanım",
+  "auditTargetSuggestion": "Araç önerisi",
+  "auditTargetFuelPrice": "Yakıt fiyatı",
+  "auditTargetTollPoint": "Köprü veya tünel",
+  "auditTargetTollRoad": "Otoyol",
+  "auditTargetSetting": "Uygulama ayarı",
+  "auditOperationCreate": "Eklendi",
+  "auditOperationUpdate": "Güncellendi",
+  "auditOperationDelete": "Silindi",
+  "adminSettingsTitle": "Uygulama ayarları",
+  "settingMaxVehicles": "Araç sınırı",
+  "settingMaxVehiclesHint": "Bir kullanıcının ekleyebileceği araç sayısı. Sınır düşünce mevcut araçlar silinmez.",
+  "settingMaxStops": "Durak sınırı",
+  "settingMaxStopsHint": "Bir rotaya eklenebilecek ara durak sayısı.",
+  "settingFuelPriceAge": "Fiyat eskime süresi (gün)",
+  "settingFuelPriceAgeHint": "Bu süreden eski yakıt fiyatı güncel değil sayılır ve kullanıcı uyarılır.",
+  "settingStatsRetention": "İstatistik saklama süresi (ay)",
+  "settingStatsRetentionHint": "Bu süreden eski hesaplama istatistikleri silinir.",
+  "settingRange": "İzin verilen aralık: {min}–{max} · Varsayılan: {value}",
+  "@settingRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "adminFuelNotifyInfo": "Fiyatı değişen yakıtı kullananlara bildirim gönderilir."
 }

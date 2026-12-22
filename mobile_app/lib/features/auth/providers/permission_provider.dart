@@ -17,6 +17,12 @@ class AppPermission {
   static const String catalogManage = 'CATALOG_MANAGE';
   static const String fuelPriceUpdate = 'FUEL_PRICE_UPDATE';
   static const String tollEdit = 'TOLL_EDIT';
+  static const String userView = 'USER_VIEW';
+  static const String userBlock = 'USER_BLOCK';
+  static const String statsView = 'STATS_VIEW';
+  static const String roleAssign = 'ROLE_ASSIGN';
+  static const String auditView = 'AUDIT_VIEW';
+  static const String settingsEdit = 'SETTINGS_EDIT';
 }
 
 /// Geçerli yetki kümesi. Yalnızca görünümü belirler; asıl denetim backend'dedir.

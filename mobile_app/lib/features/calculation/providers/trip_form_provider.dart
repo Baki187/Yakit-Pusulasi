@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/app_config_provider.dart';
 import '../../vehicle/providers/selected_vehicle_provider.dart';
 import '../models/geo_point.dart';
 import '../models/route_cost_request.dart';
@@ -7,6 +8,11 @@ import '../services/geocoding_api.dart';
 
 final tripFormProvider =
     NotifierProvider<TripFormNotifier, TripForm>(TripFormNotifier.new);
+
+/// Durak sınırı düşürülünce mevcut duraklar kalır, yenisi eklenemez.
+final canAddStopProvider = Provider<bool>((ref) =>
+    ref.watch(tripFormProvider.select((trip) => trip.stops.length)) <
+    ref.watch(appLimitsProvider).maxRouteStops);
 
 /// Form ve araç tamamsa gönderilecek istek, değilse `null`.
 final routeCostRequestProvider = Provider<RouteCostRequest?>((ref) {
@@ -52,7 +58,7 @@ class TripFormNotifier extends Notifier<TripForm> {
 
   /// Durak sınırına ulaşıldıysa eklemez.
   void addStop(GeoPoint point) {
-    if (!state.canAddStop) return;
+    if (state.stops.length >= ref.read(appLimitsProvider).maxRouteStops) return;
     state = state.copyWith(stops: [...state.stops, _unique(point)]);
   }
 

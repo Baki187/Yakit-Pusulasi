@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/app_config_provider.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../../../core/widgets/empty_view.dart';
@@ -149,10 +151,32 @@ class _VehicleSelectionScreenState
       selection.select(vehicle);
       _closeWithEditOption(vehicle);
     } catch (e) {
-      if (mounted) showApiErrorSnackBar(context, e);
+      if (ApiException.from(e).code == 'MAX_VEHICLE_LIMIT_REACHED') {
+        await _showVehicleLimit();
+      } else if (mounted) {
+        showApiErrorSnackBar(context, e);
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Sınır sunucuda değişmiş olabilir; güncel değer okunup gösterilir.
+  Future<void> _showVehicleLimit() async {
+    if (!mounted) return;
+    ref.invalidate(appConfigProvider);
+    try {
+      await ref.read(appConfigProvider.future);
+    } catch (_) {
+      // Bilinen son sınır gösterilir.
+    }
+    if (!mounted) return;
+    final limit = ref.read(appLimitsProvider).maxVehiclesPerUser;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context).vehicleLimit(limit)),
+      ));
   }
 
   void _closeWithEditOption(UserVehicle vehicle) {

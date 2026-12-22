@@ -24,6 +24,7 @@ onlara tek giriş noktası (S22) sağlar.
 | `entity` | `AuditLog`, `AppSetting` |
 | `repository` | `AuditLogRepository`, `AppSettingRepository`; istatistik sorguları `RouteCalculationRepository` ve `UserRepository` içinde |
 | `dto` | `AdminStatsDto`, `DailyCountDto`, `TopVehicleDto`, `AuditLogDto`, `AuditDetails`, `AdminSettingDto`, `SettingUpdateItemDto`, `SettingsUpdateRequestDto`, `AppConfigDto` |
+| `mapper` | `AuditLogMapper`, `AppSettingMapper` |
 | `service` | `AuditService` (arayüz), `DatabaseAuditService`, `AuditActions`, `AuditTarget`, `AuditLogQueryService`, `AppSettingsService`, `AppSettingKey`, `AdminStatsService` |
 | `controller` | `AdminStatsController`, `AdminAuditLogController`, `AdminSettingsController`, `AppConfigController` |
 
@@ -66,8 +67,8 @@ Migration **V15** (`V15__audit_and_settings.sql`): `audit_logs`, `app_settings` 
 | S29 Denetim kaydı | `audit_log_screen.dart` | S (`AUDIT_VIEW`) | Yeniden eskiye sayfalı liste; olay adı, yapan, hedef, değişiklik ("LPG: 22,00 → 23,50"), tarih ve saat. Olay türü ve tarih aralığı filtresi. Boş: "Kayıt yok" |
 | S30 Uygulama ayarları | `app_settings_screen.dart` | S (`SETTINGS_EDIT`) | Dört sayı alanı; açıklama, izin verilen aralık, son güncelleyen ve tarih. "Kaydet" yalnızca değişenleri gönderir. Kaydetmeden çıkışta onay |
 
-Hesabım'daki "Yönetim" bölümü tek girişe iner: "Yönetim paneli" (S22). Yetkisi olmayan giriş ve kısayol hiç
-gösterilmez.
+Hesabım'daki "Yönetim" bölümü tek girişten oluşur: "Yönetim paneli" (S22); en az bir yönetim yetkisi olan görür.
+İstatistik bölümü `STATS_VIEW` ister. Yetkisi olmayan giriş ve kısayol hiç gösterilmez.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 
@@ -85,7 +86,7 @@ gösterilmez.
 7. **Ayarlar:** değer tam sayıdır ve Bölüm 3'teki aralıkta olmalıdır. Aynı değer gönderilirse değişiklik ve kayıt
    oluşmaz. İstekteki bir ayar hatalıysa hiçbiri kaydedilmez.
 8. Ayar değişikliği sonraki istekte geçerlidir. Sınır düşürülünce mevcut araçlar ve rotalar silinmez; yalnızca yeni
-   ekleme engellenir.
+   ekleme engellenir. Sınırı aşan kayıtlı rota hesaplanabilir; düzenlenip kaydedilirken güncel sınır geçerlidir.
 9. Tablodaki değer eksik veya geçersizse varsayılan kullanılır ve `WARN` loglanır.
 10. **İstatistik dönemi:** `days` son N gündür, bugün dahildir; hesaplaması olmayan gün 0 olarak döner. Gün sınırı sunucu
     saatidir (`Europe/Istanbul`). En çok kullanılan araçlar aynı dönemden, eşitlikte ada göre sıralanır; donanımı
@@ -110,6 +111,7 @@ DTO alanları:
 - `AdminStatsDto`: `totalUsers`, `newUsersLast7Days`, `blockedUsers`, `pendingSuggestions`, `calculationsToday`, `calculationsInPeriod`, `days`, `dailyCalculations` (`DailyCountDto[]`), `topVehicles` (`TopVehicleDto[]`, en çok 5).
 - `DailyCountDto`: `date`, `count`. `TopVehicleDto`: `trimId`, `brandName`, `modelName`, `trimName`, `year`, `count`.
 - `AuditLogDto`: `id`, `action`, `actorUserId?`, `actorName?`, `targetType?`, `targetId?`, `targetName?`, `details?` (`AuditDetails`), `createdAt`.
+- `targetName`: kullanıcı hedefinde güncel görünen ad, diğer hedeflerde `details.name`; yakıt fiyatı ve ayarda boş.
 - `AuditDetails`: `operation?`, `name?`, `from?`, `to?` (metin); boş alanlar yazılmaz.
 - `AdminSettingDto`: `key`, `value`, `defaultValue`, `min`, `max`, `updatedAt`, `updatedByName?`.
 - `SettingsUpdateRequestDto`: `settings` (`SettingUpdateItemDto[]`: `key`, `value`; en az 1, anahtar tekrarsız).

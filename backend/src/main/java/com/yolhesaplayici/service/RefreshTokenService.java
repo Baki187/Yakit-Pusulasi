@@ -66,7 +66,7 @@ public class RefreshTokenService {
 
         if (token.getRevokedAt() != null) {
             revokeAll(userId);
-            auditService.record("TOKEN_REUSE_DETECTED", null, userId);
+            auditService.record(AuditActions.TOKEN_REUSE_DETECTED, null, userId);
             throw new RefreshTokenInvalidException();
         }
         LocalDateTime now = LocalDateTime.now();

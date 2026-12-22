@@ -1,10 +1,10 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/app_config_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/geo_point.dart';
-import '../models/trip_form.dart';
 import '../providers/trip_form_provider.dart';
 import 'my_location_button.dart';
 import 'route_map.dart';
@@ -31,6 +31,7 @@ class TripPointsEditor extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.appColors;
     final trip = ref.watch(tripFormProvider);
+    final canAddStop = ref.watch(canAddStopProvider);
     final notifier = ref.read(tripFormProvider.notifier);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,16 +96,16 @@ class TripPointsEditor extends ConsumerWidget {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed:
-                trip.canAddStop ? () => onPickStop(trip.stops.length) : null,
+                canAddStop ? () => onPickStop(trip.stops.length) : null,
             icon: const Icon(Icons.add_location_alt_outlined),
             label: Text(l10n.tripAddStop),
           ),
         ),
-        if (!trip.canAddStop)
+        if (!canAddStop)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
             child: Text(
-              l10n.tripStopLimit('${TripForm.maxStops}'),
+              l10n.tripStopLimit(ref.watch(appLimitsProvider).maxRouteStops),
               style: Theme.of(context)
                   .textTheme
                   .bodySmall

@@ -13,6 +13,7 @@ import com.yolhesaplayici.entity.TollPoint;
 import com.yolhesaplayici.entity.Trim;
 import com.yolhesaplayici.entity.UserVehicle;
 import com.yolhesaplayici.exception.FuelPriceMissingException;
+import com.yolhesaplayici.exception.InvalidFieldException;
 import com.yolhesaplayici.exception.ResourceNotFoundException;
 import com.yolhesaplayici.repository.FuelPriceRepository;
 import com.yolhesaplayici.repository.TrimRepository;
@@ -38,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -57,11 +59,12 @@ class CalculationEngineServiceTest {
     private final UserVehicleService userVehicleService = mock(UserVehicleService.class);
     private final RoutingService routingService = mock(RoutingService.class);
     private final TollTariffCache tollTariffCache = mock(TollTariffCache.class);
+    private final AppSettingsService appSettingsService = mock(AppSettingsService.class);
     private final CalculationStatsService statsService = mock(CalculationStatsService.class);
     private final CalculationEngineService service = new CalculationEngineService(trimRepository, fuelPriceRepository,
             fuelPriceService, userVehicleService, new ConsumptionResolver(), new FuelTypeValidator(), routingService,
             new RoadSplitter(), new FuelCostCalculator(), new Co2Estimator(), new TollCalculator(tollTariffCache),
-            statsService);
+            statsService, appSettingsService);
 
     @BeforeEach
     void setUp() {
@@ -95,6 +98,20 @@ class CalculationEngineServiceTest {
         assertNull(r.fuel().electricKwh());
         assertNull(r.fuel().petrolPriceUsed());
         assertEquals("Marka Model (2023)", r.vehicle().displayName());
+    }
+
+    @Test
+    void durakSiniriRotaServisindenOnceDenetlenir_kayitliRotadaDenetlenmez() {
+        givenTrim(trim("petrol", "6", "4", null, null));
+        givenRoute(200);
+        doThrow(new InvalidFieldException("stops", "sınır")).when(appSettingsService).requireStopLimit(1);
+        RouteCostRequestDto request = new RouteCostRequestDto(ANKARA, List.of(BOLU), ISTANBUL,
+                new VehicleInputDto(null, 1L, "petrol", null), false, 1);
+
+        assertThrows(InvalidFieldException.class, () -> service.calculateRouteCost(request, null));
+        verifyNoInteractions(routingService);
+
+        assertMoney("420.00", service.calculateSavedRoute(request, null).totalCostTl());
     }
 
     @Test

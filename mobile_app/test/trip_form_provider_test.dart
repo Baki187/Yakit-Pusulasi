@@ -24,9 +24,9 @@ void main() {
       form().addStop(GeoPoint(lat: 40.0 + i, lon: 30, label: '$i'));
     }
     expect(trip().stops, hasLength(8));
-    expect(trip().canAddStop, isFalse);
+    expect(kit.container.read(canAddStopProvider), isFalse);
     form().removeStop(0);
-    expect(trip().canAddStop, isTrue);
+    expect(kit.container.read(canAddStopProvider), isTrue);
     expect(labels().first, '1');
   });
 

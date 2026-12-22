@@ -2,6 +2,7 @@ package com.yolhesaplayici.service;
 
 import com.yolhesaplayici.dto.AdminSuggestionDto;
 import com.yolhesaplayici.dto.ApproveSuggestionRequestDto;
+import com.yolhesaplayici.dto.AuditDetails;
 import com.yolhesaplayici.dto.PageResponseDto;
 import com.yolhesaplayici.dto.RejectSuggestionRequestDto;
 import com.yolhesaplayici.dto.VehicleSuggestionRequestDto;
@@ -116,7 +117,7 @@ public class VehicleSuggestionService {
 
         suggestion.setApprovedTrimId(trimRepository.save(trim).getId());
         AdminSuggestionDto result =
-                review(suggestion, reviewerId, APPROVED, request.adminNote(), "SUGGESTION_APPROVED");
+                review(suggestion, reviewerId, APPROVED, request.adminNote(), AuditActions.SUGGESTION_APPROVED);
         publishReviewed(suggestion, brand.getName(), model.getName());
         return result;
     }
@@ -128,7 +129,7 @@ public class VehicleSuggestionService {
         }
         VehicleSuggestion suggestion = findPendingForUpdate(id);
         AdminSuggestionDto result =
-                review(suggestion, reviewerId, REJECTED, request.adminNote(), "SUGGESTION_REJECTED");
+                review(suggestion, reviewerId, REJECTED, request.adminNote(), AuditActions.SUGGESTION_REJECTED);
         publishReviewed(suggestion, suggestion.getBrandName(), suggestion.getModelName());
         return result;
     }
@@ -150,7 +151,8 @@ public class VehicleSuggestionService {
         suggestion.setReviewedBy(reviewerId);
         suggestion.setReviewedAt(LocalDateTime.now());
         suggestionRepository.save(suggestion);
-        auditService.record(auditAction, reviewerId, suggestion.getUserId());
+        auditService.record(auditAction, reviewerId, AuditTarget.vehicleSuggestion(suggestion.getId()),
+                AuditDetails.named(suggestion.getBrandName() + " " + suggestion.getModelName()));
         return toAdminDto(suggestion, usersOf(List.of(suggestion)));
     }
 

@@ -56,7 +56,11 @@ class AdminUserIT extends AbstractIntegrationTest {
             "GET /api/admin/users/{id}",
             "PUT /api/admin/users/{id}/block",
             "PUT /api/admin/users/{id}/unblock",
-            "PUT /api/admin/users/{id}/role");
+            "PUT /api/admin/users/{id}/role",
+            "GET /api/admin/stats",
+            "GET /api/admin/audit-logs",
+            "GET /api/admin/settings",
+            "PUT /api/admin/settings");
 
     @Autowired
     private RequestMappingHandlerMapping requestMappingHandlerMapping;
@@ -110,6 +114,7 @@ class AdminUserIT extends AbstractIntegrationTest {
                                 + "\"tariffDate\":\"2026-01-01\",\"active\":true}";
                 case "/api/admin/fuel/prices" -> "{\"items\":[{\"fuelType\":\"petrol\",\"priceTl\":50}]}";
                 case "/api/admin/users/{id}/role" -> "{\"role\":\"ADMIN\"}";
+                case "/api/admin/settings" -> "{\"settings\":[{\"key\":\"max_route_stops\",\"value\":3}]}";
                 default -> "{}";
             };
             performAs(user, request(HttpMethod.valueOf(parts[0]), parts[1].replaceAll("\\{\\w+}", "1"))

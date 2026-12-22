@@ -18,6 +18,8 @@ public interface VehicleSuggestionRepository extends JpaRepository<VehicleSugges
 
     long countByUserIdAndStatus(Long userId, String status);
 
+    long countByStatus(String status);
+
     List<VehicleSuggestion> findByUserIdOrderBySubmittedAtDesc(Long userId);
 
     Page<VehicleSuggestion> findByStatus(String status, Pageable pageable);

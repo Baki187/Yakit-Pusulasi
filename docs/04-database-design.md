@@ -402,7 +402,7 @@ Kısıt: `road_ref` ve `name_pattern`'den en az biri dolu olmalı (`CHECK`).
 | id | BIGSERIAL | PK | |
 | actor_user_id | BIGINT | FK → users, ON DELETE SET NULL | |
 | action | VARCHAR(50) | NOT NULL | Örn. `LOGIN`, `ROLE_ASSIGNED`, `USER_BLOCKED`, `FUEL_PRICE_UPDATED` |
-| target_type | VARCHAR(30) | | |
+| target_type | VARCHAR(30) | CHECK (`modules/admin.md` Bölüm 3 listesi) | |
 | target_id | VARCHAR(50) | | |
 | details | JSONB | | Parola, token, konum, mesaj içeriği **yazılmaz** |
 | created_at | TIMESTAMP | DEFAULT NOW() | |

@@ -158,7 +158,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorVehicleLimit.
   ///
   /// In tr, this message translates to:
-  /// **'En fazla 5 araç ekleyebilirsin.'**
+  /// **'Araç sınırına ulaştın.'**
   String get errorVehicleLimit;
 
   /// No description provided for @serverWaking.
@@ -1521,7 +1521,7 @@ abstract class AppLocalizations {
   ///
   /// In tr, this message translates to:
   /// **'En fazla {max} durak ekleyebilirsin.'**
-  String tripStopLimit(String max);
+  String tripStopLimit(int max);
 
   /// No description provided for @tripSwap.
   ///
@@ -2704,6 +2704,546 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Araçlarının kullandığı yakıtın fiyatı değişince bildirim al.'**
   String get settingsFuelAlertsHint;
+
+  /// No description provided for @vehicleLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {max} araç ekleyebilirsin.'**
+  String vehicleLimit(int max);
+
+  /// No description provided for @adminPanelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetim paneli'**
+  String get adminPanelTitle;
+
+  /// No description provided for @adminShortcuts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısayollar'**
+  String get adminShortcuts;
+
+  /// No description provided for @statsTotalUsers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam kullanıcı'**
+  String get statsTotalUsers;
+
+  /// No description provided for @statsNewUsers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 7 günde {count} yeni'**
+  String statsNewUsers(int count);
+
+  /// No description provided for @statsToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü hesaplama'**
+  String get statsToday;
+
+  /// No description provided for @statsBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engelli kullanıcı'**
+  String get statsBlocked;
+
+  /// No description provided for @statsPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen öneri'**
+  String get statsPending;
+
+  /// No description provided for @statsPeriod.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün'**
+  String statsPeriod(int days);
+
+  /// No description provided for @statsDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük hesaplama'**
+  String get statsDaily;
+
+  /// No description provided for @statsPeriodTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son {days} günde {count} hesaplama'**
+  String statsPeriodTotal(int days, int count);
+
+  /// No description provided for @statsBar.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}: {count} hesaplama'**
+  String statsBar(String date, int count);
+
+  /// No description provided for @statsBarHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün sayısını görmek için çubuğa dokun.'**
+  String get statsBarHint;
+
+  /// No description provided for @statsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz veri yok'**
+  String get statsEmpty;
+
+  /// No description provided for @statsTopVehicles.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok kullanılan araçlar'**
+  String get statsTopVehicles;
+
+  /// No description provided for @adminUsersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcılar'**
+  String get adminUsersTitle;
+
+  /// No description provided for @adminUsersSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad veya e-posta ara'**
+  String get adminUsersSearchHint;
+
+  /// No description provided for @adminUsersEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı bulunamadı'**
+  String get adminUsersEmpty;
+
+  /// No description provided for @userStatusActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkin'**
+  String get userStatusActive;
+
+  /// No description provided for @userStatusBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engelli'**
+  String get userStatusBlocked;
+
+  /// No description provided for @adminUserTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı detayı'**
+  String get adminUserTitle;
+
+  /// No description provided for @adminUserStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum'**
+  String get adminUserStatus;
+
+  /// No description provided for @adminUserCreatedAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt tarihi'**
+  String get adminUserCreatedAt;
+
+  /// No description provided for @adminUserLastLogin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son giriş'**
+  String get adminUserLastLogin;
+
+  /// No description provided for @adminUserNeverSignedIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz giriş yapmadı'**
+  String get adminUserNeverSignedIn;
+
+  /// No description provided for @adminUserVehicles.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç sayısı'**
+  String get adminUserVehicles;
+
+  /// No description provided for @adminUserBlock.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engelle'**
+  String get adminUserBlock;
+
+  /// No description provided for @adminUserUnblock.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engeli kaldır'**
+  String get adminUserUnblock;
+
+  /// No description provided for @adminUserBlockTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcıyı engelle'**
+  String get adminUserBlockTitle;
+
+  /// No description provided for @adminUserBlockMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: açık oturumları kapanır ve yeniden giriş yapamaz.'**
+  String adminUserBlockMessage(String name);
+
+  /// No description provided for @adminUserUnblockMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: yeniden giriş yapabilir.'**
+  String adminUserUnblockMessage(String name);
+
+  /// No description provided for @adminUserBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı engellendi'**
+  String get adminUserBlocked;
+
+  /// No description provided for @adminUserUnblocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Engel kaldırıldı'**
+  String get adminUserUnblocked;
+
+  /// No description provided for @adminUserRoleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rolü değiştir'**
+  String get adminUserRoleTitle;
+
+  /// No description provided for @adminUserMakeAdminMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: yönetici olur; kullanıcıları, kataloğu, fiyatları ve tarifeleri yönetebilir.'**
+  String adminUserMakeAdminMessage(String name);
+
+  /// No description provided for @adminUserMakeUserMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: yönetim yetkilerini kaybeder.'**
+  String adminUserMakeUserMessage(String name);
+
+  /// No description provided for @adminUserRoleChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rol değiştirildi'**
+  String get adminUserRoleChanged;
+
+  /// No description provided for @adminUserLockedSelf.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi hesabını buradan yönetemezsin.'**
+  String get adminUserLockedSelf;
+
+  /// No description provided for @adminUserLockedOwner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem sahibi hesabı yönetilemez.'**
+  String get adminUserLockedOwner;
+
+  /// No description provided for @adminUserLockedAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici hesaplarını yalnızca sistem sahibi yönetebilir.'**
+  String get adminUserLockedAdmin;
+
+  /// No description provided for @auditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Denetim kaydı'**
+  String get auditTitle;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt yok'**
+  String get auditEmpty;
+
+  /// No description provided for @auditActionFilter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Olay türü'**
+  String get auditActionFilter;
+
+  /// No description provided for @auditFrom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç tarihi'**
+  String get auditFrom;
+
+  /// No description provided for @auditTo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş tarihi'**
+  String get auditTo;
+
+  /// No description provided for @auditAnyDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilmedi'**
+  String get auditAnyDate;
+
+  /// No description provided for @auditDateOrder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç tarihi bitişten sonra olamaz.'**
+  String get auditDateOrder;
+
+  /// No description provided for @auditClearFilters.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtreleri temizle'**
+  String get auditClearFilters;
+
+  /// No description provided for @auditActor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapan: {name}'**
+  String auditActor(String name);
+
+  /// No description provided for @auditTarget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef: {target}'**
+  String auditTarget(String target);
+
+  /// No description provided for @auditNoActor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem veya silinmiş hesap'**
+  String get auditNoActor;
+
+  /// No description provided for @auditActionRegister.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt olundu'**
+  String get auditActionRegister;
+
+  /// No description provided for @auditActionLogin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yapıldı'**
+  String get auditActionLogin;
+
+  /// No description provided for @auditActionLoginFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hatalı giriş denemesi'**
+  String get auditActionLoginFailed;
+
+  /// No description provided for @auditActionLogout.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yapıldı'**
+  String get auditActionLogout;
+
+  /// No description provided for @auditActionPasswordChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola değiştirildi'**
+  String get auditActionPasswordChanged;
+
+  /// No description provided for @auditActionAccountDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap silindi'**
+  String get auditActionAccountDeleted;
+
+  /// No description provided for @auditActionRoleAssigned.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rol atandı'**
+  String get auditActionRoleAssigned;
+
+  /// No description provided for @auditActionUserBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı engellendi'**
+  String get auditActionUserBlocked;
+
+  /// No description provided for @auditActionUserUnblocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcının engeli kaldırıldı'**
+  String get auditActionUserUnblocked;
+
+  /// No description provided for @auditActionFuelPriceUpdated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt fiyatı güncellendi'**
+  String get auditActionFuelPriceUpdated;
+
+  /// No description provided for @auditActionTollUpdated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş tarifesi değişti'**
+  String get auditActionTollUpdated;
+
+  /// No description provided for @auditActionCatalogChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katalog değişti'**
+  String get auditActionCatalogChanged;
+
+  /// No description provided for @auditActionSuggestionApproved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç önerisi onaylandı'**
+  String get auditActionSuggestionApproved;
+
+  /// No description provided for @auditActionSuggestionRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç önerisi reddedildi'**
+  String get auditActionSuggestionRejected;
+
+  /// No description provided for @auditActionSettingChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama ayarı değişti'**
+  String get auditActionSettingChanged;
+
+  /// No description provided for @auditActionTokenReuse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eski oturum anahtarı yeniden kullanıldı'**
+  String get auditActionTokenReuse;
+
+  /// No description provided for @auditTargetUser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı'**
+  String get auditTargetUser;
+
+  /// No description provided for @auditTargetBrand.
+  ///
+  /// In tr, this message translates to:
+  /// **'Marka'**
+  String get auditTargetBrand;
+
+  /// No description provided for @auditTargetModel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Model'**
+  String get auditTargetModel;
+
+  /// No description provided for @auditTargetTrim.
+  ///
+  /// In tr, this message translates to:
+  /// **'Donanım'**
+  String get auditTargetTrim;
+
+  /// No description provided for @auditTargetSuggestion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç önerisi'**
+  String get auditTargetSuggestion;
+
+  /// No description provided for @auditTargetFuelPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt fiyatı'**
+  String get auditTargetFuelPrice;
+
+  /// No description provided for @auditTargetTollPoint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Köprü veya tünel'**
+  String get auditTargetTollPoint;
+
+  /// No description provided for @auditTargetTollRoad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otoyol'**
+  String get auditTargetTollRoad;
+
+  /// No description provided for @auditTargetSetting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama ayarı'**
+  String get auditTargetSetting;
+
+  /// No description provided for @auditOperationCreate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklendi'**
+  String get auditOperationCreate;
+
+  /// No description provided for @auditOperationUpdate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncellendi'**
+  String get auditOperationUpdate;
+
+  /// No description provided for @auditOperationDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silindi'**
+  String get auditOperationDelete;
+
+  /// No description provided for @adminSettingsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama ayarları'**
+  String get adminSettingsTitle;
+
+  /// No description provided for @settingMaxVehicles.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç sınırı'**
+  String get settingMaxVehicles;
+
+  /// No description provided for @settingMaxVehiclesHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir kullanıcının ekleyebileceği araç sayısı. Sınır düşünce mevcut araçlar silinmez.'**
+  String get settingMaxVehiclesHint;
+
+  /// No description provided for @settingMaxStops.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durak sınırı'**
+  String get settingMaxStops;
+
+  /// No description provided for @settingMaxStopsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir rotaya eklenebilecek ara durak sayısı.'**
+  String get settingMaxStopsHint;
+
+  /// No description provided for @settingFuelPriceAge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiyat eskime süresi (gün)'**
+  String get settingFuelPriceAge;
+
+  /// No description provided for @settingFuelPriceAgeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu süreden eski yakıt fiyatı güncel değil sayılır ve kullanıcı uyarılır.'**
+  String get settingFuelPriceAgeHint;
+
+  /// No description provided for @settingStatsRetention.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstatistik saklama süresi (ay)'**
+  String get settingStatsRetention;
+
+  /// No description provided for @settingStatsRetentionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu süreden eski hesaplama istatistikleri silinir.'**
+  String get settingStatsRetentionHint;
+
+  /// No description provided for @settingRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin verilen aralık: {min}–{max} · Varsayılan: {value}'**
+  String settingRange(String min, String max, String value);
+
+  /// No description provided for @adminFuelNotifyInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiyatı değişen yakıtı kullananlara bildirim gönderilir.'**
+  String get adminFuelNotifyInfo;
 }
 
 class _AppLocalizationsDelegate

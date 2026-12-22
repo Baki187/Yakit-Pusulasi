@@ -35,7 +35,8 @@ class SavedRouteServiceTest {
     private final SavedRouteRepository repository = mock(SavedRouteRepository.class);
     private final CalculationEngineService engine = mock(CalculationEngineService.class);
     private final SavedRouteService service = new SavedRouteService(repository, mock(UserRepository.class),
-            mock(UserVehicleService.class), engine, mock(SavedRouteMapper.class), Clock.systemDefaultZone());
+            mock(UserVehicleService.class), engine, mock(SavedRouteMapper.class),
+            mock(AppSettingsService.class), Clock.systemDefaultZone());
 
     @ParameterizedTest
     @CsvSource({"100.00, 5, 2166.67", "290.40, 1, 1258.40", "0.01, 1, 0.04", "0.00, 7, 0.00", "100.00, 7, 3033.33"})
@@ -70,7 +71,7 @@ class SavedRouteServiceTest {
     @Test
     void failedRecalculationDoesNotExtendRetention() {
         when(repository.findOwned(3L, USER.id())).thenReturn(Optional.of(new SavedRoute()));
-        when(engine.calculateRouteCost(any(), any())).thenThrow(new RoutingUnavailableException());
+        when(engine.calculateSavedRoute(any(), any())).thenThrow(new RoutingUnavailableException());
 
         assertThrows(RoutingUnavailableException.class, () -> service.recalculate(USER, 3L, 9L));
         verify(repository, never()).touch(any(), any());

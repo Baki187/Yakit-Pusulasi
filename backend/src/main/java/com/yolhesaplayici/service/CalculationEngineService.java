@@ -60,6 +60,7 @@ public class CalculationEngineService {
     private final Co2Estimator co2Estimator;
     private final TollCalculator tollCalculator;
     private final CalculationStatsService calculationStatsService;
+    private final AppSettingsService appSettingsService;
 
     /** Hesaplamaya giren araç; {@code userVehicleId} donanımla hesaplamada null. */
     private record TripVehicle(Long userVehicleId, String displayName, Trim trim, String activeFuelType,
@@ -75,6 +76,16 @@ public class CalculationEngineService {
 
     /** @param user misafirde null */
     public RouteCostResponseDto calculateRouteCost(RouteCostRequestDto request, AuthenticatedUser user) {
+        appSettingsService.requireStopLimit(request.stops().size());
+        return calculate(request, user);
+    }
+
+    /** Kayıtlı rota, durak sınırı sonradan düşürülse de hesaplanabilir. */
+    public RouteCostResponseDto calculateSavedRoute(RouteCostRequestDto request, AuthenticatedUser user) {
+        return calculate(request, user);
+    }
+
+    private RouteCostResponseDto calculate(RouteCostRequestDto request, AuthenticatedUser user) {
         List<GeoPointDto> outboundPoints = outboundPoints(request);
         requireDistinctPoints(outboundPoints);
 

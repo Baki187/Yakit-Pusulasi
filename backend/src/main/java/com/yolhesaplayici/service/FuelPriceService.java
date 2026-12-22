@@ -1,6 +1,7 @@
 package com.yolhesaplayici.service;
 
 import com.yolhesaplayici.dto.AdminFuelPriceDto;
+import com.yolhesaplayici.dto.AuditDetails;
 import com.yolhesaplayici.dto.FuelPriceResponseDto;
 import com.yolhesaplayici.dto.FuelPriceUpdateItemDto;
 import com.yolhesaplayici.entity.FuelPrice;
@@ -10,7 +11,6 @@ import com.yolhesaplayici.mapper.FuelPriceMapper;
 import com.yolhesaplayici.repository.FuelPriceRepository;
 import com.yolhesaplayici.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,17 +37,15 @@ public class FuelPriceService {
     private final UserRepository userRepository;
     private final FuelPriceMapper fuelPriceMapper;
     private final AuditService auditService;
+    private final AppSettingsService appSettingsService;
     private final ApplicationEventPublisher eventPublisher;
 
-    @Value("${fuel.price.max-age-days}")
-    private int maxAgeDays;
-
     public int getMaxAgeDays() {
-        return maxAgeDays;
+        return appSettingsService.get(AppSettingKey.FUEL_PRICE_AGE_DAYS);
     }
 
     public boolean isStale(FuelPrice price) {
-        return isStale(price.getUpdatedAt(), LocalDateTime.now(), maxAgeDays);
+        return isStale(price.getUpdatedAt(), LocalDateTime.now(), getMaxAgeDays());
     }
 
     /** Tam {@code maxAgeDays} günlük fiyat hâlâ günceldir; bundan eskisi eskimiştir. */
@@ -110,12 +108,13 @@ public class FuelPriceService {
             price.setUpdatedAt(now);
             price.setUpdatedBy(updatedBy);
             fuelPriceRepository.save(price);
+            auditService.record(AuditActions.FUEL_PRICE_UPDATED, actorId, AuditTarget.fuelPrice(price.getFuelType()),
+                    AuditDetails.changed(oldPrice.toPlainString(), newPrice.toPlainString()));
             if (oldPrice.compareTo(newPrice) != 0) {
                 eventPublisher.publishEvent(
                         new FuelPriceChangedEvent(price.getFuelType(), oldPrice, newPrice, now));
             }
         }
-        auditService.record("FUEL_PRICE_UPDATED", actorId, null);
     }
 
     private static BigDecimal priceOf(List<FuelPriceUpdateItemDto> items, String fuelType) {

@@ -158,9 +158,11 @@ void main() {
       (tester) async {
     final response = Completer<ResponseBody>();
     await open(tester,
-        handler: (o) => o.path == '/api/fuel/prices'
-            ? jsonResponse(200, fuelPricesJson())
-            : response.future);
+        handler: (o) => switch (o.path) {
+              '/api/fuel/prices' => jsonResponse(200, fuelPricesJson()),
+              '/api/app-config' => errorResponse(500, 'INTERNAL_ERROR'),
+              _ => response.future,
+            });
     await tester.tap(button);
     await tester.pump(const Duration(milliseconds: 4900));
     expect(find.text(_waking), findsNothing);

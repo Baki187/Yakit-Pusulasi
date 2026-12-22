@@ -1,5 +1,6 @@
 package com.yolhesaplayici.service;
 
+import com.yolhesaplayici.dto.AuditDetails;
 import com.yolhesaplayici.dto.BrandRequestDto;
 import com.yolhesaplayici.dto.CarModelRequestDto;
 import com.yolhesaplayici.dto.TrimRequestDto;
@@ -62,7 +63,7 @@ public class CatalogAdminService {
             throw new CatalogInUseException();
         }
         brandRepository.delete(brand);
-        recordChange(actorId);
+        recordChange(actorId, AuditTarget.brand(id), AuditDetails.deleted(brand.getName()));
     }
 
     // ---- Model ----
@@ -95,7 +96,7 @@ public class CatalogAdminService {
             throw new CatalogInUseException();
         }
         carModelRepository.delete(model);
-        recordChange(actorId);
+        recordChange(actorId, AuditTarget.model(id), AuditDetails.deleted(nameOf(model)));
     }
 
     // ---- Donanım ----
@@ -130,37 +131,54 @@ public class CatalogAdminService {
             throw new CatalogInUseException();
         }
         trimRepository.delete(trim);
-        recordChange(actorId);
+        recordChange(actorId, AuditTarget.trim(id), AuditDetails.deleted(nameOf(trim)));
     }
 
     private Brand saveBrand(Long actorId, Brand brand, String name, String country) {
+        boolean created = brand.getId() == null;
         brand.setName(name);
         brand.setCountry(country);
         Brand saved = brandRepository.save(brand);
-        recordChange(actorId);
+        recordChange(actorId, AuditTarget.brand(saved.getId()), savedDetails(created, name));
         return saved;
     }
 
     private CarModel saveModel(Long actorId, CarModel model, String name, CarModelRequestDto request) {
         trimDataValidator.validateModelYears(request.startYear(), request.endYear());
+        boolean created = model.getId() == null;
         model.setName(name);
         model.setStartYear(request.startYear());
         model.setEndYear(request.endYear());
         CarModel saved = carModelRepository.save(model);
-        recordChange(actorId);
+        recordChange(actorId, AuditTarget.model(saved.getId()), savedDetails(created, nameOf(saved)));
         return saved;
     }
 
     private Trim saveTrim(Long actorId, Trim trim, TrimRequestDto request) {
         trimDataValidator.validate(request);
+        boolean created = trim.getId() == null;
         vehicleMapper.updateTrim(request, trim);
         Trim saved = trimRepository.save(trim);
-        recordChange(actorId);
+        recordChange(actorId, AuditTarget.trim(saved.getId()), savedDetails(created, nameOf(saved)));
         return saved;
     }
 
-    private void recordChange(Long actorId) {
-        auditService.record("CATALOG_CHANGED", actorId, null);
+    private void recordChange(Long actorId, AuditTarget target, AuditDetails details) {
+        auditService.record(AuditActions.CATALOG_CHANGED, actorId, target, details);
+    }
+
+    private static AuditDetails savedDetails(boolean created, String name) {
+        return created ? AuditDetails.created(name) : AuditDetails.updated(name);
+    }
+
+    // Denetim kaydındaki adlar tek başına anlaşılmalıdır: kayıt silinince hedef kimliğinden ada ulaşılamaz
+
+    private static String nameOf(CarModel model) {
+        return model.getBrand().getName() + " " + model.getName();
+    }
+
+    private static String nameOf(Trim trim) {
+        return trim.getTrimName() == null ? trim.catalogName() : trim.catalogName() + " " + trim.getTrimName();
     }
 
     private Brand findBrand(Long id) {

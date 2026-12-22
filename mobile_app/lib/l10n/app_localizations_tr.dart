@@ -39,7 +39,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorInvalidRequest => 'Girdiğin bilgileri kontrol et.';
 
   @override
-  String get errorVehicleLimit => 'En fazla 5 araç ekleyebilirsin.';
+  String get errorVehicleLimit => 'Araç sınırına ulaştın.';
 
   @override
   String get serverWaking => 'Sunucu uyanıyor, birkaç saniye sürebilir…';
@@ -777,7 +777,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tripReorderStop => 'Sırayı değiştirmek için sürükle';
 
   @override
-  String tripStopLimit(String max) {
+  String tripStopLimit(int max) {
     return 'En fazla $max durak ekleyebilirsin.';
   }
 
@@ -1479,4 +1479,327 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsFuelAlertsHint =>
       'Araçlarının kullandığı yakıtın fiyatı değişince bildirim al.';
+
+  @override
+  String vehicleLimit(int max) {
+    final intl.NumberFormat maxNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'En fazla $maxString araç ekleyebilirsin.';
+  }
+
+  @override
+  String get adminPanelTitle => 'Yönetim paneli';
+
+  @override
+  String get adminShortcuts => 'Kısayollar';
+
+  @override
+  String get statsTotalUsers => 'Toplam kullanıcı';
+
+  @override
+  String statsNewUsers(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Son 7 günde $countString yeni';
+  }
+
+  @override
+  String get statsToday => 'Bugünkü hesaplama';
+
+  @override
+  String get statsBlocked => 'Engelli kullanıcı';
+
+  @override
+  String get statsPending => 'Bekleyen öneri';
+
+  @override
+  String statsPeriod(int days) {
+    final intl.NumberFormat daysNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
+    return '$daysString gün';
+  }
+
+  @override
+  String get statsDaily => 'Günlük hesaplama';
+
+  @override
+  String statsPeriodTotal(int days, int count) {
+    final intl.NumberFormat daysNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Son $daysString günde $countString hesaplama';
+  }
+
+  @override
+  String statsBar(String date, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$date: $countString hesaplama';
+  }
+
+  @override
+  String get statsBarHint => 'Günün sayısını görmek için çubuğa dokun.';
+
+  @override
+  String get statsEmpty => 'Henüz veri yok';
+
+  @override
+  String get statsTopVehicles => 'En çok kullanılan araçlar';
+
+  @override
+  String get adminUsersTitle => 'Kullanıcılar';
+
+  @override
+  String get adminUsersSearchHint => 'Ad veya e-posta ara';
+
+  @override
+  String get adminUsersEmpty => 'Kullanıcı bulunamadı';
+
+  @override
+  String get userStatusActive => 'Etkin';
+
+  @override
+  String get userStatusBlocked => 'Engelli';
+
+  @override
+  String get adminUserTitle => 'Kullanıcı detayı';
+
+  @override
+  String get adminUserStatus => 'Durum';
+
+  @override
+  String get adminUserCreatedAt => 'Kayıt tarihi';
+
+  @override
+  String get adminUserLastLogin => 'Son giriş';
+
+  @override
+  String get adminUserNeverSignedIn => 'Henüz giriş yapmadı';
+
+  @override
+  String get adminUserVehicles => 'Araç sayısı';
+
+  @override
+  String get adminUserBlock => 'Engelle';
+
+  @override
+  String get adminUserUnblock => 'Engeli kaldır';
+
+  @override
+  String get adminUserBlockTitle => 'Kullanıcıyı engelle';
+
+  @override
+  String adminUserBlockMessage(String name) {
+    return '$name: açık oturumları kapanır ve yeniden giriş yapamaz.';
+  }
+
+  @override
+  String adminUserUnblockMessage(String name) {
+    return '$name: yeniden giriş yapabilir.';
+  }
+
+  @override
+  String get adminUserBlocked => 'Kullanıcı engellendi';
+
+  @override
+  String get adminUserUnblocked => 'Engel kaldırıldı';
+
+  @override
+  String get adminUserRoleTitle => 'Rolü değiştir';
+
+  @override
+  String adminUserMakeAdminMessage(String name) {
+    return '$name: yönetici olur; kullanıcıları, kataloğu, fiyatları ve tarifeleri yönetebilir.';
+  }
+
+  @override
+  String adminUserMakeUserMessage(String name) {
+    return '$name: yönetim yetkilerini kaybeder.';
+  }
+
+  @override
+  String get adminUserRoleChanged => 'Rol değiştirildi';
+
+  @override
+  String get adminUserLockedSelf => 'Kendi hesabını buradan yönetemezsin.';
+
+  @override
+  String get adminUserLockedOwner => 'Sistem sahibi hesabı yönetilemez.';
+
+  @override
+  String get adminUserLockedAdmin =>
+      'Yönetici hesaplarını yalnızca sistem sahibi yönetebilir.';
+
+  @override
+  String get auditTitle => 'Denetim kaydı';
+
+  @override
+  String get auditEmpty => 'Kayıt yok';
+
+  @override
+  String get auditActionFilter => 'Olay türü';
+
+  @override
+  String get auditFrom => 'Başlangıç tarihi';
+
+  @override
+  String get auditTo => 'Bitiş tarihi';
+
+  @override
+  String get auditAnyDate => 'Seçilmedi';
+
+  @override
+  String get auditDateOrder => 'Başlangıç tarihi bitişten sonra olamaz.';
+
+  @override
+  String get auditClearFilters => 'Filtreleri temizle';
+
+  @override
+  String auditActor(String name) {
+    return 'Yapan: $name';
+  }
+
+  @override
+  String auditTarget(String target) {
+    return 'Hedef: $target';
+  }
+
+  @override
+  String get auditNoActor => 'Sistem veya silinmiş hesap';
+
+  @override
+  String get auditActionRegister => 'Kayıt olundu';
+
+  @override
+  String get auditActionLogin => 'Giriş yapıldı';
+
+  @override
+  String get auditActionLoginFailed => 'Hatalı giriş denemesi';
+
+  @override
+  String get auditActionLogout => 'Çıkış yapıldı';
+
+  @override
+  String get auditActionPasswordChanged => 'Parola değiştirildi';
+
+  @override
+  String get auditActionAccountDeleted => 'Hesap silindi';
+
+  @override
+  String get auditActionRoleAssigned => 'Rol atandı';
+
+  @override
+  String get auditActionUserBlocked => 'Kullanıcı engellendi';
+
+  @override
+  String get auditActionUserUnblocked => 'Kullanıcının engeli kaldırıldı';
+
+  @override
+  String get auditActionFuelPriceUpdated => 'Yakıt fiyatı güncellendi';
+
+  @override
+  String get auditActionTollUpdated => 'Geçiş tarifesi değişti';
+
+  @override
+  String get auditActionCatalogChanged => 'Katalog değişti';
+
+  @override
+  String get auditActionSuggestionApproved => 'Araç önerisi onaylandı';
+
+  @override
+  String get auditActionSuggestionRejected => 'Araç önerisi reddedildi';
+
+  @override
+  String get auditActionSettingChanged => 'Uygulama ayarı değişti';
+
+  @override
+  String get auditActionTokenReuse => 'Eski oturum anahtarı yeniden kullanıldı';
+
+  @override
+  String get auditTargetUser => 'Kullanıcı';
+
+  @override
+  String get auditTargetBrand => 'Marka';
+
+  @override
+  String get auditTargetModel => 'Model';
+
+  @override
+  String get auditTargetTrim => 'Donanım';
+
+  @override
+  String get auditTargetSuggestion => 'Araç önerisi';
+
+  @override
+  String get auditTargetFuelPrice => 'Yakıt fiyatı';
+
+  @override
+  String get auditTargetTollPoint => 'Köprü veya tünel';
+
+  @override
+  String get auditTargetTollRoad => 'Otoyol';
+
+  @override
+  String get auditTargetSetting => 'Uygulama ayarı';
+
+  @override
+  String get auditOperationCreate => 'Eklendi';
+
+  @override
+  String get auditOperationUpdate => 'Güncellendi';
+
+  @override
+  String get auditOperationDelete => 'Silindi';
+
+  @override
+  String get adminSettingsTitle => 'Uygulama ayarları';
+
+  @override
+  String get settingMaxVehicles => 'Araç sınırı';
+
+  @override
+  String get settingMaxVehiclesHint =>
+      'Bir kullanıcının ekleyebileceği araç sayısı. Sınır düşünce mevcut araçlar silinmez.';
+
+  @override
+  String get settingMaxStops => 'Durak sınırı';
+
+  @override
+  String get settingMaxStopsHint =>
+      'Bir rotaya eklenebilecek ara durak sayısı.';
+
+  @override
+  String get settingFuelPriceAge => 'Fiyat eskime süresi (gün)';
+
+  @override
+  String get settingFuelPriceAgeHint =>
+      'Bu süreden eski yakıt fiyatı güncel değil sayılır ve kullanıcı uyarılır.';
+
+  @override
+  String get settingStatsRetention => 'İstatistik saklama süresi (ay)';
+
+  @override
+  String get settingStatsRetentionHint =>
+      'Bu süreden eski hesaplama istatistikleri silinir.';
+
+  @override
+  String settingRange(String min, String max, String value) {
+    return 'İzin verilen aralık: $min–$max · Varsayılan: $value';
+  }
+
+  @override
+  String get adminFuelNotifyInfo =>
+      'Fiyatı değişen yakıtı kullananlara bildirim gönderilir.';
 }

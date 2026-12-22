@@ -9,6 +9,6 @@ public record FuelPriceResponseDto(
     /** 'L' | 'kWh' */
     String unit,
     LocalDateTime updatedAt,
-    /** true ise fiyat fuel.price.max-age-days günden eski: kullanıcı uyarılmalı */
+    /** true ise fiyat ayardaki gün sayısından eski: kullanıcı uyarılmalı */
     boolean stale
 ) {}

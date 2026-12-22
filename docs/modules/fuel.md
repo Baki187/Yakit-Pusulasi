@@ -56,8 +56,8 @@ değer yalnızca o hesaplama formunda tutulur.
 ## 5. Kullanıcı işlemleri ve iş kuralları
 
 1. **Okuma:** fiyatlar sabit sırayla (`petrol`, `diesel`, `lpg`, `electric`) döner; her birinde `stale`
-   bayrağı: `updated_at` şimdiden `fuel.price.max-age-days` (varsayılan 7) günden eskiyse `true`. Yönetim
-   modülü `app_settings` (V15) geldiğinde bu değer ayardan okunur.
+   bayrağı: `updated_at` şimdiden `fuel_price_max_age_days` ayarındaki (varsayılan 7) günden eskiyse `true`.
+   Yönetim modülü (`app_settings`, V15) kurulana kadar değer uygulama yapılandırmasından okunur.
 2. **Güncelleme:** istek 1–4 öğe, her yakıt türü en çok bir kez; fiyat 0 < x ≤ 1000, en çok 3 ondalık. Gönderilen
    her tür için `price_tl`, `updated_at = now`, `updated_by = yönetici` yazılır (fiyat aynı olsa bile: bu bir
    **teyit**tir ve eskime uyarısını kaldırır). Tüm işlem tek transaction'dadır.

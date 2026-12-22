@@ -4,9 +4,6 @@ import '../../auth/providers/permission_provider.dart';
 import '../models/user_vehicle.dart';
 import '../services/vehicle_api.dart';
 
-/// İstemcide gösterilen araç sınırı; asıl denetim backend'dedir.
-const int maxVehiclesPerUser = 5;
-
 final userVehiclesProvider =
     AsyncNotifierProvider<UserVehiclesNotifier, List<UserVehicle>>(
         UserVehiclesNotifier.new);

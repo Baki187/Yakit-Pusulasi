@@ -39,7 +39,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidRequest => 'Check the information you entered.';
 
   @override
-  String get errorVehicleLimit => 'You can add up to 5 vehicles.';
+  String get errorVehicleLimit => 'You have reached the vehicle limit.';
 
   @override
   String get serverWaking =>
@@ -793,8 +793,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tripReorderStop => 'Drag to reorder';
 
   @override
-  String tripStopLimit(String max) {
-    return 'You can add up to $max stops.';
+  String tripStopLimit(int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'You can add up to $max stops.',
+      one: 'You can add 1 stop.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1504,4 +1510,344 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsFuelAlertsHint =>
       'Get notified when the price of the fuel your vehicles use changes.';
+
+  @override
+  String vehicleLimit(int max) {
+    final intl.NumberFormat maxNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String maxString = maxNumberFormat.format(max);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'You can add up to $maxString vehicles.',
+      one: 'You can add 1 vehicle.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminPanelTitle => 'Admin panel';
+
+  @override
+  String get adminShortcuts => 'Shortcuts';
+
+  @override
+  String get statsTotalUsers => 'Total users';
+
+  @override
+  String statsNewUsers(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString new in the last 7 days';
+  }
+
+  @override
+  String get statsToday => 'Calculations today';
+
+  @override
+  String get statsBlocked => 'Blocked users';
+
+  @override
+  String get statsPending => 'Pending suggestions';
+
+  @override
+  String statsPeriod(int days) {
+    final intl.NumberFormat daysNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+
+    return '$daysString days';
+  }
+
+  @override
+  String get statsDaily => 'Daily calculations';
+
+  @override
+  String statsPeriodTotal(int days, int count) {
+    final intl.NumberFormat daysNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString calculations',
+      one: '1 calculation',
+    );
+    return '$_temp0 in the last $daysString days';
+  }
+
+  @override
+  String statsBar(String date, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString calculations',
+      one: '1 calculation',
+    );
+    return '$date: $_temp0';
+  }
+
+  @override
+  String get statsBarHint => 'Tap a bar to see the count for that day.';
+
+  @override
+  String get statsEmpty => 'No data yet';
+
+  @override
+  String get statsTopVehicles => 'Most used vehicles';
+
+  @override
+  String get adminUsersTitle => 'Users';
+
+  @override
+  String get adminUsersSearchHint => 'Search by name or email';
+
+  @override
+  String get adminUsersEmpty => 'No users found';
+
+  @override
+  String get userStatusActive => 'Active';
+
+  @override
+  String get userStatusBlocked => 'Blocked';
+
+  @override
+  String get adminUserTitle => 'User details';
+
+  @override
+  String get adminUserStatus => 'Status';
+
+  @override
+  String get adminUserCreatedAt => 'Signed up on';
+
+  @override
+  String get adminUserLastLogin => 'Last sign-in';
+
+  @override
+  String get adminUserNeverSignedIn => 'Never signed in';
+
+  @override
+  String get adminUserVehicles => 'Number of vehicles';
+
+  @override
+  String get adminUserBlock => 'Block';
+
+  @override
+  String get adminUserUnblock => 'Unblock';
+
+  @override
+  String get adminUserBlockTitle => 'Block user';
+
+  @override
+  String adminUserBlockMessage(String name) {
+    return '$name: open sessions will be closed and signing in will not be possible.';
+  }
+
+  @override
+  String adminUserUnblockMessage(String name) {
+    return '$name: signing in will be possible again.';
+  }
+
+  @override
+  String get adminUserBlocked => 'User blocked';
+
+  @override
+  String get adminUserUnblocked => 'User unblocked';
+
+  @override
+  String get adminUserRoleTitle => 'Change role';
+
+  @override
+  String adminUserMakeAdminMessage(String name) {
+    return '$name: will become an admin and can manage users, the catalog, prices and tariffs.';
+  }
+
+  @override
+  String adminUserMakeUserMessage(String name) {
+    return '$name: will lose all admin permissions.';
+  }
+
+  @override
+  String get adminUserRoleChanged => 'Role changed';
+
+  @override
+  String get adminUserLockedSelf => 'You cannot manage your own account here.';
+
+  @override
+  String get adminUserLockedOwner => 'The owner account cannot be managed.';
+
+  @override
+  String get adminUserLockedAdmin =>
+      'Only the owner can manage admin accounts.';
+
+  @override
+  String get auditTitle => 'Audit log';
+
+  @override
+  String get auditEmpty => 'No records';
+
+  @override
+  String get auditActionFilter => 'Event type';
+
+  @override
+  String get auditFrom => 'Start date';
+
+  @override
+  String get auditTo => 'End date';
+
+  @override
+  String get auditAnyDate => 'Not selected';
+
+  @override
+  String get auditDateOrder => 'The start date cannot be after the end date.';
+
+  @override
+  String get auditClearFilters => 'Clear filters';
+
+  @override
+  String auditActor(String name) {
+    return 'By: $name';
+  }
+
+  @override
+  String auditTarget(String target) {
+    return 'Target: $target';
+  }
+
+  @override
+  String get auditNoActor => 'System or deleted account';
+
+  @override
+  String get auditActionRegister => 'Signed up';
+
+  @override
+  String get auditActionLogin => 'Signed in';
+
+  @override
+  String get auditActionLoginFailed => 'Failed sign-in attempt';
+
+  @override
+  String get auditActionLogout => 'Signed out';
+
+  @override
+  String get auditActionPasswordChanged => 'Password changed';
+
+  @override
+  String get auditActionAccountDeleted => 'Account deleted';
+
+  @override
+  String get auditActionRoleAssigned => 'Role assigned';
+
+  @override
+  String get auditActionUserBlocked => 'User blocked';
+
+  @override
+  String get auditActionUserUnblocked => 'User unblocked';
+
+  @override
+  String get auditActionFuelPriceUpdated => 'Fuel price updated';
+
+  @override
+  String get auditActionTollUpdated => 'Toll tariff changed';
+
+  @override
+  String get auditActionCatalogChanged => 'Catalog changed';
+
+  @override
+  String get auditActionSuggestionApproved => 'Vehicle suggestion approved';
+
+  @override
+  String get auditActionSuggestionRejected => 'Vehicle suggestion rejected';
+
+  @override
+  String get auditActionSettingChanged => 'App setting changed';
+
+  @override
+  String get auditActionTokenReuse => 'Old session key reused';
+
+  @override
+  String get auditTargetUser => 'User';
+
+  @override
+  String get auditTargetBrand => 'Brand';
+
+  @override
+  String get auditTargetModel => 'Model';
+
+  @override
+  String get auditTargetTrim => 'Trim';
+
+  @override
+  String get auditTargetSuggestion => 'Vehicle suggestion';
+
+  @override
+  String get auditTargetFuelPrice => 'Fuel price';
+
+  @override
+  String get auditTargetTollPoint => 'Bridge or tunnel';
+
+  @override
+  String get auditTargetTollRoad => 'Motorway';
+
+  @override
+  String get auditTargetSetting => 'App setting';
+
+  @override
+  String get auditOperationCreate => 'Added';
+
+  @override
+  String get auditOperationUpdate => 'Updated';
+
+  @override
+  String get auditOperationDelete => 'Deleted';
+
+  @override
+  String get adminSettingsTitle => 'App settings';
+
+  @override
+  String get settingMaxVehicles => 'Vehicle limit';
+
+  @override
+  String get settingMaxVehiclesHint =>
+      'How many vehicles a user can add. Existing vehicles are kept when the limit is lowered.';
+
+  @override
+  String get settingMaxStops => 'Stop limit';
+
+  @override
+  String get settingMaxStopsHint => 'How many stops can be added to a route.';
+
+  @override
+  String get settingFuelPriceAge => 'Fuel price age limit (days)';
+
+  @override
+  String get settingFuelPriceAgeHint =>
+      'Older fuel prices are marked as out of date and users are warned.';
+
+  @override
+  String get settingStatsRetention => 'Statistics retention (months)';
+
+  @override
+  String get settingStatsRetentionHint =>
+      'Older calculation statistics are deleted.';
+
+  @override
+  String settingRange(String min, String max, String value) {
+    return 'Allowed range: $min–$max · Default: $value';
+  }
+
+  @override
+  String get adminFuelNotifyInfo =>
+      'Users of a fuel are notified when its price changes.';
 }

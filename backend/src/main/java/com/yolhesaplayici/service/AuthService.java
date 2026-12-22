@@ -69,7 +69,7 @@ public class AuthService {
         }
 
         AuthResponseDto response = issueTokens(user);
-        auditService.record("REGISTER", user.getId(), user.getId());
+        auditService.record(AuditActions.REGISTER, user.getId(), user.getId());
         return response;
     }
 
@@ -83,8 +83,9 @@ public class AuthService {
         boolean passwordMatches = passwordEncoder.matches(request.password(), passwordHash);
         if (user == null || !passwordMatches) {
             loginThrottleService.recordFailure(email);
-            Long userId = user != null ? user.getId() : null;
-            auditService.record("LOGIN_FAILED", userId, userId);
+            if (user != null) { // kayıtlı olmayan e-posta kayıt üretmez
+                auditService.record(AuditActions.LOGIN_FAILED, user.getId(), user.getId());
+            }
             throw new InvalidCredentialsException();
         }
         if (user.isBlocked()) {
@@ -95,7 +96,7 @@ public class AuthService {
         user.setLastLoginAt(LocalDateTime.now());
         userRepository.save(user);
         AuthResponseDto response = issueTokens(user);
-        auditService.record("LOGIN", user.getId(), user.getId());
+        auditService.record(AuditActions.LOGIN, user.getId(), user.getId());
         return response;
     }
 
@@ -115,7 +116,7 @@ public class AuthService {
     @Transactional
     public void logout(LogoutRequestDto request) {
         refreshTokenService.revoke(request.refreshToken())
-                .ifPresent(userId -> auditService.record("LOGOUT", userId, userId));
+                .ifPresent(userId -> auditService.record(AuditActions.LOGOUT, userId, userId));
     }
 
     /** Kullanıcı için yeni erişim ve yenileme token'ı üretir. */

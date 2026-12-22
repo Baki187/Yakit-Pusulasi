@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Repository
@@ -25,6 +26,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmailIgnoreCase(String email);
 
     long countByRoles_Code(String code);
+
+    long countByStatus(String status);
+
+    long countByCreatedAtGreaterThanEqual(LocalDateTime since);
 
     /**
      * Boş metin filtre yok demektir; null gönderilmez (PostgreSQL null parametrenin türünü çıkaramaz).

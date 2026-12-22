@@ -3,7 +3,6 @@ import 'geo_point.dart';
 
 /// Hesapla ekranının girdileri.
 class TripForm {
-  static const int maxStops = 8;
   static const int maxPassengers = 9;
 
   final GeoPoint? origin;
@@ -43,8 +42,6 @@ class TripForm {
         ...stops,
         if (destination != null) destination!,
       ];
-
-  bool get canAddStop => stops.length < maxStops;
 
   TripForm copyWith({
     List<GeoPoint>? stops,

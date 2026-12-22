@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -144,7 +145,7 @@ class AuthServiceTest {
 
         assertEquals(wrongPassword.getMessage(), unknownEmail.getMessage());
         verify(auditService).record("LOGIN_FAILED", USER_ID, USER_ID);
-        verify(auditService).record("LOGIN_FAILED", null, null);
+        verifyNoMoreInteractions(auditService); // kayıtlı olmayan e-posta kayıt üretmez
     }
 
     @Test

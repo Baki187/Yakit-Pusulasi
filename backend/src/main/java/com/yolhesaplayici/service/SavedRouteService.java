@@ -41,6 +41,7 @@ public class SavedRouteService {
     private final UserVehicleService userVehicleService;
     private final CalculationEngineService calculationEngineService;
     private final SavedRouteMapper savedRouteMapper;
+    private final AppSettingsService appSettingsService;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -60,6 +61,7 @@ public class SavedRouteService {
 
     @Transactional
     public SavedRouteResponseDto create(Long userId, SavedRouteRequestDto request) {
+        appSettingsService.requireStopLimit(request.stops().size());
         User user = lockUser(userId);
         if (savedRouteRepository.countByUserId(userId) >= MAX_ROUTES_PER_USER) {
             throw new RouteLimitExceededException();
@@ -77,6 +79,7 @@ public class SavedRouteService {
     /** Tam değiştirme: gönderilmeyen isteğe bağlı alan temizlenir, duraklar baştan yazılır. */
     @Transactional
     public SavedRouteResponseDto update(Long userId, Long routeId, SavedRouteRequestDto request) {
+        appSettingsService.requireStopLimit(request.stops().size());
         User user = lockUser(userId);
         SavedRoute route = findRoute(userId, routeId);
         if (savedRouteRepository.existsByUserIdAndNameIgnoreCaseAndIdNot(userId, request.name(), routeId)) {
@@ -105,7 +108,7 @@ public class SavedRouteService {
             }
             vehicleId = route.getUserVehicle().getId();
         }
-        RouteCostResponseDto result = calculationEngineService.calculateRouteCost(
+        RouteCostResponseDto result = calculationEngineService.calculateSavedRoute(
                 savedRouteMapper.toCalculationRequest(route, vehicleId), user);
         savedRouteRepository.touch(routeId, LocalDateTime.now(clock));
         return new RouteRecalculateResponseDto(result, monthlyCost(result.totalCostTl(), route.getDaysPerWeek()));

@@ -3,6 +3,7 @@ package com.yolhesaplayici.service;
 import com.yolhesaplayici.dto.AdminUserDetailDto;
 import com.yolhesaplayici.dto.AdminUserSummaryDto;
 import com.yolhesaplayici.dto.AssignRoleRequestDto;
+import com.yolhesaplayici.dto.AuditDetails;
 import com.yolhesaplayici.dto.PageResponseDto;
 import com.yolhesaplayici.entity.Role;
 import com.yolhesaplayici.entity.User;
@@ -72,12 +73,12 @@ public class AdminUserService {
 
     @Transactional
     public AdminUserDetailDto block(AuthenticatedUser actor, Long id) {
-        return changeStatus(actor, id, BLOCKED, "USER_BLOCKED");
+        return changeStatus(actor, id, BLOCKED, AuditActions.USER_BLOCKED);
     }
 
     @Transactional
     public AdminUserDetailDto unblock(AuthenticatedUser actor, Long id) {
-        return changeStatus(actor, id, ACTIVE, "USER_UNBLOCKED");
+        return changeStatus(actor, id, ACTIVE, AuditActions.USER_UNBLOCKED);
     }
 
     @Transactional
@@ -94,7 +95,8 @@ public class AdminUserService {
         userRepository.deleteRolesOf(id);
         userRepository.insertRole(id, role.getId(), actor.id());
         permissionCache.evict(id);
-        auditService.record("ROLE_ASSIGNED", actor.id(), id);
+        auditService.record(AuditActions.ROLE_ASSIGNED, actor.id(), AuditTarget.user(id),
+                AuditDetails.changed(currentRole, request.role()));
         return toDetailDto(findUser(id));
     }
 

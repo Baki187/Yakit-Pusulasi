@@ -1,6 +1,7 @@
 package com.yolhesaplayici.service;
 
 import com.yolhesaplayici.dto.ApproveSuggestionRequestDto;
+import com.yolhesaplayici.dto.AuditDetails;
 import com.yolhesaplayici.dto.RejectSuggestionRequestDto;
 import com.yolhesaplayici.dto.TrimRequestDto;
 import com.yolhesaplayici.dto.VehicleSuggestionRequestDto;
@@ -123,7 +124,8 @@ class VehicleSuggestionServiceTest {
         assertEquals("Katalogda var", suggestion.getAdminNote());
         assertEquals(REVIEWER_ID, suggestion.getReviewedBy());
         assertNotNull(suggestion.getReviewedAt());
-        verify(auditService).record("SUGGESTION_REJECTED", REVIEWER_ID, USER_ID);
+        verify(auditService).record("SUGGESTION_REJECTED", REVIEWER_ID,
+                new AuditTarget("vehicle_suggestion", SUGGESTION_ID.toString()), AuditDetails.named("Togg T10X"));
         verify(eventPublisher).publishEvent(new SuggestionReviewedEvent(
                 SUGGESTION_ID, USER_ID, false, "Togg", "T10X", null, "Katalogda var"));
     }

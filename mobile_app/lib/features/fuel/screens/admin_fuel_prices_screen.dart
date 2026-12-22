@@ -267,6 +267,8 @@ class _PriceFormState extends ConsumerState<_PriceForm> {
           autovalidateMode: AutovalidateMode.onUnfocus,
           child: AuthFormBody(
             children: [
+              Text(l10n.adminFuelNotifyInfo),
+              const SizedBox(height: 8),
               Text(l10n.adminFuelIntro('${_data.maxAgeDays}')),
               const SizedBox(height: 16),
               for (final entry in _entries) _field(l10n, entry),

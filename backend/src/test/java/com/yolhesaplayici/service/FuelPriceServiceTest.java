@@ -1,5 +1,6 @@
 package com.yolhesaplayici.service;
 
+import com.yolhesaplayici.dto.AuditDetails;
 import com.yolhesaplayici.dto.FuelPriceUpdateItemDto;
 import com.yolhesaplayici.entity.FuelPrice;
 import com.yolhesaplayici.exception.ResourceNotFoundException;
@@ -31,9 +32,10 @@ class FuelPriceServiceTest {
 
     private final FuelPriceRepository repository = mock(FuelPriceRepository.class);
     private final AuditService auditService = mock(AuditService.class);
+    private final AppSettingsService appSettingsService = mock(AppSettingsService.class);
     private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
     private final FuelPriceService service = new FuelPriceService(repository, mock(UserRepository.class),
-            Mappers.getMapper(FuelPriceMapper.class), auditService, eventPublisher);
+            Mappers.getMapper(FuelPriceMapper.class), auditService, appSettingsService, eventPublisher);
 
     @Test
     void priceIsStaleOnlyAfterMaxAge() {
@@ -42,6 +44,17 @@ class FuelPriceServiceTest {
         assertFalse(FuelPriceService.isStale(now, now, 7));
         assertFalse(FuelPriceService.isStale(now.minusDays(7), now, 7));
         assertTrue(FuelPriceService.isStale(now.minusDays(7).minusSeconds(1), now, 7));
+    }
+
+    @Test
+    void maxAgeComesFromSettings() {
+        FuelPrice price = price("petrol", "42");
+        price.setUpdatedAt(LocalDateTime.now().minusDays(2));
+
+        when(appSettingsService.get(AppSettingKey.FUEL_PRICE_AGE_DAYS)).thenReturn(7);
+        assertFalse(service.isStale(price));
+        when(appSettingsService.get(AppSettingKey.FUEL_PRICE_AGE_DAYS)).thenReturn(1);
+        assertTrue(service.isStale(price));
     }
 
     @Test
@@ -75,7 +88,11 @@ class FuelPriceServiceTest {
             assertTrue(price.getUpdatedAt().isAfter(OLD));
             assertEquals(9L, price.getUpdatedBy());
         }
-        verify(auditService).record("FUEL_PRICE_UPDATED", 9L, null);
+        // Her tür için ayrı kayıt; teyitte eski ve yeni değer eşittir
+        verify(auditService).record("FUEL_PRICE_UPDATED", 9L, new AuditTarget("fuel_price", "petrol"),
+                AuditDetails.changed("42.000", "55.100"));
+        verify(auditService).record("FUEL_PRICE_UPDATED", 9L, new AuditTarget("fuel_price", "diesel"),
+                AuditDetails.changed("41.000", "41.000"));
     }
 
     @Test
@@ -88,7 +105,8 @@ class FuelPriceServiceTest {
 
         assertNull(petrol.getUpdatedBy());
         verify(eventPublisher).publishEvent(any(Object.class));
-        verify(auditService).record("FUEL_PRICE_UPDATED", 9L, null);
+        verify(auditService).record("FUEL_PRICE_UPDATED", 9L, new AuditTarget("fuel_price", "petrol"),
+                AuditDetails.changed("42.000", "50.000"));
     }
 
     private static FuelPriceUpdateItemDto item(String fuelType, String price) {

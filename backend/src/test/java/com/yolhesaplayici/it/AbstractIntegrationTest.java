@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yolhesaplayici.security.JwtService;
 import com.yolhesaplayici.security.PermissionCache;
+import com.yolhesaplayici.service.AppSettingsService;
 import com.yolhesaplayici.service.ExternalCallThrottle;
 import com.yolhesaplayici.service.TollTariffCache;
 import org.junit.jupiter.api.BeforeAll;
@@ -88,6 +89,8 @@ abstract class AbstractIntegrationTest {
     @Autowired
     TollTariffCache tollTariffCache;
     @Autowired
+    AppSettingsService appSettingsService;
+    @Autowired
     FuelPriceEventRecorder fuelPriceEvents;
 
     @Value("${jwt.secret}")
@@ -128,6 +131,12 @@ abstract class AbstractIntegrationTest {
         jdbcTemplate.update("""
                 INSERT INTO fuel_prices (fuel_type, price_tl, updated_at)
                 VALUES ('electric', 5.5, NOW()), ('lpg', 18.5, NOW()), ('petrol', 42, NOW()), ('diesel', 41, NOW())""");
+        // app_settings.updated_by yüzünden ayarlar da boşalır; V15'teki satırlar geri yazılır
+        jdbcTemplate.update("""
+                INSERT INTO app_settings (setting_key, setting_value)
+                VALUES ('max_vehicles_per_user', '5'), ('max_route_stops', '8'),
+                       ('fuel_price_max_age_days', '7'), ('calculation_stats_retention_months', '12')""");
+        appSettingsService.evict();
         fuelPriceEvents.clear();
         jdbcTemplate.update("DELETE FROM brands WHERE name LIKE ?", TEST_BRAND_PREFIX + "%");
         permissionCache.evictAll();

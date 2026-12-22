@@ -3,6 +3,7 @@ package com.yolhesaplayici.service;
 import com.yolhesaplayici.entity.Trim;
 import com.yolhesaplayici.entity.UserVehicle;
 import com.yolhesaplayici.exception.ResourceNotFoundException;
+import com.yolhesaplayici.exception.VehicleLimitExceededException;
 import com.yolhesaplayici.repository.TrimRepository;
 import com.yolhesaplayici.repository.UserVehicleRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,12 +37,15 @@ class UserVehicleServiceTest {
     private UserVehicleRepository userVehicleRepository;
     @Mock
     private TrimRepository trimRepository;
+    @Mock
+    private AppSettingsService appSettingsService;
 
     private UserVehicleService service;
 
     @BeforeEach
     void setUp() {
-        service = new UserVehicleService(userVehicleRepository, trimRepository, new FuelTypeValidator());
+        service = new UserVehicleService(userVehicleRepository, trimRepository, new FuelTypeValidator(),
+                appSettingsService);
     }
 
     @Test
@@ -78,7 +82,20 @@ class UserVehicleServiceTest {
     }
 
     @Test
+    void vehicleLimitComesFromSettings() {
+        when(appSettingsService.get(AppSettingKey.MAX_VEHICLES)).thenReturn(2);
+        when(userVehicleRepository.countByUserId(USER_ID)).thenReturn(2L);
+
+        VehicleLimitExceededException ex = assertThrows(VehicleLimitExceededException.class,
+                () -> service.addVehicle(USER_ID, dieselUpdates(null, null, null)));
+
+        assertEquals("En fazla 2 araç ekleyebilirsiniz", ex.getMessage());
+        verify(userVehicleRepository, never()).save(any());
+    }
+
+    @Test
     void addRejectsPercentTogetherWithCustomValue() {
+        when(appSettingsService.get(AppSettingKey.MAX_VEHICLES)).thenReturn(5);
         when(trimRepository.findById(1L)).thenReturn(Optional.of(dieselTrim()));
 
         assertThrows(IllegalArgumentException.class,

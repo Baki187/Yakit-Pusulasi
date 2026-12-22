@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/config/app_config_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../../../core/widgets/confirm_dialog.dart';
@@ -79,6 +80,7 @@ class MyVehiclesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final maxVehicles = ref.watch(appLimitsProvider).maxVehiclesPerUser;
     void add() => _open(context, const VehicleSelectionScreen());
 
     return Scaffold(
@@ -129,7 +131,8 @@ class MyVehiclesScreen extends ConsumerWidget {
             ),
             if (vehicles.isNotEmpty)
               _AddBar(
-                onAdd: vehicles.length < maxVehiclesPerUser ? add : null,
+                maxVehicles: maxVehicles,
+                onAdd: vehicles.length < maxVehicles ? add : null,
               ),
           ],
         ),
@@ -169,9 +172,10 @@ class _VehicleMenu extends StatelessWidget {
 
 /// [onAdd] `null` ise araç sınırına ulaşılmıştır.
 class _AddBar extends StatelessWidget {
+  final int maxVehicles;
   final VoidCallback? onAdd;
 
-  const _AddBar({required this.onAdd});
+  const _AddBar({required this.maxVehicles, required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +193,7 @@ class _AddBar extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  l10n.errorVehicleLimit,
+                  l10n.vehicleLimit(maxVehicles),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: colors.mutedText),
                 ),

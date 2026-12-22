@@ -40,7 +40,7 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 | `MAINTENANCE_TOKEN` | Bakım ucunun gizli değeri; **yayında zorunlu** (aşağıdaki "Bakım görevi") | boş (uç kapalı, her istek 401) |
 
 Diğer isteğe bağlı değişkenler (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `COLLECTAPI_KEY`,
-`CORS_ORIGINS`, `FUEL_PRICE_MAX_AGE_DAYS`, `PORT`) için kök dizindeki
+`CORS_ORIGINS`, `PORT`) için kök dizindeki
 `.env.example` dosyasına bak.
 
 ## Yerel çalıştırma
@@ -61,7 +61,7 @@ Diğer isteğe bağlı değişkenler (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_
    [Convert]::ToBase64String($b)
    ```
 
-4. Çalıştır. Flyway `V1`–`V14` migration'larını sırayla uygular.
+4. Çalıştır. Flyway `V1`–`V15` migration'larını sırayla uygular.
 
 > Anahtarı değiştirirsen eski erişim token'ları geçersiz olur.
 >
@@ -104,10 +104,17 @@ cd backend && mvn spring-boot:run
 Değişkenlerden yalnızca biri tanımlıysa veya değer kurala uymuyorsa uygulama başlamaz ve hangi değişkenin
 hatalı olduğunu söyler. E-posta başka bir hesapta kayıtlıysa hesap oluşturulmaz, uyarı loglanır.
 
+## Uygulama ayarları
+
+Araç sınırı, durak sınırı, yakıt fiyatının eskime günü ve istatistik saklama süresi ortam değişkeni değildir;
+`app_settings` tablosundadır. `SUPER_ADMIN` bunları `PUT /api/admin/settings` ile değiştirir; değişiklik yeniden
+başlatma gerektirmez ve denetim kaydına yazılır. Tabloyu elle değiştirirsen yeni değer en geç 10 dakikada geçerli olur.
+
 ## Bakım görevi
 
-Her gün 03:30'da (Türkiye saati) süresi dolan kayıtlı rotalar, geçersiz yenileme token'ları, 90 günden eski bildirimler ve 12 aydan eski
-hesaplama istatistikleri silinir. Yayındaki sunucu o saatte uyuyor olabileceği için aynı iş dış bir
+Her gün 03:30'da (Türkiye saati) süresi dolan kayıtlı rotalar, geçersiz yenileme token'ları, 90 günden eski
+bildirimler, saklama süresi dolan hesaplama istatistikleri (varsayılan 12 ay, ayardan değişir) ve 12 aydan eski
+denetim kayıtları silinir. Yayındaki sunucu o saatte uyuyor olabileceği için aynı iş dış bir
 zamanlayıcıyla da günde bir kez tetiklenir; tekrar çalışması zararsızdır:
 
 ```bash

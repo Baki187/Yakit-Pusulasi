@@ -6,10 +6,12 @@ import '../../../core/network/api_error_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/screens/admin_home_screen.dart';
 import '../../notification/widgets/notification_bell.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../providers/auth_controller.dart';
 import '../providers/permission_provider.dart';
+import '../utils/role_label.dart';
 import '../widgets/auth_form.dart';
 import 'change_password_screen.dart';
 
@@ -61,7 +63,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final auth = ref.watch(authControllerProvider);
     if (auth is! AuthSignedIn) return const SizedBox();
     final profile = auth.profile;
-    final shortcuts = adminShortcutsFor(ref.watch(permissionProvider));
+    final canOpenAdmin = canOpenAdminPanel(ref.watch(permissionProvider));
 
     return Scaffold(
       appBar: AppBar(
@@ -101,28 +103,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ListTile(
                     leading: const Icon(Icons.badge_outlined),
                     title: Text(l10n.role),
-                    subtitle: Text(_roleLabel(l10n, profile.role)),
+                    subtitle: Text(roleLabel(l10n, profile.role)),
                   ),
                 ],
               ),
             ),
-            if (shortcuts.isNotEmpty) ...[
+            if (canOpenAdmin) ...[
               const SizedBox(height: 24),
               Text(l10n.adminSection,
                   style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
               Card(
                 clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    for (final shortcut in shortcuts)
-                      ListTile(
-                        leading: Icon(shortcut.icon),
-                        title: Text(shortcut.label(l10n)),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _open(shortcut.screen(context)),
-                      ),
-                  ],
+                child: ListTile(
+                  leading: const Icon(Icons.admin_panel_settings_outlined),
+                  title: Text(l10n.adminPanelTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _open(const AdminHomeScreen()),
                 ),
               ),
             ],
@@ -165,13 +162,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
   }
-
-  /// Rol adı yalnızca burada, gösterim için kullanılır.
-  String _roleLabel(AppLocalizations l10n, String role) => switch (role) {
-        'SUPER_ADMIN' => l10n.roleSuperAdmin,
-        'ADMIN' => l10n.roleAdmin,
-        _ => l10n.roleUser,
-      };
 }
 
 class _EditDisplayNameDialog extends ConsumerStatefulWidget {

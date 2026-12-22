@@ -56,6 +56,9 @@ void main() {
     expect(find.textContaining('Güncelleyen: Belirtilmedi'), findsNWidgets(3));
     expect(canSave(tester), isFalse);
     expect(find.text(_syncLabel), findsNothing);
+    expect(
+        find.text('Fiyatı değişen yakıtı kullananlara bildirim gönderilir.'),
+        findsOneWidget);
   });
 
   testWidgets('0, 4 ondalık ve boş değer gönderilmez', (tester) async {

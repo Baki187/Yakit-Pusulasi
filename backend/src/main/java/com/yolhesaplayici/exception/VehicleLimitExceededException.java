@@ -1,8 +1,8 @@
 package com.yolhesaplayici.exception;
 
-/** Kullanıcı 5 araç limitini aştığında fırlatılır → 409 Conflict */
+/** Kullanıcı araç sınırına ulaştığında fırlatılır → 409 Conflict */
 public class VehicleLimitExceededException extends RuntimeException {
-    public VehicleLimitExceededException() {
-        super("Kullanıcı başına maksimum 5 araç kaydedilebilir.");
+    public VehicleLimitExceededException(int limit) {
+        super("En fazla " + limit + " araç ekleyebilirsiniz");
     }
 }

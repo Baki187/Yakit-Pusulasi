@@ -1,62 +1,90 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_app/core/navigation/admin_shortcuts.dart';
+import 'package:mobile_app/features/admin/screens/admin_home_screen.dart';
+import 'package:mobile_app/features/admin/screens/admin_users_screen.dart';
+import 'package:mobile_app/features/admin/screens/app_settings_screen.dart';
+import 'package:mobile_app/features/admin/screens/audit_log_screen.dart';
 import 'package:mobile_app/features/auth/screens/profile_screen.dart';
 import 'package:mobile_app/features/fuel/screens/admin_fuel_prices_screen.dart';
 import 'package:mobile_app/features/toll/screens/admin_tolls_screen.dart';
 import 'package:mobile_app/features/vehicle/screens/admin_catalog_screen.dart';
+import 'package:mobile_app/features/vehicle/screens/admin_suggestions_screen.dart';
+import 'package:mobile_app/l10n/app_localizations_tr.dart';
+import 'helpers/admin_test_kit.dart';
 import 'helpers/auth_test_kit.dart';
 import 'helpers/toll_test_kit.dart';
-import 'helpers/vehicle_test_kit.dart';
+
+const _all = [
+  'Kullanıcılar',
+  'Araç önerileri',
+  'Katalog yönetimi',
+  'Yakıt fiyatı güncelle',
+  'Geçiş tarifeleri',
+  'Denetim kaydı',
+  'Uygulama ayarları',
+];
 
 void main() {
-  Future<void> open(WidgetTester tester, List<String> permissions) async {
-    final kit =
-        await signedInKit(tester, tollServer(), permissions: permissions);
+  final l10n = AppLocalizationsTr();
+  List<String> labels(List<String> permissions) => [
+        for (final shortcut in adminShortcutsFor(permissions.toSet()))
+          shortcut.label(l10n),
+      ];
+
+  Future<void> openProfile(
+      WidgetTester tester, List<String> permissions) async {
+    final kit = await adminKit(tester,
+        override: tollServer(), permissions: permissions);
     await kit.pump(tester, const ProfileScreen(), size: const Size(360, 1200));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('USER yetkileriyle Yönetim bölümü yok', (tester) async {
-    await open(tester, userPermissions);
+  test('yetki → kısayol', () {
+    expect(labels(userPermissions), isEmpty);
+    expect(labels(adminRolePermissions), _all.take(5));
+    expect(labels(superAdminPermissions), _all);
+    expect(labels(['TOLL_EDIT']), ['Geçiş tarifeleri']);
+  });
+
+  testWidgets('USER yetkileriyle yönetim girişi yok', (tester) async {
+    await openProfile(tester, userPermissions);
     expect(find.text('Yönetim'), findsNothing);
+    expect(find.text('Yönetim paneli'), findsNothing);
   });
 
-  testWidgets('yalnızca SUGGESTION_REVIEW: tek kısayol', (tester) async {
-    await open(tester, [...userPermissions, 'SUGGESTION_REVIEW']);
-    expect(find.text('Yönetim'), findsOneWidget);
-    expect(find.text('Araç önerileri'), findsOneWidget);
-    expect(find.text('Katalog yönetimi'), findsNothing);
-  });
+  for (final permission in ['STATS_VIEW', 'TOLL_EDIT', 'AUDIT_VIEW']) {
+    testWidgets('yalnızca $permission: Hesabım\'da tek giriş paneli açar',
+        (tester) async {
+      await openProfile(tester, [...userPermissions, permission]);
+      expect(find.text('Geçiş tarifeleri'), findsNothing);
+      await tester.tap(find.text('Yönetim paneli'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AdminHomeScreen), findsOneWidget);
+    });
+  }
 
-  testWidgets('FUEL_PRICE_UPDATE: S27 kısayolu ekranı açar', (tester) async {
-    await open(tester, [...userPermissions, 'FUEL_PRICE_UPDATE']);
-    expect(find.text('Katalog yönetimi'), findsNothing);
-    await tester.tap(find.text('Yakıt fiyatı güncelle'));
+  testWidgets('kısayollar kendi ekranını açar', (tester) async {
+    final kit = await adminKit(tester, override: tollServer());
+    final screens = <String, Type>{
+      'Kullanıcılar': AdminUsersScreen,
+      'Araç önerileri': AdminSuggestionsScreen,
+      'Katalog yönetimi': AdminCatalogScreen,
+      'Yakıt fiyatı güncelle': AdminFuelPricesScreen,
+      'Geçiş tarifeleri': AdminTollsScreen,
+      'Denetim kaydı': AuditLogScreen,
+      'Uygulama ayarları': AppSettingsScreen,
+    };
+    await kit.pump(tester, const AdminHomeScreen(),
+        size: const Size(400, 1800));
     await tester.pumpAndSettle();
-    expect(find.byType(AdminFuelPricesScreen), findsOneWidget);
-  });
-
-  testWidgets('TOLL_EDIT yoksa S28 kısayolu yok', (tester) async {
-    await open(tester, [...userPermissions, 'FUEL_PRICE_UPDATE']);
-    expect(find.text('Yönetim'), findsOneWidget);
-    expect(find.text('Geçiş tarifeleri'), findsNothing);
-  });
-
-  testWidgets('TOLL_EDIT: S28 kısayolu ekranı açar', (tester) async {
-    await open(tester, [...userPermissions, 'TOLL_EDIT']);
-    await tester.tap(find.text('Geçiş tarifeleri'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AdminTollsScreen), findsOneWidget);
-    expect(find.text('Osmangazi Köprüsü'), findsOneWidget);
-  });
-
-  testWidgets('iki yetki: iki kısayol, dokununca ekran açılır', (tester) async {
-    await open(tester, adminPermissions);
-    expect(find.text('Araç önerileri'), findsOneWidget);
-    await tester.tap(find.text('Katalog yönetimi'));
-    await tester.pumpAndSettle();
-    expect(find.byType(AdminCatalogScreen), findsOneWidget);
-    expect(find.text('Kayıt yok'), findsOneWidget);
+    for (final MapEntry(key: label, value: screen) in screens.entries) {
+      await tester.tap(find.widgetWithText(ListTile, label));
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsOneWidget, reason: label);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
   });
 }
