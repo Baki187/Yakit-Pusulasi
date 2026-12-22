@@ -3,6 +3,7 @@ import 'package:mobile_app/features/calculation/models/geo_point.dart';
 import 'package:mobile_app/features/calculation/models/trip_form.dart';
 import 'package:mobile_app/features/calculation/providers/calculation_provider.dart';
 import 'package:mobile_app/features/calculation/providers/trip_form_provider.dart';
+import 'package:mobile_app/features/vehicle/models/user_vehicle.dart';
 import 'package:mobile_app/features/vehicle/providers/selected_vehicle_provider.dart';
 import 'package:mobile_app/features/vehicle/providers/user_vehicles_provider.dart';
 import 'helpers/auth_test_kit.dart';
@@ -74,6 +75,35 @@ void main() {
       'roundTrip': true,
       'passengerCount': 3,
     });
+  });
+
+  test('misafirin özel fiyatı isteğe girer, araç değişince temizlenir',
+      () async {
+    kit.server.handler = (_) => jsonResponse(200, resultJson());
+    final selected = kit.container.read(selectedVehicleProvider.notifier);
+    selected.select(guestVehicle);
+    form()
+      ..setOrigin(kadikoy)
+      ..setDestination(kizilay)
+      ..setCustomFuelPrice('48,75');
+    await kit.container.read(calculationProvider.notifier).calculate();
+    final body = lastBody(kit, 'POST /api/calculate/route-cost')! as Map;
+    expect(body['vehicle'],
+        {'trimId': 5, 'activeFuelType': 'lpg', 'customFuelPrice': 48.75});
+
+    // Fiyat değişince eski sonuç geçersizdir; geçersiz fiyatla istek kurulmaz.
+    for (final text in ['0', '1000,5', '0,001']) {
+      form().setCustomFuelPrice(text);
+      expect(kit.container.read(calculationProvider).result, isNull);
+      expect(kit.container.read(routeCostRequestProvider), isNull);
+    }
+
+    selected.select(guestVehicle); // aynı seçim
+    expect(trip().customFuelPriceText, '0,001');
+    selected.select(UserVehicle.unsaved(
+        trim: guestVehicle.trim, activeFuelType: 'petrol'));
+    expect(trip().customFuelPriceText, isEmpty);
+    expect(kit.container.read(routeCostRequestProvider), isNotNull);
   });
 
   test('kayıtlı araç isteği: yalnızca userVehicleId', () async {

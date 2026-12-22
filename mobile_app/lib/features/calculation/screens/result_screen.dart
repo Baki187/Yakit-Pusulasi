@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../fuel/screens/fuel_prices_screen.dart';
 import '../../vehicle/utils/fuel_type_rules.dart';
 import '../../vehicle/utils/vehicle_format.dart';
 import '../models/route_cost_result.dart';
@@ -239,13 +240,15 @@ class _FuelCard extends StatelessWidget {
       ValueRow(
         label: l10n.resultPrice,
         detail: fuel.isCustomPrice ? l10n.resultPriceCustom : national,
-        value: '${formatMoney(l10n, fuel.priceUsed)}/${fuel.unit}',
+        value: formatUnitPrice(l10n, fuel.priceUsed, fuel.unit),
+        onTap: () => FuelPricesScreen.open(context),
       ),
       if (petrolPrice != null)
         ValueRow(
           label: l10n.resultPrice,
           detail: l10n.fuelPetrol,
-          value: '${formatMoney(l10n, petrolPrice)}/L',
+          value: formatUnitPrice(l10n, petrolPrice, 'L'),
+          onTap: () => FuelPricesScreen.open(context),
         ),
       if (result.hasNoTailpipeEmission)
         ValueRow(label: l10n.resultCo2, value: l10n.resultNoEmission)

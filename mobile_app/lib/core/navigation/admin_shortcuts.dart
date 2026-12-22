@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../features/auth/providers/permission_provider.dart';
+import '../../features/fuel/screens/admin_fuel_prices_screen.dart';
 import '../../features/vehicle/screens/admin_catalog_screen.dart';
 import '../../features/vehicle/screens/admin_suggestions_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -33,6 +34,12 @@ final List<AdminShortcut> _shortcuts = [
     icon: Icons.library_books_outlined,
     label: (l10n) => l10n.adminCatalogTitle,
     screen: (_) => const AdminCatalogScreen(),
+  ),
+  AdminShortcut(
+    permission: AppPermission.fuelPriceUpdate,
+    icon: Icons.local_gas_station_outlined,
+    label: (l10n) => l10n.adminFuelTitle,
+    screen: (_) => const AdminFuelPricesScreen(),
   ),
 ];
 

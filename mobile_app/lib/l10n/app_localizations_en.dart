@@ -288,7 +288,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fuelPricesEmpty => 'No price data';
 
   @override
-  String get fuelPricesStale => 'Some prices may be out of date.';
+  String fuelPricesStale(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Prices may be more than $_temp0 old; you can enter your own price when calculating.';
+  }
+
+  @override
+  String daysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: 'yesterday',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fuelPriceUpdatedBy(String name) {
+    return 'Updated by: $name';
+  }
+
+  @override
+  String get fuelPriceConfirm => 'Price is still valid, renew its date';
+
+  @override
+  String get adminFuelTitle => 'Update fuel prices';
+
+  @override
+  String adminFuelIntro(String days) {
+    return 'Users are warned about prices older than $days days. Only the prices you change or confirm are updated.';
+  }
+
+  @override
+  String get adminFuelSync => 'Update from automatic source';
+
+  @override
+  String get errorFuelSyncUnavailable =>
+      'The automatic price source is unavailable right now; you can enter prices manually.';
+
+  @override
+  String validationDecimals(String max) {
+    return 'Enter at most $max decimal places.';
+  }
+
+  @override
+  String get tripCustomPrice => 'Your own fuel price';
+
+  @override
+  String get mapAttribution => 'OpenStreetMap contributors';
+
+  @override
+  String get openLinkFailed => 'The link could not be opened.';
 
   @override
   String fuelPriceUpdated(String date) {

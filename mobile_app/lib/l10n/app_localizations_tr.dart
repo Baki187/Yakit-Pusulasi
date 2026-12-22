@@ -282,7 +282,58 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fuelPricesEmpty => 'Fiyat verisi yok';
 
   @override
-  String get fuelPricesStale => 'Bazı fiyatlar güncel olmayabilir.';
+  String fuelPricesStale(int days) {
+    return 'Fiyatlar $days günden eski olabilir; hesaplamada kendi fiyatını girebilirsin.';
+  }
+
+  @override
+  String daysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün önce',
+      one: 'dün',
+      zero: 'bugün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fuelPriceUpdatedBy(String name) {
+    return 'Güncelleyen: $name';
+  }
+
+  @override
+  String get fuelPriceConfirm => 'Fiyat hâlâ geçerli, tarihini yenile';
+
+  @override
+  String get adminFuelTitle => 'Yakıt fiyatı güncelle';
+
+  @override
+  String adminFuelIntro(String days) {
+    return '$days günden eski fiyatlar için kullanıcılar uyarılır. Yalnızca değiştirdiğin ve geçerli olduğunu onayladığın fiyatlar güncellenir.';
+  }
+
+  @override
+  String get adminFuelSync => 'Otomatik kaynaktan güncelle';
+
+  @override
+  String get errorFuelSyncUnavailable =>
+      'Otomatik fiyat kaynağına şu an ulaşılamıyor; fiyatları elle girebilirsin.';
+
+  @override
+  String validationDecimals(String max) {
+    return 'En fazla $max ondalık basamak gir.';
+  }
+
+  @override
+  String get tripCustomPrice => 'Kendi yakıt fiyatın';
+
+  @override
+  String get mapAttribution => 'OpenStreetMap katkıda bulunanlar';
+
+  @override
+  String get openLinkFailed => 'Bağlantı açılamadı.';
 
   @override
   String fuelPriceUpdated(String date) {

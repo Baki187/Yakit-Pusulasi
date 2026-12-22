@@ -12,6 +12,7 @@ import '../providers/calculation_provider.dart';
 import '../providers/trip_form_provider.dart';
 import '../widgets/route_map.dart';
 import '../widgets/trip_points_editor.dart';
+import '../widgets/trip_price_section.dart';
 import '../widgets/vehicle_summary_tile.dart';
 import 'address_search_screen.dart';
 import 'result_screen.dart';
@@ -218,6 +219,7 @@ class _CalculateScreenState extends ConsumerState<CalculateScreen> {
                         ),
                         const Divider(),
                         const VehicleSummaryTile(),
+                        const TripPriceSection(),
                         const Divider(),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,

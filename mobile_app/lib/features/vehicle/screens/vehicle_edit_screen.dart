@@ -229,7 +229,7 @@ class _VehicleEditScreenState extends ConsumerState<VehicleEditScreen> {
                 controller: _price,
                 label: l10n.vehicleCustomPrice,
                 helper: l10n.vehicleCustomPriceHint,
-                suffix: _fuelType == 'electric' ? '₺/kWh' : '₺/L',
+                suffix: '₺/${fuelUnit(_fuelType)}',
                 kind: VehicleFieldKind.decimal,
                 serverError:
                     serverFieldError(l10n, _invalidFields, 'customFuelPrice'),

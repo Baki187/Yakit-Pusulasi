@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../models/geo_point.dart';
 import '../models/route_leg.dart';
 import '../models/trip_form.dart';
+import '../services/share_service.dart';
 
 /// Nokta seçilmemişken gösterilen bölge (Türkiye).
 const LatLng defaultMapCenter = LatLng(39.0, 35.2);
@@ -39,6 +40,39 @@ class _MapTilesState extends ConsumerState<MapTiles> {
         userAgentPackageName: 'com.yolhesaplayici.mobile_app',
         tileProvider: _provider,
       );
+}
+
+/// Sağ altta OpenStreetMap kaynak gösterimi; dokununca telif sayfası açılır.
+/// [MapTiles] kullanan her haritanın son katmanıdır.
+class MapAttribution extends ConsumerWidget {
+  const MapAttribution({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return Align(
+      alignment: Alignment.bottomRight,
+      // Büyük metinde dar haritadan taşmaz.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: DefaultTextStyle.merge(
+          style: Theme.of(context).textTheme.labelSmall,
+          child: SimpleAttributionWidget(
+            // Widget metnin başına "©" ekler.
+            source: Text(l10n.mapAttribution),
+            onTap: () async {
+              final opened =
+                  await ref.read(shareServiceProvider).openMapCopyright();
+              if (opened || !context.mounted) return;
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(l10n.openLinkFailed)));
+            },
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Seçili noktaları ve varsa hesaplanan rotayı gösterir; ikisi de değişince
@@ -157,6 +191,7 @@ class _RouteMapState extends State<RouteMap> {
                   l10n.tripDestination),
           ],
         ),
+        const MapAttribution(),
       ],
     );
   }

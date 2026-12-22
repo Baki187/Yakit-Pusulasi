@@ -9,10 +9,13 @@ import 'package:mobile_app/features/calculation/providers/trip_form_provider.dar
 import 'package:mobile_app/features/calculation/screens/calculate_screen.dart';
 import 'package:mobile_app/features/calculation/screens/result_screen.dart';
 import 'package:mobile_app/features/calculation/widgets/route_map.dart';
+import 'package:mobile_app/features/fuel/screens/fuel_prices_screen.dart';
+import 'package:mobile_app/features/vehicle/models/user_vehicle.dart';
 import 'package:mobile_app/features/vehicle/providers/selected_vehicle_provider.dart';
 import 'helpers/auth_test_kit.dart';
 import 'helpers/calculation_test_kit.dart';
 import 'helpers/fake_http_adapter.dart';
+import 'helpers/fuel_test_kit.dart';
 import 'helpers/vehicle_test_kit.dart';
 
 const _calculate = 'POST /api/calculate/route-cost';
@@ -81,6 +84,35 @@ void main() {
     expect(lines(), 0);
   });
 
+  testWidgets('misafir özel fiyatı: kullanılan fiyat, geçersiz değer, S11',
+      (tester) async {
+    final kit = await open(tester,
+        size: const Size(400, 1600),
+        handler: (o) => jsonResponse(200,
+            o.path == '/api/fuel/prices' ? fuelPricesJson() : resultJson()));
+    final field = find.widgetWithText(
+        TextFormField, 'Kendi yakıt fiyatın (isteğe bağlı)');
+    expect(find.text('28,50 ₺/L · Güncel fiyat'), findsOneWidget);
+    await tester.enterText(field, '40');
+    await tester.pumpAndSettle();
+    expect(find.text('40,00 ₺/L · Özel fiyat'), findsOneWidget);
+    expect(enabled(tester), isTrue);
+    await tester.enterText(field, '0');
+    await tester.pumpAndSettle();
+    expect(find.textContaining("0'dan büyük"), findsOneWidget);
+    expect(enabled(tester), isFalse);
+
+    kit.container.read(selectedVehicleProvider.notifier).select(
+        UserVehicle.unsaved(trim: guestVehicle.trim, activeFuelType: 'petrol'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextFormField>(field).controller!.text, isEmpty);
+    expect(enabled(tester), isTrue);
+
+    await tester.tap(find.text('Kullanılan fiyat'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FuelPricesScreen), findsOneWidget);
+  });
+
   testWidgets('ROUTE_NOT_FOUND şeritte, Tekrar dene yok', (tester) async {
     await open(tester, handler: (_) => errorResponse(422, 'ROUTE_NOT_FOUND'));
     await tester.tap(button);
@@ -125,7 +157,10 @@ void main() {
   testWidgets('5 sn sonra "Sunucu uyanıyor", yanıt gelince kaybolur',
       (tester) async {
     final response = Completer<ResponseBody>();
-    await open(tester, handler: (_) => response.future);
+    await open(tester,
+        handler: (o) => o.path == '/api/fuel/prices'
+            ? jsonResponse(200, fuelPricesJson())
+            : response.future);
     await tester.tap(button);
     await tester.pump(const Duration(milliseconds: 4900));
     expect(find.text(_waking), findsNothing);
@@ -211,6 +246,8 @@ void main() {
         await kit.pump(tester, const CalculateScreen(), size: size, dark: true);
         await tester.pumpAndSettle();
         expect(find.text('Araçlarım'), findsOneWidget);
+        // Kayıtlı aracın özel fiyatı araç ayarlarındadır.
+        expect(find.textContaining('Kendi yakıt fiyatın'), findsNothing);
         await tester.tap(button);
         await tester.pumpAndSettle();
         expect(find.text('Tekrar dene'), findsOneWidget);

@@ -15,11 +15,13 @@ final routeCostRequestProvider = Provider<RouteCostRequest?>((ref) {
   final origin = form.origin;
   final destination = form.destination;
   if (origin == null || destination == null || vehicle == null) return null;
+  if (!vehicle.isSaved && form.hasInvalidFuelPrice) return null;
   return RouteCostRequest(
     origin: origin,
     stops: form.stops,
     destination: destination,
     vehicle: vehicle,
+    customFuelPrice: vehicle.isSaved ? null : form.customFuelPrice,
     roundTrip: form.roundTrip,
     passengerCount: form.passengerCount,
   );
@@ -28,7 +30,13 @@ final routeCostRequestProvider = Provider<RouteCostRequest?>((ref) {
 /// Yalnızca bellekte tutulur; sekme değişince kaybolmaz.
 class TripFormNotifier extends Notifier<TripForm> {
   @override
-  TripForm build() => const TripForm();
+  TripForm build() {
+    // Özel fiyat araca ve yakıtına aittir.
+    ref.listen(selectedVehicleProvider, (previous, next) {
+      if (!isSameVehicle(previous, next)) setCustomFuelPrice('');
+    });
+    return const TripForm();
+  }
 
   void setOrigin(GeoPoint point) =>
       state = state.withEnds(point, state.destination);
@@ -61,6 +69,9 @@ class TripFormNotifier extends Notifier<TripForm> {
 
   void setPassengerCount(int count) => state = state.copyWith(
       passengerCount: count.clamp(1, TripForm.maxPassengers));
+
+  void setCustomFuelPrice(String text) =>
+      state = state.copyWith(customFuelPriceText: text);
 
   /// Etiketsiz noktanın adresini bulur; bulunamazsa koordinat görünmeye
   /// devam eder.

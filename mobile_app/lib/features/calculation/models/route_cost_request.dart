@@ -7,6 +7,8 @@ class RouteCostRequest {
   final List<GeoPoint> stops;
   final GeoPoint destination;
   final UserVehicle vehicle;
+  /// Yalnızca kaydedilmemiş araçta; kayıtlı aracın özel fiyatı sunucudadır.
+  final double? customFuelPrice;
   final bool roundTrip;
   final int passengerCount;
 
@@ -15,6 +17,7 @@ class RouteCostRequest {
     this.stops = const [],
     required this.destination,
     required this.vehicle,
+    this.customFuelPrice,
     this.roundTrip = false,
     this.passengerCount = 1,
   });
@@ -29,6 +32,7 @@ class RouteCostRequest {
             : {
                 'trimId': vehicle.trimId,
                 'activeFuelType': vehicle.activeFuelType,
+                if (customFuelPrice != null) 'customFuelPrice': customFuelPrice,
               },
         'roundTrip': roundTrip,
         'passengerCount': passengerCount,

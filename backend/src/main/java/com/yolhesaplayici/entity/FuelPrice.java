@@ -24,6 +24,10 @@ public class FuelPrice {
     @Column(name = "price_tl", nullable = false, precision = 8, scale = 3)
     private BigDecimal priceTl;
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt = LocalDateTime.now();
+
+    /** Son güncelleyen yönetici (users.id); otomatik güncellemede veya hesap silinince NULL. */
+    @Column(name = "updated_by")
+    private Long updatedBy;
 }

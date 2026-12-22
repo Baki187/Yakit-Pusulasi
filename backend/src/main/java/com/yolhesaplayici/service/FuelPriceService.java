@@ -1,171 +1,137 @@
 package com.yolhesaplayici.service;
 
-import com.yolhesaplayici.dto.FuelPriceUpdateRequestDto;
+import com.yolhesaplayici.dto.AdminFuelPriceDto;
+import com.yolhesaplayici.dto.FuelPriceResponseDto;
+import com.yolhesaplayici.dto.FuelPriceUpdateItemDto;
 import com.yolhesaplayici.entity.FuelPrice;
+import com.yolhesaplayici.entity.User;
 import com.yolhesaplayici.exception.ResourceNotFoundException;
+import com.yolhesaplayici.mapper.FuelPriceMapper;
 import com.yolhesaplayici.repository.FuelPriceRepository;
+import com.yolhesaplayici.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
-import org.springframework.http.*;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
-import java.time.Duration;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+/** Ulusal yakıt fiyatları: okuma, eskime durumu ve güncelleme. Dört sabit satır vardır; satır eklenmez, silinmez. */
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class FuelPriceService {
 
+    private static final int PRICE_SCALE = 3;
+    private static final List<String> DISPLAY_ORDER = List.of("petrol", "diesel", "lpg", "electric");
+
     private final FuelPriceRepository fuelPriceRepository;
-    private final RestTemplate restTemplate;
+    private final UserRepository userRepository;
+    private final FuelPriceMapper fuelPriceMapper;
+    private final AuditService auditService;
+    private final ApplicationEventPublisher eventPublisher;
 
-    @Value("${collectapi.key:}")
-    private String collectApiKey;
-
-    @Value("${fuel.price.max-age-days:7}")
+    @Value("${fuel.price.max-age-days}")
     private int maxAgeDays;
 
-    /** Fiyat tanımlı süreden (varsayılan 7 gün) eskiyse veya tarihi yoksa güncel sayılmaz. */
+    public int getMaxAgeDays() {
+        return maxAgeDays;
+    }
+
     public boolean isStale(FuelPrice price) {
-        if (price.getUpdatedAt() == null) return true;
-        return Duration.between(price.getUpdatedAt(), LocalDateTime.now()).toDays() >= maxAgeDays;
+        return isStale(price.getUpdatedAt(), LocalDateTime.now(), maxAgeDays);
+    }
+
+    /** Tam {@code maxAgeDays} günlük fiyat hâlâ günceldir; bundan eskisi eskimiştir. */
+    static boolean isStale(LocalDateTime updatedAt, LocalDateTime now, int maxAgeDays) {
+        return updatedAt.isBefore(now.minusDays(maxAgeDays));
+    }
+
+    @Transactional(readOnly = true)
+    public boolean hasStalePrice() {
+        return fuelPriceRepository.findAll().stream().anyMatch(this::isStale);
+    }
+
+    @Transactional(readOnly = true)
+    public List<FuelPriceResponseDto> getPrices() {
+        return sortedPrices().stream().map(this::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public FuelPriceResponseDto getPrice(String fuelType) {
+        return fuelPriceRepository.findByFuelType(fuelType)
+                .map(this::toDto)
+                .orElseThrow(() -> new ResourceNotFoundException("Yakıt türü bulunamadı"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminFuelPriceDto> getAdminPrices() {
+        List<FuelPrice> prices = sortedPrices();
+        List<Long> updaterIds = prices.stream().map(FuelPrice::getUpdatedBy)
+                .filter(Objects::nonNull).distinct().toList();
+        Map<Long, User> updaters = userRepository.findAllById(updaterIds).stream()
+                .collect(Collectors.toMap(User::getId, Function.identity()));
+        return prices.stream()
+                .map(price -> fuelPriceMapper.toAdminDto(price, isStale(price), updaters.get(price.getUpdatedBy())))
+                .toList();
+    }
+
+    /** Yöneticinin girdiği fiyatlar. Aynı fiyat teyittir: tarih yenilenir, olay yayınlanmaz. */
+    @Transactional
+    public void update(Long adminId, List<FuelPriceUpdateItemDto> items) {
+        apply(items, adminId, adminId);
     }
 
     /**
-     * Uygulama açılışında fiyatları hemen güncellemeye çalışır (sabah 08:00'i beklemeden)
-     * ve hâlâ eski kalan fiyatları loglar.
+     * Otomatik kaynaktan gelen fiyatlar; satırda güncelleyen tutulmaz.
+     *
+     * @param triggeredBy elle tetikleyen yönetici (yalnızca denetim kaydı için); zamanlanmış çalışmada null
      */
-    @EventListener(ApplicationReadyEvent.class)
     @Transactional
-    public void syncOnStartup() {
-        syncFuelPrices();
-        for (FuelPrice fp : fuelPriceRepository.findAll()) {
-            if (isStale(fp)) {
-                log.warn("'{}' fiyatı güncel değil (son güncelleme: {}). Admin API ile güncelleyin: PUT /api/admin/fuel/prices",
-                        fp.getFuelType(), fp.getUpdatedAt());
+    public void updateFromSource(Long triggeredBy, List<FuelPriceUpdateItemDto> items) {
+        apply(items, null, triggeredBy);
+    }
+
+    private void apply(List<FuelPriceUpdateItemDto> items, Long updatedBy, Long actorId) {
+        LocalDateTime now = LocalDateTime.now();
+        List<String> fuelTypes = items.stream().map(FuelPriceUpdateItemDto::fuelType).toList();
+        for (FuelPrice price : fuelPriceRepository.findForUpdate(fuelTypes)) {
+            BigDecimal oldPrice = price.getPriceTl();
+            BigDecimal newPrice = priceOf(items, price.getFuelType());
+            price.setPriceTl(newPrice);
+            price.setUpdatedAt(now);
+            price.setUpdatedBy(updatedBy);
+            fuelPriceRepository.save(price);
+            if (oldPrice.compareTo(newPrice) != 0) {
+                eventPublisher.publishEvent(
+                        new FuelPriceChangedEvent(price.getFuelType(), oldPrice, newPrice, now));
             }
         }
+        auditService.record("FUEL_PRICE_UPDATED", actorId, null);
     }
 
-    public List<FuelPrice> getAllPrices() {
-        return fuelPriceRepository.findAll();
+    private static BigDecimal priceOf(List<FuelPriceUpdateItemDto> items, String fuelType) {
+        return items.stream()
+                .filter(item -> item.fuelType().equals(fuelType))
+                .findFirst().orElseThrow()
+                .priceTl().setScale(PRICE_SCALE, RoundingMode.HALF_UP);
     }
 
-    public FuelPrice getPriceByType(String fuelType) {
-        return fuelPriceRepository.findByFuelType(fuelType)
-                .orElseThrow(() -> new ResourceNotFoundException("Yakıt türü bulunamadı: " + fuelType));
+    private FuelPriceResponseDto toDto(FuelPrice price) {
+        return fuelPriceMapper.toDto(price, isStale(price));
     }
 
-    @Scheduled(cron = "0 0 8 * * *")
-    @Transactional
-    public void scheduledPriceUpdate() {
-        log.info("Planlanmış yakıt fiyatı güncelleme görevi tetiklendi.");
-        syncFuelPrices();
-    }
-
-    @Transactional
-    public List<FuelPrice> syncFuelPricesManual() {
-        log.info("Manuel tetiklenen yakıt fiyatı senkronizasyonu çalıştı.");
-        return syncFuelPrices();
-    }
-
-    @Transactional
-    public List<FuelPrice> updateFuelPrices(List<FuelPriceUpdateRequestDto> dtos) {
-        for (FuelPriceUpdateRequestDto dto : dtos) {
-            fuelPriceRepository.findByFuelType(dto.fuelType()).ifPresent(fp -> {
-                fp.setPriceTl(dto.priceTl());
-                fp.setUpdatedAt(LocalDateTime.now());
-                fuelPriceRepository.save(fp);
-            });
-        }
-        return fuelPriceRepository.findAll();
-    }
-
-    private List<FuelPrice> syncFuelPrices() {
-        if (collectApiKey == null || collectApiKey.isBlank()) {
-            log.warn("CollectAPI anahtarı (COLLECTAPI_KEY) tanımlanmadığı için otomatik akaryakıt fiyat güncellemesi yapılamadı.");
-            return fuelPriceRepository.findAll();
-        }
-
-        try {
-            String url = "https://api.collectapi.com/gasPrice/turkeyPrice";
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("authorization", "apikey " + collectApiKey);
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            HttpEntity<Void> entity = new HttpEntity<>(headers);
-
-            ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.GET, entity, Map.class);
-            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                Map<String, Object> body = response.getBody();
-                Boolean success = (Boolean) body.get("success");
-                if (Boolean.TRUE.equals(success) && body.get("result") instanceof List) {
-                    List<Map<String, Object>> results = (List<Map<String, Object>>) body.get("result");
-                    if (!results.isEmpty()) {
-                        // Opet veya PO'yu referans alalım, yoksa ilk sıradakini kullanalım
-                        Map<String, Object> targetBrand = results.get(0);
-                        for (Map<String, Object> brand : results) {
-                            String marka = (String) brand.get("marka");
-                            if (marka != null && (marka.equalsIgnoreCase("Opet") || marka.equalsIgnoreCase("Petrol Ofisi") || marka.equalsIgnoreCase("PO"))) {
-                                targetBrand = brand;
-                                break;
-                            }
-                        }
-
-                        BigDecimal petrolPrice = parsePrice(targetBrand.get("benzin"));
-                        BigDecimal dieselPrice = parsePrice(targetBrand.get("motorin"));
-                        BigDecimal lpgPrice = parsePrice(targetBrand.get("lpg"));
-
-                        updatePriceIfExists("petrol", petrolPrice);
-                        updatePriceIfExists("diesel", dieselPrice);
-                        updatePriceIfExists("lpg", lpgPrice);
-
-                        // Not: CollectAPI elektrik (kWh) fiyatı vermez; elektrik yalnızca admin API ile güncellenir.
-                        log.info("Yakıt fiyatları CollectAPI ile güncellendi (Referans Marka: {}). Benzin: {}, Motorin: {}, LPG: {}",
-                                targetBrand.get("marka"), petrolPrice, dieselPrice, lpgPrice);
-                    }
-                } else {
-                    log.warn("CollectAPI yanıtı başarısız döndü veya sonuç listesi boş: {}", body);
-                }
-            }
-        } catch (Exception e) {
-            log.error("CollectAPI yakıt fiyatları güncellenirken hata oluştu: ", e);
-        }
-
-        return fuelPriceRepository.findAll();
-    }
-
-    private BigDecimal parsePrice(Object val) {
-        if (val == null) return null;
-        try {
-            if (val instanceof Number) {
-                return BigDecimal.valueOf(((Number) val).doubleValue());
-            }
-            String str = val.toString().trim().replace(",", ".");
-            return new BigDecimal(str);
-        } catch (Exception e) {
-            log.warn("Fiyat değeri ayrıştırılamadı: {}", val);
-            return null;
-        }
-    }
-
-    private void updatePriceIfExists(String fuelType, BigDecimal price) {
-        if (price != null && price.compareTo(BigDecimal.ZERO) > 0) {
-            fuelPriceRepository.findByFuelType(fuelType).ifPresent(fp -> {
-                fp.setPriceTl(price);
-                fp.setUpdatedAt(LocalDateTime.now());
-                fuelPriceRepository.save(fp);
-            });
-        }
+    private List<FuelPrice> sortedPrices() {
+        return fuelPriceRepository.findAll().stream()
+                .sorted(Comparator.comparingInt(price -> DISPLAY_ORDER.indexOf(price.getFuelType())))
+                .toList();
     }
 }
-

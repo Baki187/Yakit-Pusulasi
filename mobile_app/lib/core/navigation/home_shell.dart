@@ -7,7 +7,7 @@ import '../../features/auth/providers/permission_provider.dart';
 import '../../features/auth/screens/guest_account_screen.dart';
 import '../../features/auth/screens/profile_screen.dart';
 import '../../features/calculation/screens/calculate_screen.dart';
-import '../../features/fuel/screens/fuel_price_screen.dart';
+import '../../features/fuel/screens/fuel_prices_screen.dart';
 import '../../features/vehicle/screens/my_vehicles_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'home_tab.dart';
@@ -110,7 +110,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   Widget _screen(HomeTab tab) => switch (tab) {
         HomeTab.calculate => const CalculateScreen(),
-        HomeTab.prices => const FuelPriceScreen(),
+        HomeTab.prices => const FuelPricesScreen(),
         HomeTab.vehicles => MyVehiclesScreen(
             onVehicleSelected: () => _selectTab(HomeTab.calculate),
           ),

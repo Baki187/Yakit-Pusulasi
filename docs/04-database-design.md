@@ -262,13 +262,15 @@ Başlangıç yetki kodları: `CATALOG_READ`, `CALC_RUN`, `VEHICLE_OWN_MANAGE`, `
 | destination_lng | NUMERIC(9,6) | NOT NULL, aynı CHECK | |
 | round_trip | BOOLEAN | NOT NULL DEFAULT FALSE | |
 | days_per_week | SMALLINT | CHECK BETWEEN 1 AND 7 | FR-ROUTE-04 |
+| passenger_count | SMALLINT | NOT NULL DEFAULT 1, CHECK BETWEEN 1 AND 9 | FR-CALC-06 |
 | created_at | TIMESTAMP | DEFAULT NOW() | |
 | updated_at | TIMESTAMP | DEFAULT NOW() | |
+| last_used_at | TIMESTAMP | NOT NULL DEFAULT NOW() | Kayıt, düzenleme veya yeniden hesaplamada güncellenir; saklama süresi buna göre işler |
 | | | UNIQUE (user_id, name) | |
 
 İndeks: `idx_saved_routes_user_id`.
 
-Süre dolumu: günlük temizlik görevi, sahibinin `users.route_retention` değerine göre `updated_at` tarihi süreyi aşan rotaları siler (`unlimited` olanlara dokunmaz). Görev, zamanlanmış dış çağrıyla tetiklenir (Render uyku modu nedeniyle).
+Süre dolumu: günlük temizlik görevi, sahibinin `users.route_retention` değerine göre `last_used_at` tarihi süreyi aşan rotaları siler (`unlimited` olanlara dokunmaz). Görev, zamanlanmış dış çağrıyla tetiklenir (Render uyku modu nedeniyle).
 
 **`saved_route_stops` [Yeni]** — FR-CALC-02, FR-ROUTE-01
 
@@ -488,15 +490,16 @@ numaralar prompt'larda sabitlenir.
 | Sürüm (plan) | İçerik |
 |---|---|
 | V7 | `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `refresh_tokens`; roller ve yetkiler seed |
-| V8 | `user_vehicles` ve `vehicle_suggestions` kimlik dönüşümü; ana araç için kullanıcı başına tekil indeks. (`fuel_prices.updated_by` yakıt fiyatı modülünün migration'ında) |
+| V8 | `user_vehicles` ve `vehicle_suggestions` kimlik dönüşümü; ana araç için kullanıcı başına tekil indeks |
 | V9 | Araç modülü: `user_vehicles` kişisel tüketim sütunları ve kısıtları, `vehicle_suggestions` inceleme sütunları ve kısıtları, `trims` yakıt türü ve veri kaynağı kısıtları |
 | V10 | Hesaplama modülü: `route_calculations` |
-| V11 | `saved_routes`, `saved_route_stops`, `fuel_logs` |
-| V12 | `toll_points`, `toll_roads` |
-| V13 | `notifications`, `device_tokens`, `notification_preferences` |
-| V14 | `audit_logs`, `app_settings` (+ varsayılan ayarlar) |
-| V15 (C) | `provinces`, `province_fuel_prices` |
-| V16 (C) | topluluk tabloları |
+| V11 | Yakıt fiyatı modülü: `fuel_prices.updated_by` ve kısıtlar |
+| V12 | Kayıtlı rotalar ve yakıt defteri: `saved_routes`, `saved_route_stops`, `fuel_logs` |
+| V13 | `toll_points`, `toll_roads` |
+| V14 | `notifications`, `device_tokens`, `notification_preferences` |
+| V15 | `audit_logs`, `app_settings` (+ varsayılan ayarlar) |
+| V16 (C) | `provinces`, `province_fuel_prices` |
+| V17 (C) | topluluk tabloları |
 
 V8 notu: mevcut `user_vehicles` ve `vehicle_suggestions` satırları anonim kimliğe aittir ve
 hesaba taşınmaz (karar: FR-AUTH-06 ile anonim UUID kalkıyor). Migration bu satırları siler,

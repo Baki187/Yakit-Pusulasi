@@ -213,7 +213,7 @@ class _MapPickScreenState extends State<_MapPickScreen> {
                       initialZoom: initial == null ? defaultMapZoom : 14,
                       interactionOptions: mapInteraction,
                     ),
-                    children: const [MapTiles()],
+                    children: const [MapTiles(), MapAttribution()],
                   ),
                   // Simgenin ucu harita ortasına gelir.
                   IgnorePointer(

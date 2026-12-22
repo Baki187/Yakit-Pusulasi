@@ -632,8 +632,74 @@ abstract class AppLocalizations {
   /// No description provided for @fuelPricesStale.
   ///
   /// In tr, this message translates to:
-  /// **'Bazı fiyatlar güncel olmayabilir.'**
-  String get fuelPricesStale;
+  /// **'Fiyatlar {days} günden eski olabilir; hesaplamada kendi fiyatını girebilirsin.'**
+  String fuelPricesStale(int days);
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days, plural, =0{bugün} =1{dün} other{{days} gün önce}}'**
+  String daysAgo(int days);
+
+  /// No description provided for @fuelPriceUpdatedBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleyen: {name}'**
+  String fuelPriceUpdatedBy(String name);
+
+  /// No description provided for @fuelPriceConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiyat hâlâ geçerli, tarihini yenile'**
+  String get fuelPriceConfirm;
+
+  /// No description provided for @adminFuelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt fiyatı güncelle'**
+  String get adminFuelTitle;
+
+  /// No description provided for @adminFuelIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} günden eski fiyatlar için kullanıcılar uyarılır. Yalnızca değiştirdiğin ve geçerli olduğunu onayladığın fiyatlar güncellenir.'**
+  String adminFuelIntro(String days);
+
+  /// No description provided for @adminFuelSync.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik kaynaktan güncelle'**
+  String get adminFuelSync;
+
+  /// No description provided for @errorFuelSyncUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik fiyat kaynağına şu an ulaşılamıyor; fiyatları elle girebilirsin.'**
+  String get errorFuelSyncUnavailable;
+
+  /// No description provided for @validationDecimals.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {max} ondalık basamak gir.'**
+  String validationDecimals(String max);
+
+  /// No description provided for @tripCustomPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi yakıt fiyatın'**
+  String get tripCustomPrice;
+
+  /// No description provided for @mapAttribution.
+  ///
+  /// In tr, this message translates to:
+  /// **'OpenStreetMap katkıda bulunanlar'**
+  String get mapAttribution;
+
+  /// No description provided for @openLinkFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı açılamadı.'**
+  String get openLinkFailed;
 
   /// No description provided for @fuelPriceUpdated.
   ///

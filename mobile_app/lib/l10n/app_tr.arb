@@ -89,7 +89,53 @@
   "deleteAccountAcknowledge": "Geri alınamayacağını anlıyorum",
   "fuelPricesTitle": "Yakıt Fiyatları",
   "fuelPricesEmpty": "Fiyat verisi yok",
-  "fuelPricesStale": "Bazı fiyatlar güncel olmayabilir.",
+  "fuelPricesStale": "Fiyatlar {days} günden eski olabilir; hesaplamada kendi fiyatını girebilirsin.",
+  "@fuelPricesStale": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAgo": "{days, plural, =0{bugün} =1{dün} other{{days} gün önce}}",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fuelPriceUpdatedBy": "Güncelleyen: {name}",
+  "@fuelPriceUpdatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelPriceConfirm": "Fiyat hâlâ geçerli, tarihini yenile",
+  "adminFuelTitle": "Yakıt fiyatı güncelle",
+  "adminFuelIntro": "{days} günden eski fiyatlar için kullanıcılar uyarılır. Yalnızca değiştirdiğin ve geçerli olduğunu onayladığın fiyatlar güncellenir.",
+  "@adminFuelIntro": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "adminFuelSync": "Otomatik kaynaktan güncelle",
+  "errorFuelSyncUnavailable": "Otomatik fiyat kaynağına şu an ulaşılamıyor; fiyatları elle girebilirsin.",
+  "validationDecimals": "En fazla {max} ondalık basamak gir.",
+  "@validationDecimals": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "tripCustomPrice": "Kendi yakıt fiyatın",
+  "mapAttribution": "OpenStreetMap katkıda bulunanlar",
+  "openLinkFailed": "Bağlantı açılamadı.",
   "fuelPriceUpdated": "Son güncelleme: {date}",
   "@fuelPriceUpdated": {
     "placeholders": {

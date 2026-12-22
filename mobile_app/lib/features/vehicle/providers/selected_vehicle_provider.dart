@@ -7,6 +7,13 @@ final selectedVehicleProvider =
     NotifierProvider<SelectedVehicleNotifier, UserVehicle?>(
         SelectedVehicleNotifier.new);
 
+/// Hesabı değiştirmeyen seçim; liste yenilenince aynı araç yeni nesneyle gelir.
+bool isSameVehicle(UserVehicle? a, UserVehicle? b) =>
+    a?.isSaved == b?.isSaved &&
+    a?.id == b?.id &&
+    a?.trimId == b?.trimId &&
+    a?.activeFuelType == b?.activeFuelType;
+
 /// Hesaplamada kullanılan araç.
 ///
 /// Seçim yoksa ana araç seçilir; seçili araç silinirse ana araca, o da yoksa

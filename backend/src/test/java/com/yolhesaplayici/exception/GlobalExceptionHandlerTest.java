@@ -278,6 +278,15 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void fuelSyncUnavailableReturns503() throws Exception {
+        mockMvc.perform(get("/fuel-sync-unavailable"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error").value("FUEL_SYNC_UNAVAILABLE"))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    @Test
     void missingAuthenticationReturns401() throws Exception {
         mockMvc.perform(get("/authentication-required"))
                 .andExpect(status().isUnauthorized())
@@ -414,6 +423,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/geocoding-unavailable")
         void geocodingUnavailable() {
             throw new GeocodingUnavailableException();
+        }
+
+        @GetMapping("/fuel-sync-unavailable")
+        void fuelSyncUnavailable() {
+            throw new FuelSyncUnavailableException();
         }
 
         @GetMapping("/authentication-required")

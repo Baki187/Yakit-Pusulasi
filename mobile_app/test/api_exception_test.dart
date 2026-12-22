@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_app/core/network/api_client.dart';
 import 'package:mobile_app/core/network/api_error_text.dart';
 import 'package:mobile_app/core/network/api_exception.dart';
 import 'package:mobile_app/l10n/app_localizations_en.dart';
@@ -92,6 +93,7 @@ void main() {
       'FORBIDDEN',
       'TOO_MANY_REQUESTS',
       'LAST_SUPER_ADMIN',
+      'FUEL_SYNC_UNAVAILABLE',
       'UNKNOWN',
     ];
 
@@ -105,6 +107,12 @@ void main() {
       trTexts.add(trText);
     }
     expect(trTexts, hasLength(codes.length));
+  });
+
+  test('zaman aşımları AppConfig değerleridir', () {
+    final options = ApiClient.create().options;
+    expect(options.connectTimeout, const Duration(seconds: 60));
+    expect(options.receiveTimeout, const Duration(seconds: 30));
   });
 
   test('aynı metni paylaşan kodlar', () {

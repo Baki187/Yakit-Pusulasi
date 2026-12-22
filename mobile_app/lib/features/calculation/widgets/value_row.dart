@@ -11,6 +11,9 @@ class ValueRow extends StatelessWidget {
   final bool estimated;
   final bool emphasized;
 
+  /// Verilirse satır dokunulabilir olur ve sağında ok çıkar.
+  final VoidCallback? onTap;
+
   const ValueRow({
     super.key,
     required this.label,
@@ -18,6 +21,7 @@ class ValueRow extends StatelessWidget {
     this.detail,
     this.estimated = false,
     this.emphasized = false,
+    this.onTap,
   });
 
   @override
@@ -27,7 +31,7 @@ class ValueRow extends StatelessWidget {
     final muted = colors.mutedText;
     final detail = this.detail;
     final style = emphasized ? theme.titleMedium : theme.bodyLarge;
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
@@ -56,8 +60,10 @@ class ValueRow extends StatelessWidget {
               style: style?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
+          if (onTap != null) Icon(Icons.chevron_right, color: muted),
         ],
       ),
     );
+    return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
 }

@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yolhesaplayici.security.JwtService;
 import com.yolhesaplayici.security.PermissionCache;
 import com.yolhesaplayici.service.ExternalCallThrottle;
-import com.yolhesaplayici.service.FuelPriceService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +13,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.cache.CacheManager;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -45,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(FuelPriceEventRecorder.class)
 abstract class AbstractIntegrationTest {
 
     static final String PASSWORD = "ornekParola1";
@@ -58,12 +59,10 @@ abstract class AbstractIntegrationTest {
     private static final String WRONG_DATABASE_MESSAGE =
             "TEST_DB_URL bir test veritabanını (adı _test ile biten) göstermeli";
 
-    /** OSRM ve Nominatim'in yerine geçer; testler gerçek ağa çıkmaz. */
+    /** OSRM, Nominatim ve CollectAPI'nin yerine geçer; testler gerçek ağa çıkmaz. */
     static final FakeExternalServices EXTERNAL = new FakeExternalServices();
 
     // Tüm sınıflar aynı Spring bağlamını paylaşsın diye sahteler yalnızca burada tanımlanır
-    @MockBean
-    FuelPriceService fuelPriceService; // CollectAPI'ye çıkar
     @MockBean
     ExternalCallThrottle externalCallThrottle; // testler saniyede 1 isteği beklemesin
 
@@ -77,6 +76,8 @@ abstract class AbstractIntegrationTest {
     PermissionCache permissionCache;
     @Autowired
     CacheManager cacheManager;
+    @Autowired
+    FuelPriceEventRecorder fuelPriceEvents;
 
     @Value("${jwt.secret}")
     private String jwtSecret;
@@ -89,6 +90,8 @@ abstract class AbstractIntegrationTest {
     static void externalServices(DynamicPropertyRegistry registry) {
         registry.add("osrm.base-url", EXTERNAL::baseUrl);
         registry.add("nominatim.base-url", EXTERNAL::baseUrl);
+        registry.add("collectapi.base-url", EXTERNAL::baseUrl);
+        registry.add("collectapi.key", () -> ""); // geliştiricinin ortamındaki anahtar kullanılmasın
         registry.add("app.external-call.timeout-ms", () -> 1000);
     }
 
@@ -110,6 +113,11 @@ abstract class AbstractIntegrationTest {
             throw new IllegalStateException(WRONG_DATABASE_MESSAGE);
         }
         jdbcTemplate.execute("TRUNCATE users RESTART IDENTITY CASCADE");
+        // fuel_prices.updated_by yüzünden CASCADE yakıt fiyatlarını da boşaltır; V3'teki satırlar geri yazılır
+        jdbcTemplate.update("""
+                INSERT INTO fuel_prices (fuel_type, price_tl, updated_at)
+                VALUES ('electric', 5.5, NOW()), ('lpg', 18.5, NOW()), ('petrol', 42, NOW()), ('diesel', 41, NOW())""");
+        fuelPriceEvents.clear();
         jdbcTemplate.update("DELETE FROM brands WHERE name LIKE ?", TEST_BRAND_PREFIX + "%");
         permissionCache.evictAll();
     }

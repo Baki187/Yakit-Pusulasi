@@ -52,7 +52,7 @@ Migration **V9** (`V9__vehicle_module.sql`):
 3. `trims`: `engine_fuel_type` için `CHECK IN ('diesel','petrol','electric','phev','hev')`, `data_source`
    için `CHECK IN ('eea','carquery','manual','user')`.
 
-V1–V8 değişmez. Araç sınırı (5) yönetim modülü `app_settings` tablosunu (V14) getirene kadar sabittir.
+V1–V8 değişmez. Araç sınırı (5) yönetim modülü `app_settings` tablosunu (V15) getirene kadar sabittir.
 
 ## 4. Ekranlar
 
@@ -173,7 +173,7 @@ Mobil metinler (`05` Bölüm 6 tablosuna eklenir): `SUGGESTION_LIMIT_REACHED` "E
 | Yakıt defteri | Önerilen gerçek tüketim kullanıcı onayıyla `custom_consumption_*` alanlarına yazılır (FR-LOG-04); araç silinince yakıt kayıtları silinir |
 | Kayıtlı rotalar | Rota aracı silinirse rotanın `user_vehicle_id` alanı boşalır |
 | Bildirim | Öneri onay/ret sonucu kullanıcıya bildirim (bildirim modülü) |
-| Yönetim | `app_settings.max_vehicles_per_user` (V14 sonrası), denetim kaydı, S22 kısayolları |
+| Yönetim | `app_settings.max_vehicles_per_user` (V15 sonrası), denetim kaydı, S22 kısayolları |
 
 ## 10. Beklenen test senaryoları
 

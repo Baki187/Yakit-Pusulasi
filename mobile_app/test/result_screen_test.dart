@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/features/calculation/models/trip_form.dart';
 import 'package:mobile_app/features/calculation/screens/result_screen.dart';
 import 'package:mobile_app/features/calculation/widgets/estimated_badge.dart';
+import 'package:mobile_app/features/fuel/screens/fuel_prices_screen.dart';
 import 'helpers/auth_test_kit.dart';
 import 'helpers/calculation_test_kit.dart';
 import 'helpers/vehicle_test_kit.dart';
@@ -68,6 +69,12 @@ void main() {
     expect(find.text('Dönüş'), findsNothing);
     expect(find.text('Yakıt fiyatı güncel olmayabilir.'), findsOneWidget);
     expect(find.text('Özel fiyat'), findsOneWidget);
+  });
+
+  testWidgets('fiyat satırına dokununca S11 açılır', (tester) async {
+    await open(tester, resultJson());
+    await tapVisible(tester, find.text('Kullanılan fiyat'));
+    expect(find.byType(FuelPricesScreen), findsOneWidget);
   });
 
   testWidgets('PHEV: iki miktar ve iki fiyat', (tester) async {

@@ -165,6 +165,11 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.SERVICE_UNAVAILABLE, "GEOCODING_UNAVAILABLE", ex.getMessage());
     }
 
+    @ExceptionHandler(FuelSyncUnavailableException.class)
+    public ResponseEntity<ApiErrorDto> handleFuelSyncUnavailable(FuelSyncUnavailableException ex) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "FUEL_SYNC_UNAVAILABLE", ex.getMessage());
+    }
+
     /** Misafire açık bir uçta giriş gerektiren istek (ör. kayıtlı araçla hesaplama) */
     @ExceptionHandler(AuthenticationCredentialsNotFoundException.class)
     public ResponseEntity<ApiErrorDto> handleAuthenticationRequired(AuthenticationCredentialsNotFoundException ex) {

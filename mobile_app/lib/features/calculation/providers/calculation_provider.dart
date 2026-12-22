@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../vehicle/models/user_vehicle.dart';
 import '../../vehicle/providers/selected_vehicle_provider.dart';
 import '../models/route_cost_result.dart';
 import '../services/calculation_api.dart';
@@ -47,7 +46,7 @@ class CalculationNotifier extends Notifier<CalculationState> {
       if (previous != null && !next.hasSameInputs(previous)) _reset();
     });
     ref.listen(selectedVehicleProvider, (previous, next) {
-      if (!_isSameVehicle(previous, next)) _reset();
+      if (!isSameVehicle(previous, next)) _reset();
     });
     ref.onDispose(() {
       _generation++;
@@ -83,11 +82,4 @@ class CalculationNotifier extends Notifier<CalculationState> {
     _wakingTimer?.cancel();
     state = const CalculationState.idle();
   }
-
-  /// Liste yenilenince aynı araç yeni nesneyle gelir.
-  static bool _isSameVehicle(UserVehicle? a, UserVehicle? b) =>
-      a?.isSaved == b?.isSaved &&
-      a?.id == b?.id &&
-      a?.trimId == b?.trimId &&
-      a?.activeFuelType == b?.activeFuelType;
 }

@@ -12,6 +12,7 @@ class AppPermission {
   static const String suggestionCreate = 'SUGGESTION_CREATE';
   static const String suggestionReview = 'SUGGESTION_REVIEW';
   static const String catalogManage = 'CATALOG_MANAGE';
+  static const String fuelPriceUpdate = 'FUEL_PRICE_UPDATE';
 }
 
 /// Geçerli yetki kümesi. Yalnızca görünümü belirler; asıl denetim backend'dedir.

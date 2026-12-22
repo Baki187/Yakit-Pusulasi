@@ -34,6 +34,7 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 |---|---|---|
 | `OSRM_URL` | Rota servisi adresi | `https://router.project-osrm.org` |
 | `NOMINATIM_URL` | Adres arama servisi adresi | `https://nominatim.openstreetmap.org` |
+| `COLLECTAPI_URL` | Otomatik yakıt fiyatı kaynağının adresi; yalnızca `COLLECTAPI_KEY` tanımlıysa kullanılır | `https://api.collectapi.com` |
 | `TRUSTED_PROXY_HOPS` | Uygulamanın önündeki güvenilen vekil sayısı; misafir istek sınırı istemci IP'sini buna göre bulur | `0` (yerel); yayında vekil sayısı |
 | `APP_CONTACT` | Dış servislere `User-Agent` içinde bildirilen iletişim; yayında bir e-posta tanımlanır | boş (yalnızca `YakitPusulasi/1.0`) |
 
@@ -59,7 +60,7 @@ Diğer isteğe bağlı değişkenler (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_
    [Convert]::ToBase64String($b)
    ```
 
-4. Çalıştır. Flyway `V1`–`V10` migration'larını sırayla uygular.
+4. Çalıştır. Flyway `V1`–`V11` migration'larını sırayla uygular.
 
 > Anahtarı değiştirirsen eski erişim token'ları geçersiz olur.
 >
@@ -115,7 +116,7 @@ mvn test
 
 `*IT` sınıfları gerçek güvenlik zinciri ve ayrı bir test veritabanıyla çalışır; `mvn test` bunları çalıştırmaz.
 
-> **Uyarı:** testler veritabanındaki tüm kullanıcıları ve onlara bağlı verileri siler. Adı `_test` ile
+> **Uyarı:** testler veritabanındaki tüm kullanıcıları ve onlara bağlı verileri siler, yakıt fiyatlarını sıfırlar. Adı `_test` ile
 > bitmeyen bir veritabanında çalışmayı reddederler.
 
 Bir kez, test veritabanını oluştur (tabloları Flyway kurar):

@@ -42,6 +42,7 @@ class AdminUserIT extends AbstractIntegrationTest {
             "POST /api/admin/catalog/models/{modelId}/trims",
             "PUT /api/admin/catalog/trims/{id}",
             "DELETE /api/admin/catalog/trims/{id}",
+            "GET /api/admin/fuel/prices",
             "PUT /api/admin/fuel/prices",
             "POST /api/admin/fuel/prices/sync",
             "GET /api/admin/users",
@@ -94,7 +95,7 @@ class AdminUserIT extends AbstractIntegrationTest {
                         "{\"name\":\"X\"}";
                 case "/api/admin/catalog/models/{modelId}/trims", "/api/admin/catalog/trims/{id}" ->
                         "{\"engineFuelType\":\"petrol\"}";
-                case "/api/admin/fuel/prices" -> "[]";
+                case "/api/admin/fuel/prices" -> "{\"items\":[{\"fuelType\":\"petrol\",\"priceTl\":50}]}";
                 case "/api/admin/users/{id}/role" -> "{\"role\":\"ADMIN\"}";
                 default -> "{}";
             };

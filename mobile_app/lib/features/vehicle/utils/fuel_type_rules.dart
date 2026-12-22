@@ -32,6 +32,10 @@ String fuelTypeLabel(AppLocalizations l10n, String type) => switch (type) {
       _ => type,
     };
 
+/// Fiyatın ve miktarın birimi: `L` veya `kWh`.
+String fuelUnit(String activeFuelType) =>
+    activeFuelType == 'electric' ? 'kWh' : 'L';
+
 IconData fuelTypeIcon(String type) => switch (type) {
       'electric' => Icons.bolt,
       'phev' => Icons.electrical_services,

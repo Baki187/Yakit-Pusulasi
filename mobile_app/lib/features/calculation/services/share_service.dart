@@ -36,6 +36,9 @@ class DeviceExternalActions implements ExternalActions {
 }
 
 class ShareService {
+  static final Uri _mapCopyrightUri =
+      Uri.parse('https://www.openstreetmap.org/copyright');
+
   final ExternalActions _actions;
 
   ShareService(this._actions);
@@ -52,6 +55,8 @@ class ShareService {
 
   Future<bool> openYandexMaps(TripForm trip) =>
       _open(yandexMapsUri(trip.points));
+
+  Future<bool> openMapCopyright() => _open(_mapCopyrightUri);
 
   Future<bool> _open(Uri url) async {
     try {

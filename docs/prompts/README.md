@@ -127,4 +127,7 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P08 | Mobil araç modülü (S07–S10, S25, S26) | Araç (mobil) | P06, P07 | FR-VEH-01..07 | Doğrulandı (v1, K1–K10 geçti; 149 test) |
 | P09 | Backend hesaplama ve adres (V10, duraklar, CO₂, istatistik, sınırlar) | Hesaplama (backend) | P07 | FR-CALC-01..10, FR-SHARE-03, NFR-05, NFR-06 | Doğrulandı (v2, K1–K9 geçti; 236 birim + 124 entegrasyon testi) |
 | P10 | Mobil hesaplama ve adres (S04, S05, S06) | Hesaplama (mobil) | P08, P09 | FR-CALC-01..10, FR-SHARE-01..03 | Doğrulandı (v1, K1–K10 geçti; 190 test) |
+| P11 | Yakıt fiyatı modülü (V11, S11, S27, misafir özel fiyat, zaman aşımı, harita kaynak gösterimi) | Yakıt fiyatı (backend ve mobil) | P09, P10 | FR-FUEL-01..04, FR-FUEL-06 | Doğrulandı (v1, K1–K11 geçti; 267 birim + 141 entegrasyon + 212 mobil test) |
+| P12 | Backend kayıtlı rotalar, yakıt defteri ve bakım görevi (V12) | Rotalar ve yakıt defteri (backend) | P11 | FR-ROUTE-01..05, FR-LOG-01..05 | Taslak |
+| P13 | Mobil kayıtlı rotalar ve yakıt defteri (S12–S15) | Rotalar ve yakıt defteri (mobil) | P12 | FR-ROUTE-01..05, FR-LOG-01..05 | Planlandı |
 

@@ -1,30 +1,29 @@
 package com.yolhesaplayici.mapper;
 
+import com.yolhesaplayici.dto.AdminFuelPriceDto;
 import com.yolhesaplayici.dto.FuelPriceResponseDto;
 import com.yolhesaplayici.entity.FuelPrice;
-import com.yolhesaplayici.service.FuelPriceService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
+import com.yolhesaplayici.entity.User;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 
-import java.util.List;
+@Mapper(componentModel = "spring")
+public interface FuelPriceMapper {
 
-/** FuelPrice → DTO. "stale" alanı FuelPriceService'teki yaş kuralından hesaplanır. */
-@Component
-@RequiredArgsConstructor
-public class FuelPriceMapper {
+    @Mapping(target = "unit", source = "price.fuelType", qualifiedByName = "unit")
+    FuelPriceResponseDto toDto(FuelPrice price, boolean stale);
 
-    private final FuelPriceService fuelPriceService;
+    @Mapping(target = "unit", source = "price.fuelType", qualifiedByName = "unit")
+    @Mapping(target = "updatedAt", source = "price.updatedAt")
+    @Mapping(target = "updatedBy", source = "updater")
+    AdminFuelPriceDto toAdminDto(FuelPrice price, boolean stale, User updater);
 
-    public FuelPriceResponseDto toDto(FuelPrice entity) {
-        if (entity == null) return null;
-        return new FuelPriceResponseDto(
-                entity.getFuelType(),
-                entity.getPriceTl(),
-                entity.getUpdatedAt(),
-                fuelPriceService.isStale(entity));
-    }
+    AdminFuelPriceDto.UserRef toUserRef(User user);
 
-    public List<FuelPriceResponseDto> toDtoList(List<FuelPrice> entities) {
-        return entities.stream().map(this::toDto).toList();
+    /** {@code @Named} olmasaydı MapStruct bu dönüşümü bütün metin alanlarına uygulardı. */
+    @Named("unit")
+    default String unitOf(String fuelType) {
+        return "electric".equals(fuelType) ? "kWh" : "L";
     }
 }

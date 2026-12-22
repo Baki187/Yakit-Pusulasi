@@ -111,6 +111,9 @@ class VehicleValidators {
 
   /// 0'dan büyük, en fazla [max]. Sunucu iki ondalığa yuvarladığı için
   /// 0'a yuvarlanan değer de geçersizdir.
+  static bool isPositive(double? number, {required double max}) =>
+      number != null && number <= max && (number * 100).round() > 0;
+
   static String? positive(
     AppLocalizations l10n,
     String? value, {
@@ -119,8 +122,7 @@ class VehicleValidators {
   }) {
     final text = textOrNull(value ?? '');
     if (text == null) return required ? l10n.validationRequired : null;
-    final number = parseDecimal(text);
-    return number != null && number <= max && (number * 100).round() > 0
+    return isPositive(parseDecimal(text), max: max)
         ? null
         : l10n.validationPositiveMax(formatDecimal(l10n, max));
   }

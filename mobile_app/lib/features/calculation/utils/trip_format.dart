@@ -12,6 +12,12 @@ String formatMoney(AppLocalizations l10n, double value) {
   return l10n.localeName == 'tr' ? '$amount ₺' : '₺$amount';
 }
 
+/// `55,125 ₺/L` (TR), `₺55.125/L` (EN); üçüncü ondalık yalnızca varsa yazılır.
+String formatUnitPrice(AppLocalizations l10n, double value, String unit) {
+  final amount = _number(l10n, '#,##0.00#', value);
+  return l10n.localeName == 'tr' ? '$amount ₺/$unit' : '₺$amount/$unit';
+}
+
 String formatKm(AppLocalizations l10n, double km) =>
     '${_number(l10n, '#,##0.0', km)} km';
 
