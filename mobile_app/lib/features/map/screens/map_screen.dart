@@ -11,6 +11,7 @@ import 'package:mobile_app/core/providers/providers.dart';
 import 'package:mobile_app/core/theme/app_colors.dart';
 import 'package:mobile_app/features/auth/providers/permission_provider.dart';
 import 'package:mobile_app/features/auth/widgets/login_required_sheet.dart';
+import 'package:mobile_app/features/vehicle/providers/selected_vehicle_provider.dart';
 import 'package:mobile_app/features/vehicle/screens/my_vehicles_screen.dart';
 import 'package:mobile_app/features/vehicle/screens/vehicle_selection_screen.dart';
 import 'package:mobile_app/l10n/app_localizations.dart';
@@ -371,6 +372,8 @@ class _BottomPanel extends ConsumerWidget {
     final colors = context.appColors;
     final hasRoute = currentLocation != null && destination != null;
     final canSaveVehicles = hasPermission(ref, AppPermission.vehicleOwnManage);
+    // Girişli kullanıcıda da izlenir: ana araç hesaplamadan önce seçilmiş olur.
+    final selectedVehicle = ref.watch(selectedVehicleProvider);
 
     return Container(
       margin: const EdgeInsets.all(12),
@@ -398,7 +401,7 @@ class _BottomPanel extends ConsumerWidget {
                 dense: true,
                 leading: Icon(Icons.directions_car, color: colors.mutedText),
                 title: Text(
-                  ref.watch(selectedUserVehicleProvider)?.displayName ??
+                  selectedVehicle?.displayName ??
                       AppLocalizations.of(context).vehicleChoose,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -480,7 +483,7 @@ class _BottomPanel extends ConsumerWidget {
 
   void _onCalculate(BuildContext context, WidgetRef ref, bool canSaveVehicles) {
     final scheme = Theme.of(context).colorScheme;
-    final vehicle = ref.read(selectedUserVehicleProvider);
+    final vehicle = ref.read(selectedVehicleProvider);
     if (vehicle == null) {
       if (!canSaveVehicles) {
         _chooseVehicle(context);

@@ -1,15 +1,33 @@
+import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/models/models.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/providers/providers.dart';
-import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/async_state_view.dart';
+import '../../../core/widgets/empty_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/providers/auth_controller.dart';
 import '../../auth/providers/permission_provider.dart';
 import '../../auth/widgets/auth_form.dart';
+import '../../auth/widgets/login_required_sheet.dart';
+import '../models/brand.dart';
+import '../models/car_model.dart';
+import '../models/trim.dart';
+import '../models/trim_search_result.dart';
+import '../models/user_vehicle.dart';
+import '../providers/catalog_providers.dart';
+import '../providers/selected_vehicle_provider.dart';
+import '../providers/user_vehicles_provider.dart';
+import '../utils/fuel_type_rules.dart';
+import '../utils/vehicle_format.dart';
+import '../widgets/fuel_type_chip.dart';
+import 'vehicle_edit_screen.dart';
+import 'vehicle_suggestion_screen.dart';
 
-/// 3 adımlı araç seçim akışı: Marka → Model → Trim
+/// S07 Araç seçimi: marka → model → donanım → yakıt türü, veya arama.
+///
+/// Kullanıcıda seçilen araç kaydedilir; misafirde yalnızca bellekte tutulur.
 class VehicleSelectionScreen extends ConsumerStatefulWidget {
   const VehicleSelectionScreen({super.key});
 
@@ -20,327 +38,401 @@ class VehicleSelectionScreen extends ConsumerStatefulWidget {
 
 class _VehicleSelectionScreenState
     extends ConsumerState<VehicleSelectionScreen> {
-  Brand? _selectedBrand;
-  CarModel? _selectedModel;
-  Trim? _selectedTrim;
-  String? _activeFuelType;
-  final _nicknameController = TextEditingController();
+  static const int _minQueryLength = 2;
+  static const Duration _debounce = Duration(milliseconds: 400);
 
+  final _searchController = TextEditingController();
+  Timer? _debounceTimer;
+
+  /// Boşsa arama yapılmaz, adımlar gösterilir.
+  String _query = '';
+
+  Brand? _brand;
+  CarModel? _model;
+
+  /// Yakıt türü bekleyen donanım; marka ve model adı içinde değildir.
+  ({Trim trim, String brandName, String modelName})? _picked;
   bool _saving = false;
-  int _step = 0; // 0=marka, 1=model, 2=trim, 3=yakıt/kaydet
+
+  bool get _atStart => _picked == null && _brand == null && _query.isEmpty;
 
   @override
   void dispose() {
-    _nicknameController.dispose();
+    _debounceTimer?.cancel();
+    _searchController.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final canSave = hasPermission(ref, AppPermission.vehicleOwnManage);
-    return Scaffold(
-      appBar: AppBar(
-        title: canSave
-            ? const Text('Araç Ekle')
-            : Text(AppLocalizations.of(context).vehicleChoose),
-        leading: _step > 0
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => setState(() => _step--),
-              )
-            : const CloseButton(),
-      ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 250),
-        child: [
-          _BrandStep(
-            key: const ValueKey(0),
-            onSelected: (brand) {
-              _selectedBrand = brand;
-              ref.read(selectedBrandIdProvider.notifier).state = brand.id;
-              setState(() => _step = 1);
-            },
-          ),
-          _ModelStep(
-            key: const ValueKey(1),
-            onSelected: (model) {
-              _selectedModel = model;
-              ref.read(selectedModelIdProvider.notifier).state = model.id;
-              setState(() => _step = 2);
-            },
-          ),
-          _TrimStep(
-            key: const ValueKey(2),
-            onSelected: (trim) {
-              _selectedTrim = trim;
-              _activeFuelType = trim.allowedActiveFuels.first;
-              setState(() => _step = 3);
-            },
-          ),
-          _SaveStep(
-            key: const ValueKey(3),
-            trim: _selectedTrim,
-            activeFuelType: _activeFuelType,
-            nicknameController: _nicknameController,
-            onFuelChanged: (f) => setState(() => _activeFuelType = f),
-            saveLabel: canSave
-                ? 'Aracı Kaydet'
-                : AppLocalizations.of(context).vehicleUse,
-            onSave: _saving ? null : (canSave ? _saveVehicle : _useUnsaved),
-          ),
-        ][_step],
-      ),
-    );
+  void _onSearchChanged(String text) {
+    _debounceTimer?.cancel();
+    final query = text.trim();
+    if (query.length < _minQueryLength) {
+      setState(() => _query = '');
+      return;
+    }
+    // Temizle düğmesi ve ipucu yazarken de güncellenir.
+    setState(() {});
+    _debounceTimer = Timer(_debounce, () => setState(() => _query = query));
   }
 
-  String? get _nickname {
-    final text = _nicknameController.text.trim();
-    return text.isEmpty ? null : text;
+  void _clearSearch() {
+    _searchController.clear();
+    _onSearchChanged('');
   }
 
-  /// Misafir: seçim sunucuya gönderilmeden yalnızca bellekte tutulur.
-  void _useUnsaved() {
-    final trim = _selectedTrim;
-    final fuel = _activeFuelType;
-    if (trim == null || fuel == null) return;
-    ref.read(selectedUserVehicleProvider.notifier).state = UserVehicle.unsaved(
-      trim: trim,
-      activeFuelType: fuel,
-      nickname: _nickname,
-      brandName: _selectedBrand?.name,
-      modelName: _selectedModel?.name,
-    );
-    Navigator.pop(context);
+  void _back() {
+    if (_saving) return;
+    if (_picked != null) {
+      setState(() => _picked = null);
+    } else if (_query.isNotEmpty) {
+      _clearSearch();
+    } else {
+      setState(() => _model != null ? _model = null : _brand = null);
+    }
   }
 
-  Future<void> _saveVehicle() async {
-    if (_selectedTrim == null || _activeFuelType == null) return;
+  void _pickTrim(Trim trim, String brandName, String modelName) {
+    FocusScope.of(context).unfocus();
+    // Bekleyen arama, yakıt adımından dönünce ekranı değiştirmesin.
+    _debounceTimer?.cancel();
+    final picked = (trim: trim, brandName: brandName, modelName: modelName);
+    final fuels = allowedActiveFuels(trim.engineFuelType);
+    if (fuels.length == 1) {
+      _finish(picked, fuels.single);
+    } else {
+      setState(() => _picked = picked);
+    }
+  }
+
+  Future<void> _finish(
+    ({Trim trim, String brandName, String modelName}) picked,
+    String fuelType,
+  ) async {
+    if (_saving) return;
+    final selection = ref.read(selectedVehicleProvider.notifier);
+    final canSave = ref
+        .read(permissionProvider)
+        .contains(AppPermission.vehicleOwnManage);
+    if (!canSave) {
+      selection.select(UserVehicle.unsaved(
+        trim: picked.trim,
+        activeFuelType: fuelType,
+        brandName: picked.brandName,
+        modelName: picked.modelName,
+      ));
+      Navigator.pop(context);
+      return;
+    }
+
     setState(() => _saving = true);
     try {
-      final repo = ref.read(vehicleRepositoryProvider);
-      await repo.addUserVehicle(
-        trimId: _selectedTrim!.id,
-        activeFuelType: _activeFuelType!,
-        nickname: _nickname,
-      );
-      ref.invalidate(userVehiclesProvider);
-      // Bu ekran Araçlarım'dan açılır; geri dönünce yenilenen liste görünür.
-      if (mounted) Navigator.pop(context);
+      final vehicle = await ref
+          .read(userVehiclesProvider.notifier)
+          .add(trimId: picked.trim.id, activeFuelType: fuelType);
+      if (!mounted) return;
+      selection.select(vehicle);
+      _closeWithEditOption(vehicle);
     } catch (e) {
       if (mounted) showApiErrorSnackBar(context, e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
-}
 
-// ─── Adım 1: Marka ──────────────────────────────────────────────────
-class _BrandStep extends ConsumerWidget {
-  final ValueChanged<Brand> onSelected;
-  const _BrandStep({required this.onSelected, super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final brands = ref.watch(brandsProvider);
-    return brands.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => ErrorView(
-        error: e,
-        onRetry: () => ref.invalidate(brandsProvider),
-      ),
-      data: (list) => ListView.builder(
-        padding: const EdgeInsets.all(12),
-        itemCount: list.length,
-        itemBuilder: (_, i) => _ListTile(
-          title: list[i].name,
-          subtitle: list[i].country,
-          icon: Icons.directions_car_outlined,
-          onTap: () => onSelected(list[i]),
+  void _closeWithEditOption(UserVehicle vehicle) {
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(l10n.vehicleAdded),
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.edit,
+          onPressed: () => navigator.push(MaterialPageRoute<void>(
+            builder: (_) => VehicleEditScreen(vehicle: vehicle),
+          )),
         ),
-      ),
-    );
+      ));
+    navigator.pop();
   }
-}
 
-// ─── Adım 2: Model ──────────────────────────────────────────────────
-class _ModelStep extends ConsumerWidget {
-  final ValueChanged<CarModel> onSelected;
-  const _ModelStep({required this.onSelected, super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final models = ref.watch(modelsProvider);
-    return models.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => ErrorView(
-        error: e,
-        onRetry: () => ref.invalidate(modelsProvider),
-      ),
-      data: (list) => ListView.builder(
-        padding: const EdgeInsets.all(12),
-        itemCount: list.length,
-        itemBuilder: (_, i) => _ListTile(
-          title: list[i].name,
-          subtitle: list[i].yearRange,
-          icon: Icons.directions_car,
-          onTap: () => onSelected(list[i]),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Adım 3: Trim ───────────────────────────────────────────────────
-class _TrimStep extends ConsumerWidget {
-  final ValueChanged<Trim> onSelected;
-  const _TrimStep({required this.onSelected, super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final trims = ref.watch(trimsProvider);
-    return trims.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => ErrorView(
-        error: e,
-        onRetry: () => ref.invalidate(trimsProvider),
-      ),
-      data: (list) => ListView.builder(
-        padding: const EdgeInsets.all(12),
-        itemCount: list.length,
-        itemBuilder: (_, i) => _ListTile(
-          title: list[i].displayName,
-          subtitle: _fuelLabel(list[i].engineFuelType),
-          icon: Icons.settings_outlined,
-          onTap: () => onSelected(list[i]),
-        ),
-      ),
+  Future<void> _openSuggestion() async {
+    if (!await requireSignIn(context, ref) || !mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const VehicleSuggestionScreen()),
     );
   }
 
-  String _fuelLabel(String t) {
-    const map = {
-      'diesel': 'Dizel',
-      'petrol': 'Benzin',
-      'electric': 'Elektrik',
-      'phev': 'PHEV (Plug-in Hibrit)',
-      'hev': 'HEV (Hibrit)',
-    };
-    return map[t] ?? t;
+  String _title(AppLocalizations l10n) {
+    final picked = _picked;
+    final path = picked != null
+        ? [picked.brandName, picked.modelName, picked.trim.displayName]
+        : _query.isNotEmpty
+            ? const <String>[]
+            : [
+                if (_brand != null) _brand!.name,
+                if (_model != null) _model!.name,
+              ];
+    return path.isEmpty ? l10n.vehicleChoose : path.join(' › ');
   }
-}
-
-// ─── Adım 4: Kaydet ─────────────────────────────────────────────────
-class _SaveStep extends StatelessWidget {
-  final Trim? trim;
-  final String? activeFuelType;
-  final TextEditingController nicknameController;
-  final ValueChanged<String> onFuelChanged;
-  final String saveLabel;
-  final VoidCallback? onSave;
-
-  const _SaveStep({
-    required this.trim,
-    required this.activeFuelType,
-    required this.nicknameController,
-    required this.onFuelChanged,
-    required this.saveLabel,
-    required this.onSave,
-    super.key,
-  });
 
   @override
   Widget build(BuildContext context) {
-    if (trim == null) return const SizedBox();
-    final allowedFuels = trim!.allowedActiveFuels;
+    final l10n = AppLocalizations.of(context);
+    // Geri dönülen adım yeniden yüklenmesin diye önceki adımlar da izlenir.
+    final brands = ref.watch(brandsProvider);
+    final brand = _brand;
+    final models =
+        brand == null ? null : ref.watch(modelsByBrandProvider(brand.id));
+    final model = _model;
+    final trims =
+        model == null ? null : ref.watch(trimsByModelProvider(model.id));
+    final results =
+        _query.isEmpty ? null : ref.watch(trimSearchProvider(_query));
+    final isGuest =
+        ref.watch(authControllerProvider.select((s) => s is AuthGuest));
+    final canSuggest =
+        isGuest || hasPermission(ref, AppPermission.suggestionCreate);
+    final picked = _picked;
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(trim!.displayName,
-              style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 24),
-
-          // Takma Ad
-          TextField(
-            controller: nicknameController,
-            decoration: const InputDecoration(
-              labelText: 'Araç takma adı (opsiyonel)',
-              prefixIcon: Icon(Icons.label_outline),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // Aktif Yakıt Türü
-          Text('Aktif Yakıt Türü',
-              style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 8),
-          RadioGroup<String>(
-            groupValue: activeFuelType,
-            onChanged: (v) => v != null ? onFuelChanged(v) : null,
+    return PopScope(
+      canPop: _atStart && !_saving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_title(l10n)),
+          leading: _atStart ? const CloseButton() : BackButton(onPressed: _back),
+        ),
+        body: SafeArea(
+          child: AbsorbPointer(
+            absorbing: _saving,
             child: Column(
               children: [
-                for (final fuel in allowedFuels)
-                  RadioListTile<String>(
-                    value: fuel,
-                    title: Text(_fuelLabel(fuel)),
+                if (_saving) const LinearProgressIndicator(minHeight: 2),
+                if (picked == null) _searchField(l10n),
+                Expanded(
+                  child: picked != null
+                      ? _FuelStep(
+                          fuels:
+                              allowedActiveFuels(picked.trim.engineFuelType),
+                          onSelected: (fuel) => _finish(picked, fuel),
+                        )
+                      : results != null
+                          ? _searchResults(l10n, results)
+                          : _catalogStep(l10n, brands, models, trims),
+                ),
+                if (picked == null && canSuggest)
+                  TextButton.icon(
+                    onPressed: _openSuggestion,
+                    icon: const Icon(Icons.help_outline),
+                    label: Text(l10n.vehicleNotListed),
                   ),
               ],
             ),
           ),
-
-          const Spacer(),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: onSave,
-              icon: const Icon(Icons.check),
-              label: Text(saveLabel),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  String _fuelLabel(String t) {
-    const map = {
-      'diesel': 'Dizel',
-      'petrol': 'Benzin',
-      'lpg': 'LPG',
-      'electric': 'Elektrik',
-    };
-    return map[t] ?? t;
+  Widget _searchField(AppLocalizations l10n) {
+    final length = _searchController.text.trim().length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: TextField(
+        controller: _searchController,
+        onChanged: _onSearchChanged,
+        textInputAction: TextInputAction.search,
+        inputFormatters: [LengthLimitingTextInputFormatter(100)],
+        decoration: InputDecoration(
+          hintText: l10n.vehicleSearchHint,
+          helperText: length > 0 && length < _minQueryLength
+              ? l10n.searchMinLength
+              : null,
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: _searchController.text.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.clear),
+                  tooltip: l10n.clear,
+                  onPressed: _clearSearch,
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _searchResults(
+    AppLocalizations l10n,
+    AsyncValue<List<TrimSearchResult>> results,
+  ) {
+    return AsyncStateView(
+      key: ValueKey(_query),
+      value: results,
+      isEmpty: (list) => list.isEmpty,
+      empty: EmptyView(message: l10n.searchEmpty),
+      onRetry: () => ref.invalidate(trimSearchProvider(_query)),
+      data: (list) => _StepList(
+        itemCount: list.length,
+        itemBuilder: (i) {
+          final result = list[i];
+          final trim = result.toTrim();
+          return _StepTile(
+            title: '${result.brandName} ${result.modelName}',
+            subtitle: trim.displayName,
+            fuelType: result.engineFuelType,
+            onTap: () => _pickTrim(trim, result.brandName, result.modelName),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _catalogStep(
+    AppLocalizations l10n,
+    AsyncValue<List<Brand>> brands,
+    AsyncValue<List<CarModel>>? models,
+    AsyncValue<List<Trim>>? trims,
+  ) {
+    final brand = _brand;
+    final model = _model;
+    if (brand == null || models == null) {
+      return AsyncStateView(
+        key: const ValueKey('brands'),
+        value: brands,
+        isEmpty: (list) => list.isEmpty,
+        onRetry: () => ref.invalidate(brandsProvider),
+        data: (list) => _StepList(
+          itemCount: list.length,
+          itemBuilder: (i) => _StepTile(
+            title: list[i].name,
+            subtitle: list[i].country,
+            onTap: () => setState(() => _brand = list[i]),
+          ),
+        ),
+      );
+    }
+    if (model == null || trims == null) {
+      return AsyncStateView(
+        key: const ValueKey('models'),
+        value: models,
+        isEmpty: (list) => list.isEmpty,
+        empty: EmptyView(message: l10n.modelsEmpty),
+        onRetry: () => ref.invalidate(modelsByBrandProvider(brand.id)),
+        data: (list) => _StepList(
+          itemCount: list.length,
+          itemBuilder: (i) => _StepTile(
+            title: list[i].name,
+            subtitle: modelYears(l10n, list[i]),
+            onTap: () => setState(() => _model = list[i]),
+          ),
+        ),
+      );
+    }
+    return AsyncStateView(
+      key: const ValueKey('trims'),
+      value: trims,
+      isEmpty: (list) => list.isEmpty,
+      empty: EmptyView(message: l10n.trimsEmpty),
+      onRetry: () => ref.invalidate(trimsByModelProvider(model.id)),
+      data: (list) => _StepList(
+        itemCount: list.length,
+        itemBuilder: (i) => _StepTile(
+          title: list[i].displayName,
+          subtitle: trimConsumptionText(l10n, list[i]),
+          fuelType: list[i].engineFuelType,
+          onTap: () => _pickTrim(list[i], brand.name, model.name),
+        ),
+      ),
+    );
   }
 }
 
-// ─── Shared List Tile ─────────────────────────────────────────────────
-class _ListTile extends StatelessWidget {
+class _FuelStep extends StatelessWidget {
+  final List<String> fuels;
+  final ValueChanged<String> onSelected;
+
+  const _FuelStep({required this.fuels, required this.onSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(l10n.vehicleFuelQuestion,
+            style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 12),
+        for (final fuel in fuels)
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              leading: Icon(fuelTypeIcon(fuel)),
+              title: Text(fuelTypeLabel(l10n, fuel)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => onSelected(fuel),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _StepList extends StatelessWidget {
+  final int itemCount;
+  final Widget Function(int index) itemBuilder;
+
+  const _StepList({required this.itemCount, required this.itemBuilder});
+
+  @override
+  Widget build(BuildContext context) => ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        itemCount: itemCount,
+        itemBuilder: (_, i) => itemBuilder(i),
+      );
+}
+
+class _StepTile extends StatelessWidget {
   final String title;
   final String? subtitle;
-  final IconData icon;
+  final String? fuelType;
   final VoidCallback onTap;
 
-  const _ListTile({
+  const _StepTile({
     required this.title,
     this.subtitle,
-    required this.icon,
+    this.fuelType,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final colors = context.appColors;
+    final subtitle = this.subtitle;
+    final fuelType = this.fuelType;
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
-        leading: Icon(icon, color: scheme.primary),
         title: Text(title),
-        subtitle: subtitle != null && subtitle!.isNotEmpty
-            ? Text(subtitle!)
-            : null,
+        subtitle: subtitle == null && fuelType == null
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (subtitle != null) Text(subtitle),
+                  if (fuelType != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: FuelTypeChip(fuelType: fuelType),
+                    ),
+                ],
+              ),
         trailing: Icon(Icons.chevron_right, color: colors.mutedText),
         onTap: onTap,
       ),

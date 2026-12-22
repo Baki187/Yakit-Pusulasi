@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.FieldError;
@@ -32,6 +33,7 @@ public class GlobalExceptionHandler {
     private static final String INVALID_REQUEST = "INVALID_REQUEST";
     private static final String INTERNAL_ERROR = "INTERNAL_ERROR";
     private static final String UNEXPECTED_MESSAGE = "Beklenmeyen bir hata oluştu";
+    private static final String LOGIN_REQUIRED_MESSAGE = "Bu işlem için giriş yapmanız gerekiyor";
 
     @ExceptionHandler(VehicleLimitExceededException.class)
     public ResponseEntity<ApiErrorDto> handleVehicleLimit(VehicleLimitExceededException ex) {
@@ -143,17 +145,43 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS", ex.getMessage());
     }
 
+    @ExceptionHandler(RouteNotFoundException.class)
+    public ResponseEntity<ApiErrorDto> handleRouteNotFound(RouteNotFoundException ex) {
+        return error(HttpStatus.UNPROCESSABLE_ENTITY, "ROUTE_NOT_FOUND", ex.getMessage());
+    }
+
+    @ExceptionHandler(FuelPriceMissingException.class)
+    public ResponseEntity<ApiErrorDto> handleFuelPriceMissing(FuelPriceMissingException ex) {
+        return error(HttpStatus.UNPROCESSABLE_ENTITY, "FUEL_PRICE_MISSING", ex.getMessage());
+    }
+
+    @ExceptionHandler(RoutingUnavailableException.class)
+    public ResponseEntity<ApiErrorDto> handleRoutingUnavailable(RoutingUnavailableException ex) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "ROUTING_UNAVAILABLE", ex.getMessage());
+    }
+
+    @ExceptionHandler(GeocodingUnavailableException.class)
+    public ResponseEntity<ApiErrorDto> handleGeocodingUnavailable(GeocodingUnavailableException ex) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "GEOCODING_UNAVAILABLE", ex.getMessage());
+    }
+
+    /** Misafire açık bir uçta giriş gerektiren istek (ör. kayıtlı araçla hesaplama) */
+    @ExceptionHandler(AuthenticationCredentialsNotFoundException.class)
+    public ResponseEntity<ApiErrorDto> handleAuthenticationRequired(AuthenticationCredentialsNotFoundException ex) {
+        return error(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", LOGIN_REQUIRED_MESSAGE);
+    }
+
     /** {@code @PreAuthorize} reddi: misafire 401 (giriş yapmalı), kullanıcıya 403 (yetkisi yok) */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiErrorDto> handleAccessDenied(AccessDeniedException ex) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {
-            return error(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Bu işlem için giriş yapmanız gerekiyor");
+            return error(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", LOGIN_REQUIRED_MESSAGE);
         }
         return error(HttpStatus.FORBIDDEN, "FORBIDDEN", "Bu işlem için yetkiniz yok");
     }
 
-    /** Servislerin durum koduyla fırlattığı hatalar (ör. CalculationEngineService); durum kodu korunur. */
+    /** Durum koduyla fırlatılan hatalar; durum kodu korunur. */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiErrorDto> handleResponseStatus(ResponseStatusException ex) {
         HttpStatusCode status = ex.getStatusCode();

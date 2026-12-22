@@ -1,6 +1,8 @@
 package com.yolhesaplayici.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yolhesaplayici.service.ClientIpResolver;
+import com.yolhesaplayici.service.GuestRateLimiter;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -17,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import java.time.Clock;
@@ -50,11 +53,18 @@ public class SecurityConfig {
                                                    PermissionCache permissionCache,
                                                    RestAuthenticationEntryPoint authenticationEntryPoint,
                                                    RestAccessDeniedHandler accessDeniedHandler,
+                                                   ClientIpResolver clientIpResolver,
+                                                   @Value("${app.guest-rate-limit-per-minute}") int guestLimit,
                                                    ObjectMapper objectMapper) throws Exception {
         RequestMatcher authPaths = AntPathRequestMatcher.antMatcher("/api/auth/**");
         RequestMatcher healthCheck = AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/health");
         JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(
                 jwtService, permissionCache, authenticationEntryPoint, objectMapper, authPaths, healthCheck);
+        RequestMatcher guestLimitedPaths = new OrRequestMatcher(
+                AntPathRequestMatcher.antMatcher("/api/calculate/**"),
+                AntPathRequestMatcher.antMatcher("/api/geocode/**"));
+        GuestRateLimiter guestRateLimiter =
+                new GuestRateLimiter(guestLimit, guestLimitedPaths, clientIpResolver, objectMapper);
 
         return http
                 .csrf(AbstractHttpConfigurer::disable) // tarayıcı çerezi kullanılmaz
@@ -62,6 +72,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults()) // CorsConfig içindeki "corsFilter" bean'i
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(guestRateLimiter, JwtAuthenticationFilter.class)
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))

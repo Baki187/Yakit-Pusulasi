@@ -1,13 +1,20 @@
 package com.yolhesaplayici.controller;
 
+import com.yolhesaplayici.dto.GeocodeResultDto;
+import com.yolhesaplayici.dto.ResolveLinkRequestDto;
 import com.yolhesaplayici.service.GeocodingService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/geocode")
@@ -16,32 +23,27 @@ public class GeocodingController {
 
     private final GeocodingService geocodingService;
 
+    /** GET /api/geocode/search?q=&lang= */
     @PreAuthorize("hasAuthority('CALC_RUN')")
     @GetMapping("/search")
-    public ResponseEntity<List<Map<String, Object>>> search(@RequestParam String q) {
-        return ResponseEntity.ok(geocodingService.search(q));
+    public ResponseEntity<List<GeocodeResultDto>> search(@RequestParam String q,
+                                                         @RequestParam(required = false) String lang) {
+        return ResponseEntity.ok(geocodingService.search(q, lang));
     }
 
+    /** GET /api/geocode/reverse?lat=&lon=&lang= */
     @PreAuthorize("hasAuthority('CALC_RUN')")
     @GetMapping("/reverse")
-    public ResponseEntity<Map<String, Object>> reverse(
-            @RequestParam double lat,
-            @RequestParam double lon) {
-        return ResponseEntity.ok(geocodingService.reverse(lat, lon));
+    public ResponseEntity<GeocodeResultDto> reverse(@RequestParam double lat,
+                                                    @RequestParam double lon,
+                                                    @RequestParam(required = false) String lang) {
+        return ResponseEntity.ok(geocodingService.reverse(lat, lon, lang));
     }
 
+    /** POST /api/geocode/resolve-shared-link */
     @PreAuthorize("hasAuthority('CALC_RUN')")
     @PostMapping("/resolve-shared-link")
-    public ResponseEntity<Map<String, Object>> resolveSharedLink(@RequestBody Map<String, String> payload) {
-        String url = payload.get("url");
-        if (url == null || url.isEmpty()) {
-            return ResponseEntity.badRequest().build();
-        }
-        
-        Map<String, Object> result = geocodingService.resolveSharedLink(url);
-        if (result.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(result);
+    public ResponseEntity<GeocodeResultDto> resolveSharedLink(@Valid @RequestBody ResolveLinkRequestDto request) {
+        return ResponseEntity.ok(geocodingService.resolveSharedLink(request.url()));
     }
 }

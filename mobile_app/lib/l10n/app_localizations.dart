@@ -671,11 +671,701 @@ abstract class AppLocalizations {
   /// **'Araç seç'**
   String get vehicleChoose;
 
-  /// No description provided for @vehicleUse.
+  /// No description provided for @errorSuggestionLimit.
   ///
   /// In tr, this message translates to:
-  /// **'Bu aracı kullan'**
-  String get vehicleUse;
+  /// **'En fazla 5 bekleyen önerin olabilir.'**
+  String get errorSuggestionLimit;
+
+  /// No description provided for @errorSuggestionReviewed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu öneri zaten incelenmiş.'**
+  String get errorSuggestionReviewed;
+
+  /// No description provided for @errorCatalogDuplicate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adla bir kayıt zaten var.'**
+  String get errorCatalogDuplicate;
+
+  /// No description provided for @errorCatalogInUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kayıt kullanıcı araçlarında kullanıldığı için silinemez.'**
+  String get errorCatalogInUse;
+
+  /// No description provided for @trimFuelInUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu donanım kullanıcı araçlarında kullanıldığı için yakıt türü değiştirilemez.'**
+  String get trimFuelInUse;
+
+  /// No description provided for @fuelPhev.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şarjlı hibrit'**
+  String get fuelPhev;
+
+  /// No description provided for @fuelHev.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hibrit'**
+  String get fuelHev;
+
+  /// No description provided for @edit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get delete;
+
+  /// No description provided for @deleteConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} silinsin mi?'**
+  String deleteConfirm(String name);
+
+  /// No description provided for @clear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temizle'**
+  String get clear;
+
+  /// No description provided for @search.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara'**
+  String get search;
+
+  /// No description provided for @searchEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç bulunamadı'**
+  String get searchEmpty;
+
+  /// No description provided for @searchMinLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramak için en az 2 karakter yaz.'**
+  String get searchMinLength;
+
+  /// No description provided for @leave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çık'**
+  String get leave;
+
+  /// No description provided for @saved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi'**
+  String get saved;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha fazla yükle'**
+  String get loadMore;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer işlemler'**
+  String get moreActions;
+
+  /// No description provided for @notSpecified.
+  ///
+  /// In tr, this message translates to:
+  /// **'Belirtilmedi'**
+  String get notSpecified;
+
+  /// No description provided for @optional.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} (isteğe bağlı)'**
+  String optional(String label);
+
+  /// No description provided for @unitL100km.
+  ///
+  /// In tr, this message translates to:
+  /// **'L/100 km'**
+  String get unitL100km;
+
+  /// No description provided for @unitKwh100km.
+  ///
+  /// In tr, this message translates to:
+  /// **'kWh/100 km'**
+  String get unitKwh100km;
+
+  /// No description provided for @validationRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu alan zorunlu.'**
+  String get validationRequired;
+
+  /// No description provided for @validationRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'{min} ile {max} arasında bir değer gir.'**
+  String validationRange(String min, String max);
+
+  /// No description provided for @validationPositiveMax.
+  ///
+  /// In tr, this message translates to:
+  /// **'0\'dan büyük, en fazla {max} olan bir değer gir.'**
+  String validationPositiveMax(String max);
+
+  /// No description provided for @validationYearOrder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş yılı başlangıç yılından önce olamaz.'**
+  String get validationYearOrder;
+
+  /// No description provided for @vehicleAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç ekle'**
+  String get vehicleAdd;
+
+  /// No description provided for @vehicleAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç eklendi'**
+  String get vehicleAdded;
+
+  /// No description provided for @vehicleDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aracı sil'**
+  String get vehicleDelete;
+
+  /// No description provided for @vehicleDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç silindi'**
+  String get vehicleDeleted;
+
+  /// No description provided for @vehicleEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç düzenle'**
+  String get vehicleEditTitle;
+
+  /// No description provided for @vehicleSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Marka, model veya donanım ara'**
+  String get vehicleSearchHint;
+
+  /// No description provided for @vehicleNotListed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aracım listede yok'**
+  String get vehicleNotListed;
+
+  /// No description provided for @vehicleFuelQuestion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi yakıtı kullanıyorsun?'**
+  String get vehicleFuelQuestion;
+
+  /// No description provided for @vehiclesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz araç eklemedin'**
+  String get vehiclesEmpty;
+
+  /// No description provided for @vehiclePrimary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana araç'**
+  String get vehiclePrimary;
+
+  /// No description provided for @vehicleMakePrimary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana araç yap'**
+  String get vehicleMakePrimary;
+
+  /// No description provided for @vehiclePrimaryHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesaplamalarda varsayılan olarak bu araç seçilir.'**
+  String get vehiclePrimaryHint;
+
+  /// No description provided for @vehiclePrimaryLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştirmek için başka bir aracı ana araç yap.'**
+  String get vehiclePrimaryLocked;
+
+  /// No description provided for @vehicleNickname.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma ad'**
+  String get vehicleNickname;
+
+  /// No description provided for @vehicleActiveFuel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullandığın yakıt'**
+  String get vehicleActiveFuel;
+
+  /// No description provided for @vehicleCustomPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özel yakıt fiyatı'**
+  String get vehicleCustomPrice;
+
+  /// No description provided for @vehicleCustomPriceHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş bırakırsan güncel fiyat kullanılır.'**
+  String get vehicleCustomPriceHint;
+
+  /// No description provided for @vehicleBrand.
+  ///
+  /// In tr, this message translates to:
+  /// **'Marka'**
+  String get vehicleBrand;
+
+  /// No description provided for @vehicleModel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Model'**
+  String get vehicleModel;
+
+  /// No description provided for @vehicleYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıl'**
+  String get vehicleYear;
+
+  /// No description provided for @vehicleEngineInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Motor bilgisi'**
+  String get vehicleEngineInfo;
+
+  /// No description provided for @vehicleFuelType.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt türü'**
+  String get vehicleFuelType;
+
+  /// No description provided for @modelsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu markada model yok'**
+  String get modelsEmpty;
+
+  /// No description provided for @trimsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu modelde donanım yok'**
+  String get trimsEmpty;
+
+  /// No description provided for @modelYearsOngoing.
+  ///
+  /// In tr, this message translates to:
+  /// **'{start}–günümüz'**
+  String modelYearsOngoing(String start);
+
+  /// No description provided for @unsavedChangesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değişiklikler kaydedilmedi'**
+  String get unsavedChangesTitle;
+
+  /// No description provided for @unsavedChangesMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarsan yaptığın değişiklikler kaybolur.'**
+  String get unsavedChangesMessage;
+
+  /// No description provided for @consumptionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüketim'**
+  String get consumptionTitle;
+
+  /// No description provided for @consumptionCity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehir içi'**
+  String get consumptionCity;
+
+  /// No description provided for @consumptionHighway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otoyol'**
+  String get consumptionHighway;
+
+  /// No description provided for @consumptionElectric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elektrik tüketimi'**
+  String get consumptionElectric;
+
+  /// No description provided for @consumptionCityHighway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şehir içi {city} · Otoyol {highway} {unit}'**
+  String consumptionCityHighway(String city, String highway, String unit);
+
+  /// No description provided for @consumptionFactory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fabrika'**
+  String get consumptionFactory;
+
+  /// No description provided for @consumptionEffective.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkin'**
+  String get consumptionEffective;
+
+  /// No description provided for @consumptionModeFactory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fabrika değeri'**
+  String get consumptionModeFactory;
+
+  /// No description provided for @consumptionModePercent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüzde fark'**
+  String get consumptionModePercent;
+
+  /// No description provided for @consumptionModeCustom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi değerim'**
+  String get consumptionModeCustom;
+
+  /// No description provided for @consumptionPercent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fabrika değerine göre fark'**
+  String get consumptionPercent;
+
+  /// No description provided for @consumptionPercentHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha çok yakıyorsa artı (10), daha az yakıyorsa eksi (-10) yaz.'**
+  String get consumptionPercentHint;
+
+  /// No description provided for @consumptionCustomHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birini boş bırakırsan onun için fabrika değeri kullanılır.'**
+  String get consumptionCustomHint;
+
+  /// No description provided for @consumptionPhevElectric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elektrikle sürüşte {value} kWh/100 km (değişmez).'**
+  String consumptionPhevElectric(String value);
+
+  /// No description provided for @trimName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Donanım adı'**
+  String get trimName;
+
+  /// No description provided for @trimRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elektrikli menzil'**
+  String get trimRange;
+
+  /// No description provided for @trimPower.
+  ///
+  /// In tr, this message translates to:
+  /// **'Motor gücü'**
+  String get trimPower;
+
+  /// No description provided for @trimDisplacement.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silindir hacmi'**
+  String get trimDisplacement;
+
+  /// No description provided for @trimCo2.
+  ///
+  /// In tr, this message translates to:
+  /// **'CO₂ salımı'**
+  String get trimCo2;
+
+  /// No description provided for @trimAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Donanım ekle'**
+  String get trimAdd;
+
+  /// No description provided for @trimEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Donanımı düzenle'**
+  String get trimEdit;
+
+  /// No description provided for @brandAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Marka ekle'**
+  String get brandAdd;
+
+  /// No description provided for @brandEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Markayı düzenle'**
+  String get brandEdit;
+
+  /// No description provided for @brandCountry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ülke'**
+  String get brandCountry;
+
+  /// No description provided for @brandCountryHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca marka katalogda yoksa kullanılır.'**
+  String get brandCountryHint;
+
+  /// No description provided for @modelAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Model ekle'**
+  String get modelAdd;
+
+  /// No description provided for @modelEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Modeli düzenle'**
+  String get modelEdit;
+
+  /// No description provided for @modelStartYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç yılı'**
+  String get modelStartYear;
+
+  /// No description provided for @modelEndYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş yılı'**
+  String get modelEndYear;
+
+  /// No description provided for @catalogEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt yok'**
+  String get catalogEmpty;
+
+  /// No description provided for @suggestionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç öner'**
+  String get suggestionTitle;
+
+  /// No description provided for @suggestionIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aracını katalogda bulamadıysan bildir, inceleyip ekleyelim.'**
+  String get suggestionIntro;
+
+  /// No description provided for @suggestionSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öneriyi gönder'**
+  String get suggestionSend;
+
+  /// No description provided for @suggestionSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önerin gönderildi'**
+  String get suggestionSent;
+
+  /// No description provided for @mySuggestions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önerilerim'**
+  String get mySuggestions;
+
+  /// No description provided for @suggestionsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz öneri göndermedin'**
+  String get suggestionsEmpty;
+
+  /// No description provided for @suggestionPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekliyor'**
+  String get suggestionPending;
+
+  /// No description provided for @suggestionApproved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylandı'**
+  String get suggestionApproved;
+
+  /// No description provided for @suggestionRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddedildi'**
+  String get suggestionRejected;
+
+  /// No description provided for @suggestionNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici notu: {note}'**
+  String suggestionNote(String note);
+
+  /// No description provided for @adminSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetim'**
+  String get adminSection;
+
+  /// No description provided for @adminSuggestionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç önerileri'**
+  String get adminSuggestionsTitle;
+
+  /// No description provided for @adminSuggestionsEmptyPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen öneri yok'**
+  String get adminSuggestionsEmptyPending;
+
+  /// No description provided for @adminSuggestionsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öneri yok'**
+  String get adminSuggestionsEmpty;
+
+  /// No description provided for @adminCatalogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katalog yönetimi'**
+  String get adminCatalogTitle;
+
+  /// No description provided for @filterPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen'**
+  String get filterPending;
+
+  /// No description provided for @filterApproved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylanan'**
+  String get filterApproved;
+
+  /// No description provided for @filterRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddedilen'**
+  String get filterRejected;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get filterAll;
+
+  /// No description provided for @deletedAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silinmiş hesap'**
+  String get deletedAccount;
+
+  /// No description provided for @suggestionDetailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öneri detayı'**
+  String get suggestionDetailTitle;
+
+  /// No description provided for @suggestionSubmitter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderen'**
+  String get suggestionSubmitter;
+
+  /// No description provided for @suggestionDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderim tarihi'**
+  String get suggestionDate;
+
+  /// No description provided for @suggestionReviewer.
+  ///
+  /// In tr, this message translates to:
+  /// **'İnceleyen'**
+  String get suggestionReviewer;
+
+  /// No description provided for @suggestionReviewDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'İnceleme tarihi'**
+  String get suggestionReviewDate;
+
+  /// No description provided for @adminNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici notu'**
+  String get adminNote;
+
+  /// No description provided for @approve.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get approve;
+
+  /// No description provided for @reject.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get reject;
+
+  /// No description provided for @approveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öneriyi onayla'**
+  String get approveTitle;
+
+  /// No description provided for @rejectTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öneriyi reddet'**
+  String get rejectTitle;
+
+  /// No description provided for @rejectNoteHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not, öneriyi gönderen kullanıcıya gösterilir.'**
+  String get rejectNoteHint;
+
+  /// No description provided for @suggestionApprovedDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öneri onaylandı, donanım kataloğa eklendi'**
+  String get suggestionApprovedDone;
+
+  /// No description provided for @suggestionRejectedDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öneri reddedildi'**
+  String get suggestionRejectedDone;
 }
 
 class _AppLocalizationsDelegate

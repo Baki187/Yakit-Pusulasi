@@ -21,6 +21,7 @@ const userPermissions = [
   'CALC_RUN',
   'PROFILE_OWN_MANAGE',
   'VEHICLE_OWN_MANAGE',
+  'SUGGESTION_CREATE',
 ];
 
 Map<String, Object> authJson(String access, String refresh) =>

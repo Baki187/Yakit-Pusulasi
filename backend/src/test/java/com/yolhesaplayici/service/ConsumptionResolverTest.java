@@ -81,7 +81,9 @@ class ConsumptionResolverTest {
     }
 
     private void assertEffective(String city, String highway, Trim trim, UserVehicle vehicle) {
-        assertEquals(new EffectiveConsumption(new BigDecimal(city), new BigDecimal(highway)),
+        assertEquals(new EffectiveConsumption(new BigDecimal(city), new BigDecimal(highway),
+                        vehicle.getCustomConsumptionCityL100km() != null,
+                        vehicle.getCustomConsumptionHighwayL100km() != null),
                 resolver.resolve(trim, vehicle));
     }
 

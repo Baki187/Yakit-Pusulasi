@@ -103,5 +103,185 @@
   "fuelLpg": "LPG",
   "fuelElectric": "Elektrik",
   "vehicleChoose": "Araç seç",
-  "vehicleUse": "Bu aracı kullan"
+  "errorSuggestionLimit": "En fazla 5 bekleyen önerin olabilir.",
+  "errorSuggestionReviewed": "Bu öneri zaten incelenmiş.",
+  "errorCatalogDuplicate": "Bu adla bir kayıt zaten var.",
+  "errorCatalogInUse": "Bu kayıt kullanıcı araçlarında kullanıldığı için silinemez.",
+  "trimFuelInUse": "Bu donanım kullanıcı araçlarında kullanıldığı için yakıt türü değiştirilemez.",
+  "fuelPhev": "Şarjlı hibrit",
+  "fuelHev": "Hibrit",
+  "edit": "Düzenle",
+  "delete": "Sil",
+  "deleteConfirm": "{name} silinsin mi?",
+  "@deleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clear": "Temizle",
+  "search": "Ara",
+  "searchEmpty": "Sonuç bulunamadı",
+  "searchMinLength": "Aramak için en az 2 karakter yaz.",
+  "leave": "Çık",
+  "saved": "Kaydedildi",
+  "loadMore": "Daha fazla yükle",
+  "moreActions": "Diğer işlemler",
+  "notSpecified": "Belirtilmedi",
+  "optional": "{label} (isteğe bağlı)",
+  "@optional": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "unitL100km": "L/100 km",
+  "unitKwh100km": "kWh/100 km",
+  "validationRequired": "Bu alan zorunlu.",
+  "validationRange": "{min} ile {max} arasında bir değer gir.",
+  "@validationRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationPositiveMax": "0'dan büyük, en fazla {max} olan bir değer gir.",
+  "@validationPositiveMax": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationYearOrder": "Bitiş yılı başlangıç yılından önce olamaz.",
+  "vehicleAdd": "Araç ekle",
+  "vehicleAdded": "Araç eklendi",
+  "vehicleDelete": "Aracı sil",
+  "vehicleDeleted": "Araç silindi",
+  "vehicleEditTitle": "Araç düzenle",
+  "vehicleSearchHint": "Marka, model veya donanım ara",
+  "vehicleNotListed": "Aracım listede yok",
+  "vehicleFuelQuestion": "Hangi yakıtı kullanıyorsun?",
+  "vehiclesEmpty": "Henüz araç eklemedin",
+  "vehiclePrimary": "Ana araç",
+  "vehicleMakePrimary": "Ana araç yap",
+  "vehiclePrimaryHint": "Hesaplamalarda varsayılan olarak bu araç seçilir.",
+  "vehiclePrimaryLocked": "Değiştirmek için başka bir aracı ana araç yap.",
+  "vehicleNickname": "Takma ad",
+  "vehicleActiveFuel": "Kullandığın yakıt",
+  "vehicleCustomPrice": "Özel yakıt fiyatı",
+  "vehicleCustomPriceHint": "Boş bırakırsan güncel fiyat kullanılır.",
+  "vehicleBrand": "Marka",
+  "vehicleModel": "Model",
+  "vehicleYear": "Yıl",
+  "vehicleEngineInfo": "Motor bilgisi",
+  "vehicleFuelType": "Yakıt türü",
+  "modelsEmpty": "Bu markada model yok",
+  "trimsEmpty": "Bu modelde donanım yok",
+  "modelYearsOngoing": "{start}–günümüz",
+  "@modelYearsOngoing": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "unsavedChangesTitle": "Değişiklikler kaydedilmedi",
+  "unsavedChangesMessage": "Çıkarsan yaptığın değişiklikler kaybolur.",
+  "consumptionTitle": "Tüketim",
+  "consumptionCity": "Şehir içi",
+  "consumptionHighway": "Otoyol",
+  "consumptionElectric": "Elektrik tüketimi",
+  "consumptionCityHighway": "Şehir içi {city} · Otoyol {highway} {unit}",
+  "@consumptionCityHighway": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      },
+      "highway": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "consumptionFactory": "Fabrika",
+  "consumptionEffective": "Etkin",
+  "consumptionModeFactory": "Fabrika değeri",
+  "consumptionModePercent": "Yüzde fark",
+  "consumptionModeCustom": "Kendi değerim",
+  "consumptionPercent": "Fabrika değerine göre fark",
+  "consumptionPercentHint": "Daha çok yakıyorsa artı (10), daha az yakıyorsa eksi (-10) yaz.",
+  "consumptionCustomHint": "Birini boş bırakırsan onun için fabrika değeri kullanılır.",
+  "consumptionPhevElectric": "Elektrikle sürüşte {value} kWh/100 km (değişmez).",
+  "@consumptionPhevElectric": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "trimName": "Donanım adı",
+  "trimRange": "Elektrikli menzil",
+  "trimPower": "Motor gücü",
+  "trimDisplacement": "Silindir hacmi",
+  "trimCo2": "CO₂ salımı",
+  "trimAdd": "Donanım ekle",
+  "trimEdit": "Donanımı düzenle",
+  "brandAdd": "Marka ekle",
+  "brandEdit": "Markayı düzenle",
+  "brandCountry": "Ülke",
+  "brandCountryHint": "Yalnızca marka katalogda yoksa kullanılır.",
+  "modelAdd": "Model ekle",
+  "modelEdit": "Modeli düzenle",
+  "modelStartYear": "Başlangıç yılı",
+  "modelEndYear": "Bitiş yılı",
+  "catalogEmpty": "Kayıt yok",
+  "suggestionTitle": "Araç öner",
+  "suggestionIntro": "Aracını katalogda bulamadıysan bildir, inceleyip ekleyelim.",
+  "suggestionSend": "Öneriyi gönder",
+  "suggestionSent": "Önerin gönderildi",
+  "mySuggestions": "Önerilerim",
+  "suggestionsEmpty": "Henüz öneri göndermedin",
+  "suggestionPending": "Bekliyor",
+  "suggestionApproved": "Onaylandı",
+  "suggestionRejected": "Reddedildi",
+  "suggestionNote": "Yönetici notu: {note}",
+  "@suggestionNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSection": "Yönetim",
+  "adminSuggestionsTitle": "Araç önerileri",
+  "adminSuggestionsEmptyPending": "Bekleyen öneri yok",
+  "adminSuggestionsEmpty": "Öneri yok",
+  "adminCatalogTitle": "Katalog yönetimi",
+  "filterPending": "Bekleyen",
+  "filterApproved": "Onaylanan",
+  "filterRejected": "Reddedilen",
+  "filterAll": "Tümü",
+  "deletedAccount": "Silinmiş hesap",
+  "suggestionDetailTitle": "Öneri detayı",
+  "suggestionSubmitter": "Gönderen",
+  "suggestionDate": "Gönderim tarihi",
+  "suggestionReviewer": "İnceleyen",
+  "suggestionReviewDate": "İnceleme tarihi",
+  "adminNote": "Yönetici notu",
+  "approve": "Onayla",
+  "reject": "Reddet",
+  "approveTitle": "Öneriyi onayla",
+  "rejectTitle": "Öneriyi reddet",
+  "rejectNoteHint": "Not, öneriyi gönderen kullanıcıya gösterilir.",
+  "suggestionApprovedDone": "Öneri onaylandı, donanım kataloğa eklendi",
+  "suggestionRejectedDone": "Öneri reddedildi"
 }

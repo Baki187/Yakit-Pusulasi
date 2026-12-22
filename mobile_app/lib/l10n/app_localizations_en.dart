@@ -311,5 +311,380 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleChoose => 'Choose a vehicle';
 
   @override
-  String get vehicleUse => 'Use this vehicle';
+  String get errorSuggestionLimit =>
+      'You can have up to 5 pending suggestions.';
+
+  @override
+  String get errorSuggestionReviewed =>
+      'This suggestion has already been reviewed.';
+
+  @override
+  String get errorCatalogDuplicate => 'A record with this name already exists.';
+
+  @override
+  String get errorCatalogInUse =>
+      'This record is used by user vehicles and cannot be deleted.';
+
+  @override
+  String get trimFuelInUse =>
+      'This trim is used by user vehicles, so its fuel type cannot be changed.';
+
+  @override
+  String get fuelPhev => 'Plug-in hybrid';
+
+  @override
+  String get fuelHev => 'Hybrid';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String deleteConfirm(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchEmpty => 'No results found';
+
+  @override
+  String get searchMinLength => 'Type at least 2 characters to search.';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get notSpecified => 'Not specified';
+
+  @override
+  String optional(String label) {
+    return '$label (optional)';
+  }
+
+  @override
+  String get unitL100km => 'L/100 km';
+
+  @override
+  String get unitKwh100km => 'kWh/100 km';
+
+  @override
+  String get validationRequired => 'This field is required.';
+
+  @override
+  String validationRange(String min, String max) {
+    return 'Enter a value between $min and $max.';
+  }
+
+  @override
+  String validationPositiveMax(String max) {
+    return 'Enter a value above 0 and up to $max.';
+  }
+
+  @override
+  String get validationYearOrder =>
+      'The end year cannot be before the start year.';
+
+  @override
+  String get vehicleAdd => 'Add vehicle';
+
+  @override
+  String get vehicleAdded => 'Vehicle added';
+
+  @override
+  String get vehicleDelete => 'Delete vehicle';
+
+  @override
+  String get vehicleDeleted => 'Vehicle deleted';
+
+  @override
+  String get vehicleEditTitle => 'Edit vehicle';
+
+  @override
+  String get vehicleSearchHint => 'Search brand, model or trim';
+
+  @override
+  String get vehicleNotListed => 'My vehicle is not listed';
+
+  @override
+  String get vehicleFuelQuestion => 'Which fuel do you use?';
+
+  @override
+  String get vehiclesEmpty => 'You have not added a vehicle yet';
+
+  @override
+  String get vehiclePrimary => 'Primary vehicle';
+
+  @override
+  String get vehicleMakePrimary => 'Make primary';
+
+  @override
+  String get vehiclePrimaryHint =>
+      'This vehicle is selected by default for calculations.';
+
+  @override
+  String get vehiclePrimaryLocked =>
+      'To change this, make another vehicle primary.';
+
+  @override
+  String get vehicleNickname => 'Nickname';
+
+  @override
+  String get vehicleActiveFuel => 'Fuel you use';
+
+  @override
+  String get vehicleCustomPrice => 'Custom fuel price';
+
+  @override
+  String get vehicleCustomPriceHint => 'Leave empty to use the current price.';
+
+  @override
+  String get vehicleBrand => 'Brand';
+
+  @override
+  String get vehicleModel => 'Model';
+
+  @override
+  String get vehicleYear => 'Year';
+
+  @override
+  String get vehicleEngineInfo => 'Engine details';
+
+  @override
+  String get vehicleFuelType => 'Fuel type';
+
+  @override
+  String get modelsEmpty => 'This brand has no models';
+
+  @override
+  String get trimsEmpty => 'This model has no trims';
+
+  @override
+  String modelYearsOngoing(String start) {
+    return '$start–present';
+  }
+
+  @override
+  String get unsavedChangesTitle => 'Changes not saved';
+
+  @override
+  String get unsavedChangesMessage =>
+      'If you leave, your changes will be lost.';
+
+  @override
+  String get consumptionTitle => 'Consumption';
+
+  @override
+  String get consumptionCity => 'City';
+
+  @override
+  String get consumptionHighway => 'Highway';
+
+  @override
+  String get consumptionElectric => 'Electric consumption';
+
+  @override
+  String consumptionCityHighway(String city, String highway, String unit) {
+    return 'City $city · Highway $highway $unit';
+  }
+
+  @override
+  String get consumptionFactory => 'Factory';
+
+  @override
+  String get consumptionEffective => 'Effective';
+
+  @override
+  String get consumptionModeFactory => 'Factory value';
+
+  @override
+  String get consumptionModePercent => 'Percentage difference';
+
+  @override
+  String get consumptionModeCustom => 'My own value';
+
+  @override
+  String get consumptionPercent => 'Difference from factory value';
+
+  @override
+  String get consumptionPercentHint =>
+      'Use a positive number (10) if it uses more, negative (-10) if it uses less.';
+
+  @override
+  String get consumptionCustomHint =>
+      'If you leave one empty, its factory value is used.';
+
+  @override
+  String consumptionPhevElectric(String value) {
+    return '$value kWh/100 km when driving on electricity (fixed).';
+  }
+
+  @override
+  String get trimName => 'Trim name';
+
+  @override
+  String get trimRange => 'Electric range';
+
+  @override
+  String get trimPower => 'Engine power';
+
+  @override
+  String get trimDisplacement => 'Engine displacement';
+
+  @override
+  String get trimCo2 => 'CO₂ emissions';
+
+  @override
+  String get trimAdd => 'Add trim';
+
+  @override
+  String get trimEdit => 'Edit trim';
+
+  @override
+  String get brandAdd => 'Add brand';
+
+  @override
+  String get brandEdit => 'Edit brand';
+
+  @override
+  String get brandCountry => 'Country';
+
+  @override
+  String get brandCountryHint =>
+      'Only used if the brand is not in the catalog yet.';
+
+  @override
+  String get modelAdd => 'Add model';
+
+  @override
+  String get modelEdit => 'Edit model';
+
+  @override
+  String get modelStartYear => 'Start year';
+
+  @override
+  String get modelEndYear => 'End year';
+
+  @override
+  String get catalogEmpty => 'No records';
+
+  @override
+  String get suggestionTitle => 'Suggest a vehicle';
+
+  @override
+  String get suggestionIntro =>
+      'If your vehicle is not in the catalog, tell us and we will review it.';
+
+  @override
+  String get suggestionSend => 'Send suggestion';
+
+  @override
+  String get suggestionSent => 'Your suggestion was sent';
+
+  @override
+  String get mySuggestions => 'My suggestions';
+
+  @override
+  String get suggestionsEmpty => 'You have not sent a suggestion yet';
+
+  @override
+  String get suggestionPending => 'Pending';
+
+  @override
+  String get suggestionApproved => 'Approved';
+
+  @override
+  String get suggestionRejected => 'Rejected';
+
+  @override
+  String suggestionNote(String note) {
+    return 'Admin note: $note';
+  }
+
+  @override
+  String get adminSection => 'Administration';
+
+  @override
+  String get adminSuggestionsTitle => 'Vehicle suggestions';
+
+  @override
+  String get adminSuggestionsEmptyPending => 'No pending suggestions';
+
+  @override
+  String get adminSuggestionsEmpty => 'No suggestions';
+
+  @override
+  String get adminCatalogTitle => 'Catalog management';
+
+  @override
+  String get filterPending => 'Pending';
+
+  @override
+  String get filterApproved => 'Approved';
+
+  @override
+  String get filterRejected => 'Rejected';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get deletedAccount => 'Deleted account';
+
+  @override
+  String get suggestionDetailTitle => 'Suggestion details';
+
+  @override
+  String get suggestionSubmitter => 'Submitted by';
+
+  @override
+  String get suggestionDate => 'Submitted on';
+
+  @override
+  String get suggestionReviewer => 'Reviewed by';
+
+  @override
+  String get suggestionReviewDate => 'Reviewed on';
+
+  @override
+  String get adminNote => 'Admin note';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get approveTitle => 'Approve suggestion';
+
+  @override
+  String get rejectTitle => 'Reject suggestion';
+
+  @override
+  String get rejectNoteHint =>
+      'The user who sent the suggestion will see this note.';
+
+  @override
+  String get suggestionApprovedDone =>
+      'Suggestion approved, trim added to the catalog';
+
+  @override
+  String get suggestionRejectedDone => 'Suggestion rejected';
 }

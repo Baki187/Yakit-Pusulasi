@@ -490,12 +490,13 @@ numaralar prompt'larda sabitlenir.
 | V7 | `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `refresh_tokens`; roller ve yetkiler seed |
 | V8 | `user_vehicles` ve `vehicle_suggestions` kimlik dönüşümü; ana araç için kullanıcı başına tekil indeks. (`fuel_prices.updated_by` yakıt fiyatı modülünün migration'ında) |
 | V9 | Araç modülü: `user_vehicles` kişisel tüketim sütunları ve kısıtları, `vehicle_suggestions` inceleme sütunları ve kısıtları, `trims` yakıt türü ve veri kaynağı kısıtları |
-| V10 | `saved_routes`, `saved_route_stops`, `fuel_logs`, `route_calculations` |
-| V11 | `toll_points`, `toll_roads` |
-| V12 | `notifications`, `device_tokens`, `notification_preferences` |
-| V13 | `audit_logs`, `app_settings` (+ varsayılan ayarlar) |
-| V14 (C) | `provinces`, `province_fuel_prices` |
-| V15 (C) | topluluk tabloları |
+| V10 | Hesaplama modülü: `route_calculations` |
+| V11 | `saved_routes`, `saved_route_stops`, `fuel_logs` |
+| V12 | `toll_points`, `toll_roads` |
+| V13 | `notifications`, `device_tokens`, `notification_preferences` |
+| V14 | `audit_logs`, `app_settings` (+ varsayılan ayarlar) |
+| V15 (C) | `provinces`, `province_fuel_prices` |
+| V16 (C) | topluluk tabloları |
 
 V8 notu: mevcut `user_vehicles` ve `vehicle_suggestions` satırları anonim kimliğe aittir ve
 hesaba taşınmaz (karar: FR-AUTH-06 ile anonim UUID kalkıyor). Migration bu satırları siler,

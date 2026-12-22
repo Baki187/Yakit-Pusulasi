@@ -28,7 +28,16 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 | `DB_PASSWORD` | Veritabanı parolası | (kendi parolan) |
 | `JWT_SECRET` | Erişim token'ı imza anahtarı, en az 32 bayt | (ör. rastgele 48 karakter) |
 
-İsteğe bağlı değişkenler (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `OSRM_URL`, `COLLECTAPI_KEY`,
+İsteğe bağlı değişkenler (varsayılanı vardır):
+
+| Değişken | Açıklama | Varsayılan |
+|---|---|---|
+| `OSRM_URL` | Rota servisi adresi | `https://router.project-osrm.org` |
+| `NOMINATIM_URL` | Adres arama servisi adresi | `https://nominatim.openstreetmap.org` |
+| `TRUSTED_PROXY_HOPS` | Uygulamanın önündeki güvenilen vekil sayısı; misafir istek sınırı istemci IP'sini buna göre bulur | `0` (yerel); yayında vekil sayısı |
+| `APP_CONTACT` | Dış servislere `User-Agent` içinde bildirilen iletişim; yayında bir e-posta tanımlanır | boş (yalnızca `YakitPusulasi/1.0`) |
+
+Diğer isteğe bağlı değişkenler (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `COLLECTAPI_KEY`,
 `CORS_ORIGINS`, `FUEL_PRICE_MAX_AGE_DAYS`, `PORT`) için kök dizindeki
 `.env.example` dosyasına bak.
 
@@ -50,7 +59,7 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
    [Convert]::ToBase64String($b)
    ```
 
-4. Çalıştır. Flyway `V1`–`V9` migration'larını sırayla uygular.
+4. Çalıştır. Flyway `V1`–`V10` migration'larını sırayla uygular.
 
 > Anahtarı değiştirirsen eski erişim token'ları geçersiz olur.
 >

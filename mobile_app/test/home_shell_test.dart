@@ -101,7 +101,12 @@ void main() {
         ? jsonResponse(200, [
             {
               'id': 1,
-              'trim': {'id': 5, 'brandName': 'Fiat', 'modelName': 'Egea'},
+              'trim': {
+                'id': 5,
+                'engineFuelType': 'petrol',
+                'brandName': 'Fiat',
+                'modelName': 'Egea',
+              },
               'activeFuelType': 'petrol',
               'isPrimary': true,
             }

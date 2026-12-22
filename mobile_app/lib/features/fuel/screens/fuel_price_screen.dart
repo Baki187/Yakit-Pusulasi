@@ -10,6 +10,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/widgets/auth_form.dart';
+import '../../vehicle/models/user_vehicle.dart';
 import 'route_result_screen.dart';
 
 /// S11 Yakıt fiyatları: sistemdeki güncel fiyat listesi.

@@ -305,5 +305,377 @@ class AppLocalizationsTr extends AppLocalizations {
   String get vehicleChoose => 'Araç seç';
 
   @override
-  String get vehicleUse => 'Bu aracı kullan';
+  String get errorSuggestionLimit => 'En fazla 5 bekleyen önerin olabilir.';
+
+  @override
+  String get errorSuggestionReviewed => 'Bu öneri zaten incelenmiş.';
+
+  @override
+  String get errorCatalogDuplicate => 'Bu adla bir kayıt zaten var.';
+
+  @override
+  String get errorCatalogInUse =>
+      'Bu kayıt kullanıcı araçlarında kullanıldığı için silinemez.';
+
+  @override
+  String get trimFuelInUse =>
+      'Bu donanım kullanıcı araçlarında kullanıldığı için yakıt türü değiştirilemez.';
+
+  @override
+  String get fuelPhev => 'Şarjlı hibrit';
+
+  @override
+  String get fuelHev => 'Hibrit';
+
+  @override
+  String get edit => 'Düzenle';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String deleteConfirm(String name) {
+    return '$name silinsin mi?';
+  }
+
+  @override
+  String get clear => 'Temizle';
+
+  @override
+  String get search => 'Ara';
+
+  @override
+  String get searchEmpty => 'Sonuç bulunamadı';
+
+  @override
+  String get searchMinLength => 'Aramak için en az 2 karakter yaz.';
+
+  @override
+  String get leave => 'Çık';
+
+  @override
+  String get saved => 'Kaydedildi';
+
+  @override
+  String get loadMore => 'Daha fazla yükle';
+
+  @override
+  String get moreActions => 'Diğer işlemler';
+
+  @override
+  String get notSpecified => 'Belirtilmedi';
+
+  @override
+  String optional(String label) {
+    return '$label (isteğe bağlı)';
+  }
+
+  @override
+  String get unitL100km => 'L/100 km';
+
+  @override
+  String get unitKwh100km => 'kWh/100 km';
+
+  @override
+  String get validationRequired => 'Bu alan zorunlu.';
+
+  @override
+  String validationRange(String min, String max) {
+    return '$min ile $max arasında bir değer gir.';
+  }
+
+  @override
+  String validationPositiveMax(String max) {
+    return '0\'dan büyük, en fazla $max olan bir değer gir.';
+  }
+
+  @override
+  String get validationYearOrder =>
+      'Bitiş yılı başlangıç yılından önce olamaz.';
+
+  @override
+  String get vehicleAdd => 'Araç ekle';
+
+  @override
+  String get vehicleAdded => 'Araç eklendi';
+
+  @override
+  String get vehicleDelete => 'Aracı sil';
+
+  @override
+  String get vehicleDeleted => 'Araç silindi';
+
+  @override
+  String get vehicleEditTitle => 'Araç düzenle';
+
+  @override
+  String get vehicleSearchHint => 'Marka, model veya donanım ara';
+
+  @override
+  String get vehicleNotListed => 'Aracım listede yok';
+
+  @override
+  String get vehicleFuelQuestion => 'Hangi yakıtı kullanıyorsun?';
+
+  @override
+  String get vehiclesEmpty => 'Henüz araç eklemedin';
+
+  @override
+  String get vehiclePrimary => 'Ana araç';
+
+  @override
+  String get vehicleMakePrimary => 'Ana araç yap';
+
+  @override
+  String get vehiclePrimaryHint =>
+      'Hesaplamalarda varsayılan olarak bu araç seçilir.';
+
+  @override
+  String get vehiclePrimaryLocked =>
+      'Değiştirmek için başka bir aracı ana araç yap.';
+
+  @override
+  String get vehicleNickname => 'Takma ad';
+
+  @override
+  String get vehicleActiveFuel => 'Kullandığın yakıt';
+
+  @override
+  String get vehicleCustomPrice => 'Özel yakıt fiyatı';
+
+  @override
+  String get vehicleCustomPriceHint =>
+      'Boş bırakırsan güncel fiyat kullanılır.';
+
+  @override
+  String get vehicleBrand => 'Marka';
+
+  @override
+  String get vehicleModel => 'Model';
+
+  @override
+  String get vehicleYear => 'Yıl';
+
+  @override
+  String get vehicleEngineInfo => 'Motor bilgisi';
+
+  @override
+  String get vehicleFuelType => 'Yakıt türü';
+
+  @override
+  String get modelsEmpty => 'Bu markada model yok';
+
+  @override
+  String get trimsEmpty => 'Bu modelde donanım yok';
+
+  @override
+  String modelYearsOngoing(String start) {
+    return '$start–günümüz';
+  }
+
+  @override
+  String get unsavedChangesTitle => 'Değişiklikler kaydedilmedi';
+
+  @override
+  String get unsavedChangesMessage =>
+      'Çıkarsan yaptığın değişiklikler kaybolur.';
+
+  @override
+  String get consumptionTitle => 'Tüketim';
+
+  @override
+  String get consumptionCity => 'Şehir içi';
+
+  @override
+  String get consumptionHighway => 'Otoyol';
+
+  @override
+  String get consumptionElectric => 'Elektrik tüketimi';
+
+  @override
+  String consumptionCityHighway(String city, String highway, String unit) {
+    return 'Şehir içi $city · Otoyol $highway $unit';
+  }
+
+  @override
+  String get consumptionFactory => 'Fabrika';
+
+  @override
+  String get consumptionEffective => 'Etkin';
+
+  @override
+  String get consumptionModeFactory => 'Fabrika değeri';
+
+  @override
+  String get consumptionModePercent => 'Yüzde fark';
+
+  @override
+  String get consumptionModeCustom => 'Kendi değerim';
+
+  @override
+  String get consumptionPercent => 'Fabrika değerine göre fark';
+
+  @override
+  String get consumptionPercentHint =>
+      'Daha çok yakıyorsa artı (10), daha az yakıyorsa eksi (-10) yaz.';
+
+  @override
+  String get consumptionCustomHint =>
+      'Birini boş bırakırsan onun için fabrika değeri kullanılır.';
+
+  @override
+  String consumptionPhevElectric(String value) {
+    return 'Elektrikle sürüşte $value kWh/100 km (değişmez).';
+  }
+
+  @override
+  String get trimName => 'Donanım adı';
+
+  @override
+  String get trimRange => 'Elektrikli menzil';
+
+  @override
+  String get trimPower => 'Motor gücü';
+
+  @override
+  String get trimDisplacement => 'Silindir hacmi';
+
+  @override
+  String get trimCo2 => 'CO₂ salımı';
+
+  @override
+  String get trimAdd => 'Donanım ekle';
+
+  @override
+  String get trimEdit => 'Donanımı düzenle';
+
+  @override
+  String get brandAdd => 'Marka ekle';
+
+  @override
+  String get brandEdit => 'Markayı düzenle';
+
+  @override
+  String get brandCountry => 'Ülke';
+
+  @override
+  String get brandCountryHint => 'Yalnızca marka katalogda yoksa kullanılır.';
+
+  @override
+  String get modelAdd => 'Model ekle';
+
+  @override
+  String get modelEdit => 'Modeli düzenle';
+
+  @override
+  String get modelStartYear => 'Başlangıç yılı';
+
+  @override
+  String get modelEndYear => 'Bitiş yılı';
+
+  @override
+  String get catalogEmpty => 'Kayıt yok';
+
+  @override
+  String get suggestionTitle => 'Araç öner';
+
+  @override
+  String get suggestionIntro =>
+      'Aracını katalogda bulamadıysan bildir, inceleyip ekleyelim.';
+
+  @override
+  String get suggestionSend => 'Öneriyi gönder';
+
+  @override
+  String get suggestionSent => 'Önerin gönderildi';
+
+  @override
+  String get mySuggestions => 'Önerilerim';
+
+  @override
+  String get suggestionsEmpty => 'Henüz öneri göndermedin';
+
+  @override
+  String get suggestionPending => 'Bekliyor';
+
+  @override
+  String get suggestionApproved => 'Onaylandı';
+
+  @override
+  String get suggestionRejected => 'Reddedildi';
+
+  @override
+  String suggestionNote(String note) {
+    return 'Yönetici notu: $note';
+  }
+
+  @override
+  String get adminSection => 'Yönetim';
+
+  @override
+  String get adminSuggestionsTitle => 'Araç önerileri';
+
+  @override
+  String get adminSuggestionsEmptyPending => 'Bekleyen öneri yok';
+
+  @override
+  String get adminSuggestionsEmpty => 'Öneri yok';
+
+  @override
+  String get adminCatalogTitle => 'Katalog yönetimi';
+
+  @override
+  String get filterPending => 'Bekleyen';
+
+  @override
+  String get filterApproved => 'Onaylanan';
+
+  @override
+  String get filterRejected => 'Reddedilen';
+
+  @override
+  String get filterAll => 'Tümü';
+
+  @override
+  String get deletedAccount => 'Silinmiş hesap';
+
+  @override
+  String get suggestionDetailTitle => 'Öneri detayı';
+
+  @override
+  String get suggestionSubmitter => 'Gönderen';
+
+  @override
+  String get suggestionDate => 'Gönderim tarihi';
+
+  @override
+  String get suggestionReviewer => 'İnceleyen';
+
+  @override
+  String get suggestionReviewDate => 'İnceleme tarihi';
+
+  @override
+  String get adminNote => 'Yönetici notu';
+
+  @override
+  String get approve => 'Onayla';
+
+  @override
+  String get reject => 'Reddet';
+
+  @override
+  String get approveTitle => 'Öneriyi onayla';
+
+  @override
+  String get rejectTitle => 'Öneriyi reddet';
+
+  @override
+  String get rejectNoteHint => 'Not, öneriyi gönderen kullanıcıya gösterilir.';
+
+  @override
+  String get suggestionApprovedDone =>
+      'Öneri onaylandı, donanım kataloğa eklendi';
+
+  @override
+  String get suggestionRejectedDone => 'Öneri reddedildi';
 }

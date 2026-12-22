@@ -1,129 +1,57 @@
 package com.yolhesaplayici.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yolhesaplayici.dto.GeocodeResultDto;
+import com.yolhesaplayici.exception.GeocodingUnavailableException;
+import com.yolhesaplayici.exception.ResourceNotFoundException;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.Cacheable;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
+/**
+ * Nominatim adres servisi ve paylaşılan Google Maps bağlantıları. Arama metni, koordinat ve bağlantı
+ * loglanmaz; istisna iletileri istek adresini içerdiği için yalnızca hatanın türü yazılır.
+ */
 @Slf4j
 @Service
 public class GeocodingService {
 
-    private final RestTemplate restTemplate;
-    private final RestTemplate noRedirectRestTemplate;
-    private final ObjectMapper objectMapper;
-    private long lastRequestTime = 0;
+    private static final String THROTTLE_KEY = "nominatim";
+    private static final String SEARCH_CACHE = "geocodeSearch";
+    private static final String REVERSE_CACHE = "geocodeReverse";
 
-    public GeocodingService(ObjectMapper objectMapper, RestTemplate restTemplate) {
-        this.objectMapper = objectMapper;
-        this.restTemplate = restTemplate;
-        
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory() {
-            @Override
-            protected void prepareConnection(HttpURLConnection connection, String httpMethod) throws java.io.IOException {
-                super.prepareConnection(connection, httpMethod);
-                connection.setInstanceFollowRedirects(false);
-                connection.setConnectTimeout(5000);
-                connection.setReadTimeout(8000);
-            }
-        };
-        this.noRedirectRestTemplate = new RestTemplate(factory);
-    }
+    private static final int MIN_QUERY_LENGTH = 2;
+    private static final int MAX_QUERY_LENGTH = 200;
+    private static final int MAX_RESULTS = 8;
+    private static final int MAX_REDIRECTS = 3;
 
-    /**
-     * 1 saniyede maksimum 1 istek gönderilmesini sağlar (Nominatim kuralı).
-     */
-    private synchronized void throttle() {
-        long now = System.currentTimeMillis();
-        long elapsed = now - lastRequestTime;
-        if (elapsed < 1000) {
-            try {
-                Thread.sleep(1000 - elapsed);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        }
-        lastRequestTime = System.currentTimeMillis();
-    }
-
-    private HttpEntity<String> getHeaders() {
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("User-Agent", "YakitPusulasi/1.0");
-        return new HttpEntity<>(headers);
-    }
-
-    // Boş sonuç (hata veya eşleşme yok) önbelleğe alınmaz; Nominatim bir kez hata verirse sonraki aramada tekrar denenir.
-    @Cacheable(value = "geocodeSearch", key = "#query", unless = "#result == null || #result.isEmpty()")
-    public List<Map<String, Object>> search(String query) {
-        throttle();
-        String url = "https://nominatim.openstreetmap.org/search?q={query}&format=jsonv2&addressdetails=1&limit=5";
-        
-        try {
-            ResponseEntity<JsonNode> response = restTemplate.exchange(
-                    url, HttpMethod.GET, getHeaders(), JsonNode.class, query);
-            
-            List<Map<String, Object>> results = new ArrayList<>();
-            if (response.getBody() != null && response.getBody().isArray()) {
-                for (JsonNode node : response.getBody()) {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("lat", node.path("lat").asDouble());
-                    map.put("lon", node.path("lon").asDouble());
-                    map.put("displayName", node.path("display_name").asText());
-                    map.put("type", node.path("type").asText());
-                    results.add(map);
-                }
-            }
-            return results;
-        } catch (Exception e) {
-            log.error("Nominatim arama hatası: ", e);
-            return new ArrayList<>();
-        }
-    }
-
-    @Cacheable(value = "geocodeReverse", key = "#lat + '_' + #lon", unless = "#result == null || #result.isEmpty()")
-    public Map<String, Object> reverse(double lat, double lon) {
-        throttle();
-        String url = "https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lon}&format=jsonv2&addressdetails=1";
-        
-        try {
-            ResponseEntity<JsonNode> response = restTemplate.exchange(
-                    url, HttpMethod.GET, getHeaders(), JsonNode.class, lat, lon);
-            
-            Map<String, Object> map = new HashMap<>();
-            if (response.getBody() != null) {
-                JsonNode node = response.getBody();
-                map.put("lat", node.path("lat").asDouble());
-                map.put("lon", node.path("lon").asDouble());
-                map.put("displayName", node.path("display_name").asText());
-            }
-            return map;
-        } catch (Exception e) {
-            log.error("Nominatim reverse hatası: ", e);
-            return new HashMap<>();
-        }
-    }
+    private static final String DEFAULT_LANGUAGE = "tr";
+    private static final Set<String> LANGUAGES = Set.of(DEFAULT_LANGUAGE, "en");
+    /** Türkiye'nin sınır kutusu: içindeki sonuçlar öne alınır, dışındakiler elenmez. */
+    private static final String TURKEY_VIEWBOX = "25.6,42.2,44.9,35.8";
+    private static final String SHARED_LOCATION_NAME = "Paylaşılan Konum";
 
     /** Google Maps linklerindeki koordinat biçimleri, öncelik sırasıyla. */
     private static final List<Pattern> COORDINATE_PATTERNS = List.of(
@@ -136,59 +64,203 @@ public class GeocodingService {
 
     /** Yalnızca bu adreslerdeki kısa linkler için sunucu dışarıya istek atar. */
     private static final Set<String> SHORT_LINK_HOSTS = Set.of("goo.gl", "maps.app.goo.gl");
+    private static final String MAPS_HOST = "maps.google.com";
+    /** Bu adreslerde yalnızca /maps yolu kabul edilir. */
+    private static final Set<String> GOOGLE_HOSTS = Set.of("google.com", "www.google.com");
 
-    public Map<String, Object> resolveSharedLink(String url) {
-        Map<String, Object> result = new HashMap<>();
-        if (url == null || url.isBlank()) {
-            return result;
-        }
-        String longUrl = url.trim();
+    private final RestTemplate restTemplate;
+    private final RestTemplate noRedirectRestTemplate;
+    private final HttpEntity<Void> externalRequest;
+    private final ExternalCallThrottle throttle;
+    private final CacheManager cacheManager;
+    private final String baseUrl;
 
-        // 1. Kısa linkse yönlendirmeyi oku (yalnızca goo.gl / maps.app.goo.gl)
-        if (isGoogleShortLink(longUrl)) {
-            try {
-                ResponseEntity<String> response = noRedirectRestTemplate.exchange(
-                        longUrl, HttpMethod.GET, getHeaders(), String.class);
-                if (response.getStatusCode().is3xxRedirection()) {
-                    URI location = response.getHeaders().getLocation();
-                    if (location != null) {
-                        longUrl = location.toString();
-                    }
-                }
-            } catch (Exception e) {
-                log.warn("Kısa link çözülemedi: {}", longUrl, e);
-            }
-        }
-
-        // 2. Linkten koordinat çıkar
-        Optional<double[]> coords = extractCoordinates(longUrl);
-        if (coords.isPresent()) {
-            double lat = coords.get()[0];
-            double lon = coords.get()[1];
-            result.put("lat", lat);
-            result.put("lon", lon);
-
-            Map<String, Object> rev = reverse(lat, lon);
-            result.put("label", rev.getOrDefault("displayName", "Paylaşılan Konum"));
-            return result;
-        }
-
-        // 3. Koordinat yoksa linkteki yer adını arat (ör. /place/Kadikoy+Moda/...)
-        Matcher placeMatcher = PLACE_PATTERN.matcher(longUrl);
-        if (placeMatcher.find()) {
-            String placeName = URLDecoder.decode(placeMatcher.group(1), StandardCharsets.UTF_8);
-            List<Map<String, Object>> searchResults = search(placeName);
-            if (!searchResults.isEmpty()) {
-                Map<String, Object> first = searchResults.get(0);
-                result.put("lat", first.get("lat"));
-                result.put("lon", first.get("lon"));
-                result.put("label", first.get("displayName"));
-                return result;
-            }
-        }
-
-        return result; // Boş döner
+    public GeocodingService(RestTemplate restTemplate, RestTemplate noRedirectRestTemplate,
+                            HttpEntity<Void> externalRequest, ExternalCallThrottle throttle, CacheManager cacheManager,
+                            @Value("${nominatim.base-url}") String baseUrl) {
+        this.restTemplate = restTemplate;
+        this.noRedirectRestTemplate = noRedirectRestTemplate;
+        this.externalRequest = externalRequest;
+        this.throttle = throttle;
+        this.cacheManager = cacheManager;
+        this.baseUrl = baseUrl;
     }
+
+    // Nominatim yanıtının kullanılan alanları (JSON adlarıyla). Sonuç yoksa yalnızca error doludur.
+    private record NominatimPlace(Double lat, Double lon, String name, String display_name,
+                                  NominatimAddress address, String error) {}
+
+    private record NominatimAddress(String city, String province, String town, String municipality,
+                                    String village, String country) {}
+
+    /** @param language 'tr' | 'en'; boş veya desteklenmeyen değer 'tr' sayılır */
+    public List<GeocodeResultDto> search(String query, String language) {
+        String text = query.strip();
+        if (text.length() < MIN_QUERY_LENGTH || text.length() > MAX_QUERY_LENGTH) {
+            throw new IllegalArgumentException(
+                    "Arama metni " + MIN_QUERY_LENGTH + "-" + MAX_QUERY_LENGTH + " karakter olmalıdır");
+        }
+        String lang = normalizeLanguage(language);
+        Cache cache = cache(SEARCH_CACHE);
+        String key = lang + "|" + text;
+        CachedResults cached = cache.get(key, CachedResults.class);
+        if (cached != null) {
+            return cached.results();
+        }
+        NominatimPlace[] places = fetch(NominatimPlace[].class,
+                "/search?q={q}&format=jsonv2&addressdetails=1&limit={limit}&accept-language={lang}&viewbox={viewbox}",
+                text, MAX_RESULTS, lang, TURKEY_VIEWBOX);
+        List<GeocodeResultDto> results = Arrays.stream(places)
+                .filter(place -> place.lat() != null && place.lon() != null)
+                .map(GeocodingService::toResult)
+                .toList();
+        cache.put(key, new CachedResults(results));
+        return results;
+    }
+
+    public GeocodeResultDto reverse(double lat, double lon, String language) {
+        if (!isValidCoordinate(lat, lon)) {
+            throw new IllegalArgumentException("Geçersiz koordinat");
+        }
+        String lang = normalizeLanguage(language);
+        Cache cache = cache(REVERSE_CACHE);
+        String key = lang + "|" + lat + "|" + lon;
+        GeocodeResultDto cached = cache.get(key, GeocodeResultDto.class);
+        if (cached != null) {
+            return cached;
+        }
+        NominatimPlace place = fetch(NominatimPlace.class,
+                "/reverse?lat={lat}&lon={lon}&format=jsonv2&addressdetails=1&accept-language={lang}",
+                decimal(lat), decimal(lon), lang);
+        if (place.error() != null || place.lat() == null || place.lon() == null) {
+            throw new ResourceNotFoundException("Bu konum için adres bulunamadı"); // ör. açık deniz
+        }
+        GeocodeResultDto result = toResult(place);
+        cache.put(key, result);
+        return result;
+    }
+
+    /** Google Maps bağlantısındaki konum; kısa bağlantı önce açılır. */
+    public GeocodeResultDto resolveSharedLink(String url) {
+        String link = url.strip();
+        if (!isSupportedLink(link)) {
+            throw new IllegalArgumentException("Yalnızca Google Haritalar bağlantıları desteklenir");
+        }
+        String longLink = expandShortLink(link);
+
+        Optional<double[]> coordinates = extractCoordinates(longLink);
+        if (coordinates.isPresent()) {
+            return describe(coordinates.get()[0], coordinates.get()[1]);
+        }
+        // Koordinat yoksa linkteki yer adı aranır (ör. /place/Kadikoy+Moda/...)
+        return extractPlaceName(longLink)
+                .flatMap(name -> search(name, DEFAULT_LANGUAGE).stream().findFirst())
+                .orElseThrow(GeocodingService::locationNotFound);
+    }
+
+    /** Konum bağlantıdan zaten biliniyor: adresi bulunamasa da döndürülür. */
+    private GeocodeResultDto describe(double lat, double lon) {
+        try {
+            GeocodeResultDto address = reverse(lat, lon, DEFAULT_LANGUAGE);
+            return new GeocodeResultDto(lat, lon, address.name(), address.displayAddress(),
+                    address.city(), address.country());
+        } catch (ResourceNotFoundException | GeocodingUnavailableException ex) {
+            return new GeocodeResultDto(lat, lon, SHARED_LOCATION_NAME, SHARED_LOCATION_NAME, null, null);
+        }
+    }
+
+    /** Yönlendirmeler yalnızca desteklenen adreslere ve en çok {@link #MAX_REDIRECTS} kez izlenir. */
+    private String expandShortLink(String link) {
+        String current = link;
+        for (int i = 0; i < MAX_REDIRECTS && isGoogleShortLink(current); i++) {
+            String target = redirectTarget(current);
+            if (target == null || !isSupportedLink(target)) {
+                throw locationNotFound();
+            }
+            current = target;
+        }
+        return current;
+    }
+
+    private String redirectTarget(String link) {
+        try {
+            ResponseEntity<Void> response = noRedirectRestTemplate.exchange(
+                    URI.create(link), HttpMethod.GET, externalRequest, Void.class);
+            return response.getStatusCode().is3xxRedirection()
+                    ? response.getHeaders().getFirst(HttpHeaders.LOCATION) : null;
+        } catch (HttpClientErrorException ex) {
+            return null; // silinmiş veya hatalı kısa bağlantı
+        } catch (RestClientException ex) {
+            throw unavailable(ex);
+        }
+    }
+
+    private <T> T fetch(Class<T> type, String pathAndQuery, Object... variables) {
+        if (!throttle.acquire(THROTTLE_KEY)) {
+            log.warn("Adres servisi isteği reddedildi: istek sırası dolu");
+            throw new GeocodingUnavailableException();
+        }
+        try {
+            T body = restTemplate.exchange(baseUrl + pathAndQuery, HttpMethod.GET,
+                    externalRequest, type, variables).getBody();
+            if (body == null) {
+                log.warn("Adres servisi boş yanıt verdi");
+                throw new GeocodingUnavailableException();
+            }
+            return body;
+        } catch (RestClientException ex) {
+            throw unavailable(ex);
+        }
+    }
+
+    private static GeocodingUnavailableException unavailable(RestClientException ex) {
+        log.warn("Adres servisi yanıt vermedi: {}", ex.getClass().getSimpleName());
+        return new GeocodingUnavailableException();
+    }
+
+    private static ResourceNotFoundException locationNotFound() {
+        return new ResourceNotFoundException("Bağlantıda konum bulunamadı");
+    }
+
+    private static GeocodeResultDto toResult(NominatimPlace place) {
+        String address = place.display_name() == null ? "" : place.display_name();
+        String name = place.name() != null && !place.name().isBlank()
+                ? place.name() : address.split(",", 2)[0].strip();
+        NominatimAddress details = place.address();
+        return new GeocodeResultDto(place.lat(), place.lon(), name, address,
+                details == null ? null : cityOf(details),
+                details == null ? null : details.country());
+    }
+
+    /** Türkiye'de il, "province" alanındadır; ilçe ve köyden önce gelir. */
+    private static String cityOf(NominatimAddress address) {
+        return Stream.of(address.city(), address.province(), address.town(), address.municipality(),
+                        address.village())
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static String normalizeLanguage(String language) {
+        String lang = language == null ? "" : language.strip().toLowerCase(Locale.ROOT);
+        return LANGUAGES.contains(lang) ? lang : DEFAULT_LANGUAGE;
+    }
+
+    /** Üstel gösterim (1.0E-5) olmadan */
+    private static String decimal(double value) {
+        return String.format(Locale.ROOT, "%.7f", value);
+    }
+
+    private static boolean isValidCoordinate(double lat, double lon) {
+        return lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180; // NaN da reddedilir
+    }
+
+    private Cache cache(String name) {
+        return Objects.requireNonNull(cacheManager.getCache(name), name);
+    }
+
+    /** Önbellekte listenin türü belli olsun diye */
+    private record CachedResults(List<GeocodeResultDto> results) {}
 
     /**
      * Linkteki ilk geçerli koordinatı döner: [lat, lon].
@@ -200,7 +272,7 @@ public class GeocodingService {
             if (m.find()) {
                 double lat = Double.parseDouble(m.group(1));
                 double lon = Double.parseDouble(m.group(2));
-                if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+                if (isValidCoordinate(lat, lon)) {
                     return Optional.of(new double[]{lat, lon});
                 }
             }
@@ -208,19 +280,51 @@ public class GeocodingService {
         return Optional.empty();
     }
 
+    private static Optional<String> extractPlaceName(String url) {
+        Matcher matcher = PLACE_PATTERN.matcher(url);
+        if (!matcher.find()) {
+            return Optional.empty();
+        }
+        String name = URLDecoder.decode(matcher.group(1), StandardCharsets.UTF_8).strip();
+        return Optional.of(name.length() > MAX_QUERY_LENGTH ? name.substring(0, MAX_QUERY_LENGTH) : name)
+                .filter(text -> text.length() >= MIN_QUERY_LENGTH);
+    }
+
     /** Linkin adresi tam olarak goo.gl veya maps.app.goo.gl mi? ("goo.gl" geçmesi yetmez) */
     static boolean isGoogleShortLink(String url) {
+        return parseWebLink(url)
+                .filter(uri -> SHORT_LINK_HOSTS.contains(hostOf(uri)))
+                .isPresent();
+    }
+
+    /** Kısa bağlantı, maps.google.com veya google.com/maps mi? */
+    static boolean isSupportedLink(String url) {
+        return isGoogleShortLink(url) || parseWebLink(url)
+                .filter(uri -> MAPS_HOST.equals(hostOf(uri))
+                        || (GOOGLE_HOSTS.contains(hostOf(uri)) && isMapsPath(uri.getPath())))
+                .isPresent();
+    }
+
+    private static boolean isMapsPath(String path) {
+        return path != null && (path.equals("/maps") || path.startsWith("/maps/"));
+    }
+
+    private static String hostOf(URI uri) {
+        return uri.getHost().toLowerCase(Locale.ROOT);
+    }
+
+    /** Kullanıcı bilgisi ve özel kapı içermeyen http(s) adresi */
+    private static Optional<URI> parseWebLink(String url) {
         try {
-            URI uri = new URI(url.trim());
+            URI uri = new URI(url.strip());
             String scheme = uri.getScheme();
-            String host = uri.getHost();
-            return scheme != null && host != null
+            boolean valid = scheme != null && uri.getHost() != null
                     && (scheme.equalsIgnoreCase("https") || scheme.equalsIgnoreCase("http"))
                     && uri.getPort() == -1
-                    && uri.getUserInfo() == null
-                    && SHORT_LINK_HOSTS.contains(host.toLowerCase(Locale.ROOT));
+                    && uri.getUserInfo() == null;
+            return valid ? Optional.of(uri) : Optional.empty();
         } catch (URISyntaxException e) {
-            return false;
+            return Optional.empty();
         }
     }
 }

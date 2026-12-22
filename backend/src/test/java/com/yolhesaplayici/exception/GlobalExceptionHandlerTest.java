@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -241,6 +242,51 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void routeNotFoundReturns422() throws Exception {
+        mockMvc.perform(get("/route-not-found"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error").value("ROUTE_NOT_FOUND"))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    @Test
+    void fuelPriceMissingReturns422() throws Exception {
+        mockMvc.perform(get("/fuel-price-missing"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error").value("FUEL_PRICE_MISSING"))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    @Test
+    void routingUnavailableReturns503() throws Exception {
+        mockMvc.perform(get("/routing-unavailable"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error").value("ROUTING_UNAVAILABLE"))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    @Test
+    void geocodingUnavailableReturns503() throws Exception {
+        mockMvc.perform(get("/geocoding-unavailable"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error").value("GEOCODING_UNAVAILABLE"))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    @Test
+    void missingAuthenticationReturns401() throws Exception {
+        mockMvc.perform(get("/authentication-required"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error").value("UNAUTHORIZED"))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(content().string(not(containsString(SECRET_DETAIL))));
+    }
+
+    @Test
     void accessDeniedReturns401ForGuest() throws Exception {
         authenticate(new AnonymousAuthenticationToken("anahtar", "guest",
                 AuthorityUtils.createAuthorityList("CATALOG_READ")));
@@ -348,6 +394,31 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/too-many-requests")
         void tooManyRequests() {
             throw new TooManyRequestsException();
+        }
+
+        @GetMapping("/route-not-found")
+        void routeNotFound() {
+            throw new RouteNotFoundException();
+        }
+
+        @GetMapping("/fuel-price-missing")
+        void fuelPriceMissing() {
+            throw new FuelPriceMissingException();
+        }
+
+        @GetMapping("/routing-unavailable")
+        void routingUnavailable() {
+            throw new RoutingUnavailableException();
+        }
+
+        @GetMapping("/geocoding-unavailable")
+        void geocodingUnavailable() {
+            throw new GeocodingUnavailableException();
+        }
+
+        @GetMapping("/authentication-required")
+        void missingAuthentication() {
+            throw new AuthenticationCredentialsNotFoundException(SECRET_DETAIL);
         }
 
         @GetMapping("/access-denied")

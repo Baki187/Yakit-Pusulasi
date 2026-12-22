@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/core/network/api_exception.dart';
-import 'package:mobile_app/core/models/models.dart';
-import 'package:mobile_app/core/providers/providers.dart';
 import 'package:mobile_app/features/auth/providers/auth_controller.dart';
 import 'package:mobile_app/features/auth/providers/permission_provider.dart';
+import 'package:mobile_app/features/vehicle/models/trim.dart';
+import 'package:mobile_app/features/vehicle/models/user_vehicle.dart';
+import 'package:mobile_app/features/vehicle/providers/selected_vehicle_provider.dart';
+import 'package:mobile_app/features/vehicle/providers/user_vehicles_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'helpers/auth_test_kit.dart';
 import 'helpers/fake_http_adapter.dart';
@@ -155,16 +157,16 @@ void main() {
 
     test('misafir seçimi girişte korunur, çıkışta silinir', () async {
       final kit = AuthTestKit();
-      kit.container.listen(selectedUserVehicleProvider, (_, __) {});
+      kit.container.listen(selectedVehicleProvider, (_, __) {});
       await kit.auth.continueAsGuest();
-      kit.container.read(selectedUserVehicleProvider.notifier).state = unsaved;
+      kit.container.read(selectedVehicleProvider.notifier).select(unsaved);
       expect(unsaved.isSaved, isFalse);
 
       await kit.auth.login(email: 'a@b.co', password: 'parola123');
-      expect(kit.container.read(selectedUserVehicleProvider), same(unsaved));
+      expect(kit.container.read(selectedVehicleProvider), same(unsaved));
 
       await kit.auth.logout();
-      expect(kit.container.read(selectedUserVehicleProvider), isNull);
+      expect(kit.container.read(selectedVehicleProvider), isNull);
     });
   });
 }

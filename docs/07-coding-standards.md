@@ -45,12 +45,12 @@ Yeni alt paket gerekirse (ör. `security`) prompt'ta adıyla belirtilir.
 
 | Öğe | Kural | Örnek |
 |---|---|---|
-| Sınıf, record, enum | `PascalCase` | `UserVehicle`, `RouteCostRequest` |
+| Sınıf, record, enum | `PascalCase` | `UserVehicle`, `RouteCostRequestDto` |
 | Metot, alan, değişken, parametre | `camelCase` | `getVehicles`, `activeFuelType` |
 | Sabit (`static final`) | `UPPER_SNAKE_CASE` | `ADMIN_KEY_HEADER` |
 | Paket | tamamı küçük harf, tek kelime | `controller` |
 | Controller | `<Konu>Controller` | `UserVehicleController` |
-| Servis | `<Konu>Service` | `OsrmService` |
+| Servis | `<Konu>Service` | `RoutingService` |
 | Repository | `<Entity>Repository` | `TrimRepository` |
 | Mapper | `<Konu>Mapper` | `VehicleMapper` |
 | Exception | `<Durum>Exception` | `RouteNotFoundException` |
@@ -58,7 +58,7 @@ Yeni alt paket gerekirse (ör. `security`) prompt'ta adıyla belirtilir.
 | DTO (yeni) | `<Konu>RequestDto` / `<Konu>ResponseDto` | `UserVehicleRequestDto` [Karar] |
 | Test sınıfı | `<Sınıf>Test`, test edilen sınıfla aynı paket | `CalculationEngineServiceTest` |
 
-Not: mevcut `RouteCostRequest`, `OsrmSegment` gibi bazı DTO'larda `Dto` soneki yok. Yeni DTO'larda sonek zorunludur; eski DTO'lar yeniden adlandırılırsa bu doküman güncellenir.
+Not: tüm DTO'larda `Dto` soneki zorunludur.
 
 ### 3.3 Kod kalıpları [Kod]
 

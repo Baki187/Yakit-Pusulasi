@@ -123,5 +123,7 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P05 | Backend kullanıcı yönetimi, ilk yönetici ve entegrasyon testleri | Kimlik ve yetki (backend 2/3) | P04 | FR-AUTH-07, FR-AUTH-08, FR-ROLE-05..07 | Doğrulandı (v2, K1–K11 geçti; 96 birim + 64 entegrasyon testi) |
 | P06 | Mobil kimlik (giriş, kayıt, profil, yetkiye göre menü) | Kimlik ve yetki (mobil 3/3) | P03, P05 | FR-AUTH-01..04, FR-AUTH-06..08, FR-ROLE-04 | Doğrulandı (v1, K1–K11 geçti; 95 test) |
 | P07 | Backend araç modülü (V9, kişisel tüketim, öneri inceleme, katalog yönetimi) | Araç (backend) | P05 | FR-VEH-01..07 | Doğrulandı (v2, K1–K8 geçti; 160 birim + 103 entegrasyon testi) |
-| P08 | Mobil araç modülü (S07–S10, S25, S26) | Araç (mobil) | P06, P07 | FR-VEH-01..07 | Planlandı |
+| P08 | Mobil araç modülü (S07–S10, S25, S26) | Araç (mobil) | P06, P07 | FR-VEH-01..07 | Doğrulandı (v1, K1–K10 geçti; 149 test) |
+| P09 | Backend hesaplama ve adres (V10, duraklar, CO₂, istatistik, sınırlar) | Hesaplama (backend) | P07 | FR-CALC-01..10, FR-SHARE-03, NFR-05, NFR-06 | Doğrulandı (v2, K1–K9 geçti; 236 birim + 124 entegrasyon testi) |
+| P10 | Mobil hesaplama ve adres (S04, S05, S06) | Hesaplama (mobil) | P08, P09 | FR-CALC-01..10, FR-SHARE-01..03 | Taslak |
 

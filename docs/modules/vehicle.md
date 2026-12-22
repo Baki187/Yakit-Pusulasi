@@ -52,7 +52,7 @@ Migration **V9** (`V9__vehicle_module.sql`):
 3. `trims`: `engine_fuel_type` için `CHECK IN ('diesel','petrol','electric','phev','hev')`, `data_source`
    için `CHECK IN ('eea','carquery','manual','user')`.
 
-V1–V8 değişmez. Araç sınırı (5) yönetim modülü `app_settings` tablosunu (V13) getirene kadar sabittir.
+V1–V8 değişmez. Araç sınırı (5) yönetim modülü `app_settings` tablosunu (V14) getirene kadar sabittir.
 
 ## 4. Ekranlar
 
@@ -82,7 +82,8 @@ Durumlar `05` Bölüm 4'e göre: listelerde iskelet satırlar, boş durum metinl
    temizlenir (böylece "Fabrika değeri"ne dönülebilir). Ana araç silinirse en eski kalan araç ana araç olur.
 4. **Etkin tüketim** (`ConsumptionResolver`): doğrudan değer doluysa o; yoksa yüzde düzeltme doluysa
    `fabrika × (1 + yüzde / 100)` (iki ondalığa yuvarlanır); ikisi de boşsa fabrika değeri. Şehir içi ve otoyol
-   ayrı hesaplanır. Doğrudan değerden yalnızca biri girildiyse diğeri fabrika değerinden gelir. PHEV elektrik
+   ayrı hesaplanır. Doğrudan değerden yalnızca biri girildiyse diğeri fabrika değerinden gelir. Doğrudan değer, aracın
+   aktif yakıt türüyle ölçülmüş tüketim kabul edilir (LPG'li araçta LPG tüketimi). PHEV elektrik
    tüketimi (`consumption_electric_kwh_100km`) düzeltmeden etkilenmez. Elektrikli araçta değerler kWh/100 km'dir.
    Yüzde düzeltme ile doğrudan değer aynı anda gönderilirse `400`.
 5. **Öneri gönderme:** marka ve model zorunlu; yıl, motor bilgisi, yakıt türü, tüketim isteğe bağlı. Kullanıcının
@@ -172,7 +173,7 @@ Mobil metinler (`05` Bölüm 6 tablosuna eklenir): `SUGGESTION_LIMIT_REACHED` "E
 | Yakıt defteri | Önerilen gerçek tüketim kullanıcı onayıyla `custom_consumption_*` alanlarına yazılır (FR-LOG-04); araç silinince yakıt kayıtları silinir |
 | Kayıtlı rotalar | Rota aracı silinirse rotanın `user_vehicle_id` alanı boşalır |
 | Bildirim | Öneri onay/ret sonucu kullanıcıya bildirim (bildirim modülü) |
-| Yönetim | `app_settings.max_vehicles_per_user` (V13 sonrası), denetim kaydı, S22 kısayolları |
+| Yönetim | `app_settings.max_vehicles_per_user` (V14 sonrası), denetim kaydı, S22 kısayolları |
 
 ## 10. Beklenen test senaryoları
 

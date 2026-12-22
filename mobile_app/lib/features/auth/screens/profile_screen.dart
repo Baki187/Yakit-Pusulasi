@@ -1,12 +1,14 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/navigation/admin_shortcuts.dart';
 import '../../../core/network/api_error_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../providers/auth_controller.dart';
+import '../providers/permission_provider.dart';
 import '../widgets/auth_form.dart';
 import 'change_password_screen.dart';
 
@@ -58,6 +60,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final auth = ref.watch(authControllerProvider);
     if (auth is! AuthSignedIn) return const SizedBox();
     final profile = auth.profile;
+    final shortcuts = adminShortcutsFor(ref.watch(permissionProvider));
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabProfile)),
@@ -99,6 +102,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ],
               ),
             ),
+            if (shortcuts.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              Text(l10n.adminSection,
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    for (final shortcut in shortcuts)
+                      ListTile(
+                        leading: Icon(shortcut.icon),
+                        title: Text(shortcut.label(l10n)),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _open(shortcut.screen(context)),
+                      ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Card(
               clipBehavior: Clip.antiAlias,

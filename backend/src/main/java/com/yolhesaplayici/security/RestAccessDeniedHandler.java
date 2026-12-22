@@ -28,7 +28,7 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     }
 
     /** Filtrelerden GlobalExceptionHandler ile aynı biçimde JSON hata yazar. */
-    static void writeError(ObjectMapper objectMapper, HttpServletResponse response,
+    public static void writeError(ObjectMapper objectMapper, HttpServletResponse response,
                            HttpStatus status, String error, String message) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

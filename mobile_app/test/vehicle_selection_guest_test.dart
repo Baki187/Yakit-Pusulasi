@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/core/providers/providers.dart';
 import 'package:mobile_app/features/fuel/screens/fuel_price_screen.dart';
+import 'package:mobile_app/features/vehicle/providers/selected_vehicle_provider.dart';
 import 'package:mobile_app/features/vehicle/screens/vehicle_selection_screen.dart';
 import 'helpers/auth_test_kit.dart';
 import 'helpers/fake_http_adapter.dart';
@@ -16,15 +17,15 @@ void main() {
       ]),
     );
     await kit.auth.continueAsGuest();
-    kit.container.listen(selectedUserVehicleProvider, (_, __) {});
+    kit.container.listen(selectedVehicleProvider, (_, __) {});
     await kit.pump(tester, const VehicleSelectionScreen());
-    for (final text in ['Fiat', 'Egea', 'Urban', 'Bu aracı kullan']) {
+    for (final text in ['Fiat', 'Egea', 'Urban']) {
       await tester.pumpAndSettle();
       await tester.tap(find.text(text));
     }
     await tester.pumpAndSettle();
 
-    final vehicle = kit.container.read(selectedUserVehicleProvider)!;
+    final vehicle = kit.container.read(selectedVehicleProvider)!;
     expect(vehicle.isSaved, isFalse);
     expect(vehicle.trimId, 3);
     expect(vehicle.activeFuelType, 'diesel');

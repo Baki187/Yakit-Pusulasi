@@ -4,10 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yolhesaplayici.security.JwtService;
 import com.yolhesaplayici.security.PermissionCache;
-import com.yolhesaplayici.service.CalculationEngineService;
+import com.yolhesaplayici.service.ExternalCallThrottle;
 import com.yolhesaplayici.service.FuelPriceService;
-import com.yolhesaplayici.service.GeocodingService;
-import com.yolhesaplayici.service.OsrmService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,12 +13,16 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.cache.CacheManager;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -29,8 +31,11 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -48,19 +53,19 @@ abstract class AbstractIntegrationTest {
     /** Testlerin kataloğa eklediği markalar bu önekle başlar; her testten önce silinir. */
     static final String TEST_BRAND_PREFIX = "IT-";
 
+    private static final AtomicInteger NEXT_IP = new AtomicInteger();
     private static final String TEST_DATABASE_SUFFIX = "_test";
     private static final String WRONG_DATABASE_MESSAGE =
             "TEST_DB_URL bir test veritabanını (adı _test ile biten) göstermeli";
 
-    // Ağ çağrısı yapan servisler; tüm sınıflar aynı Spring bağlamını paylaşsın diye yalnızca burada tanımlanır
+    /** OSRM ve Nominatim'in yerine geçer; testler gerçek ağa çıkmaz. */
+    static final FakeExternalServices EXTERNAL = new FakeExternalServices();
+
+    // Tüm sınıflar aynı Spring bağlamını paylaşsın diye sahteler yalnızca burada tanımlanır
     @MockBean
-    OsrmService osrmService;
+    FuelPriceService fuelPriceService; // CollectAPI'ye çıkar
     @MockBean
-    GeocodingService geocodingService;
-    @MockBean
-    CalculationEngineService calculationEngineService;
-    @MockBean
-    FuelPriceService fuelPriceService;
+    ExternalCallThrottle externalCallThrottle; // testler saniyede 1 isteği beklemesin
 
     @Autowired
     MockMvc mockMvc;
@@ -70,12 +75,21 @@ abstract class AbstractIntegrationTest {
     JdbcTemplate jdbcTemplate;
     @Autowired
     PermissionCache permissionCache;
+    @Autowired
+    CacheManager cacheManager;
 
     @Value("${jwt.secret}")
     private String jwtSecret;
 
     /** Kayıtlı bir test kullanıcısı ve kayıtta verilen token çifti */
     record TestUser(Long id, String email, String accessToken, String refreshToken) {
+    }
+
+    @DynamicPropertySource
+    static void externalServices(DynamicPropertyRegistry registry) {
+        registry.add("osrm.base-url", EXTERNAL::baseUrl);
+        registry.add("nominatim.base-url", EXTERNAL::baseUrl);
+        registry.add("app.external-call.timeout-ms", () -> 1000);
     }
 
     /** Spring bağlamı (ve Flyway) başlamadan önce çalışır. */
@@ -98,6 +112,13 @@ abstract class AbstractIntegrationTest {
         jdbcTemplate.execute("TRUNCATE users RESTART IDENTITY CASCADE");
         jdbcTemplate.update("DELETE FROM brands WHERE name LIKE ?", TEST_BRAND_PREFIX + "%");
         permissionCache.evictAll();
+    }
+
+    @BeforeEach
+    void resetExternalServices() {
+        EXTERNAL.reset();
+        when(externalCallThrottle.acquire(any())).thenReturn(true);
+        cacheManager.getCacheNames().forEach(name -> cacheManager.getCache(name).clear());
     }
 
     /** Her test kendi e-postasını kullanır; bellekteki giriş kilidi testler arasında taşmaz. */
@@ -179,5 +200,18 @@ abstract class AbstractIntegrationTest {
         return json(performAs(user, withJson(post("/api/me/vehicles"),
                 Map.of("trimId", anyTrimId("diesel"), "activeFuelType", "diesel", "nickname", "Araç")))
                 .andExpect(status().isCreated())).get("id").asLong();
+    }
+
+    /** Hesaplama ve adres isteklerinin misafir sınırı testler arasında taşmasın diye her çağrı yeni bir IP verir. */
+    static String uniqueIp() {
+        int n = NEXT_IP.incrementAndGet();
+        return "10.1." + (n / 250) + "." + (n % 250 + 1);
+    }
+
+    static RequestPostProcessor from(String ip) {
+        return request -> {
+            request.setRemoteAddr(ip);
+            return request;
+        };
     }
 }

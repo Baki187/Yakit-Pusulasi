@@ -172,6 +172,7 @@ Backend `message` metni gösterilmez; mobil `error` kodunu `app_tr.arb` / `app_e
 | `MAX_VEHICLE_LIMIT_REACHED` | En fazla 5 araç ekleyebilirsin. | Snackbar |
 | `ROUTE_NOT_FOUND` | Bu noktalar arasında rota bulunamadı. | S04'te hata |
 | `ROUTING_UNAVAILABLE` | Rota servisine şu an ulaşılamıyor, birazdan tekrar dene. | Tekrar dene |
+| `FUEL_PRICE_MISSING` | Yakıt fiyatı bulunamadı; araç ayarlarından özel fiyat girebilirsin. | S04'te hata |
 | `GEOCODING_UNAVAILABLE` | Adres arama şu an çalışmıyor. | S05'te hata |
 | `TOO_MANY_REQUESTS` | Çok fazla istek gönderdin, biraz bekle. | Snackbar |
 | `LAST_SUPER_ADMIN` | Son yönetici hesabı üzerinde bu işlem yapılamaz. | Dialog |

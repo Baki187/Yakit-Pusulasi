@@ -125,7 +125,8 @@ public class UserVehicleService {
         }
     }
 
-    private UserVehicle getVehicleOwnedBy(Long userId, Long vehicleId) {
+    /** Araç yoksa veya başkasınınsa aynı 404: aracın varlığı sızmaz. */
+    public UserVehicle getVehicleOwnedBy(Long userId, Long vehicleId) {
         UserVehicle vehicle = userVehicleRepository.findById(vehicleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Araç bulunamadı: " + vehicleId));
         if (!vehicle.getUserId().equals(userId)) {

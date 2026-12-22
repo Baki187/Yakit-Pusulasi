@@ -47,6 +47,19 @@ class GeocodingLinkParsingTest {
     }
 
     @Test
+    void yalnizcaGoogleHaritalarAdresleriDesteklenir() {
+        assertTrue(GeocodingService.isSupportedLink("https://maps.app.goo.gl/AbC123"));
+        assertTrue(GeocodingService.isSupportedLink("https://www.google.com/maps/place/Kad%C4%B1k%C3%B6y/"));
+        assertTrue(GeocodingService.isSupportedLink("https://google.com/maps?q=41,29"));
+        assertTrue(GeocodingService.isSupportedLink("https://maps.google.com/?q=41,29"));
+
+        assertFalse(GeocodingService.isSupportedLink("https://yandex.com.tr/maps/?ll=29,41"));
+        assertFalse(GeocodingService.isSupportedLink("https://www.google.com/url?q=https://evil.com/maps"));
+        assertFalse(GeocodingService.isSupportedLink("https://maps.google.com.evil.com/?q=41,29"));
+        assertFalse(GeocodingService.isSupportedLink("https://maps.google.com@evil.com/?q=41,29"));
+    }
+
+    @Test
     void yalnizcaGercekKisaLinkAdresleriKabulEdilir() {
         assertTrue(GeocodingService.isGoogleShortLink("https://maps.app.goo.gl/AbC123"));
         assertTrue(GeocodingService.isGoogleShortLink("https://goo.gl/maps/AbC123"));

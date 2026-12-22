@@ -19,14 +19,28 @@ public class ConsumptionResolver {
     private static final int MAX_INTEGER_DIGITS = 10;
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
-    /** L/100 km; elektrikli araçta kWh/100 km. Fabrika değeri de yoksa null. */
-    public record EffectiveConsumption(BigDecimal city, BigDecimal highway) {}
+    /**
+     * L/100 km; elektrikli araçta kWh/100 km. Fabrika değeri de yoksa null.
+     *
+     * @param cityDirect    şehir içi değerini kullanıcı doğrudan girdi (aktif yakıtla ölçülmüş kabul edilir)
+     * @param highwayDirect otoyol değerini kullanıcı doğrudan girdi
+     */
+    public record EffectiveConsumption(BigDecimal city, BigDecimal highway,
+                                       boolean cityDirect, boolean highwayDirect) {
+
+        /** Fabrika değeri veya yüzde düzeltmeli değer */
+        public EffectiveConsumption(BigDecimal city, BigDecimal highway) {
+            this(city, highway, false, false);
+        }
+    }
 
     public EffectiveConsumption resolve(Trim trim, UserVehicle vehicle) {
         BigDecimal percent = vehicle.getConsumptionAdjustmentPercent();
         return new EffectiveConsumption(
                 resolve(trim.getConsumptionCityL100km(), vehicle.getCustomConsumptionCityL100km(), percent),
-                resolve(trim.getConsumptionHighwayL100km(), vehicle.getCustomConsumptionHighwayL100km(), percent));
+                resolve(trim.getConsumptionHighwayL100km(), vehicle.getCustomConsumptionHighwayL100km(), percent),
+                vehicle.getCustomConsumptionCityL100km() != null,
+                vehicle.getCustomConsumptionHighwayL100km() != null);
     }
 
     /**
