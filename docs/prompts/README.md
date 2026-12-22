@@ -68,6 +68,7 @@ referans verir ve adımlara somut dosya, sınıf, tablo, endpoint adlarıyla yan
 5. Commit atma; değişiklikleri çalışma dizininde bırak.
 6. Kabul kriterlerindeki komutları gerçekten çalıştır; çalıştırmadığını "çalıştırılmadı" olarak raporla.
 7. Prompt hedef durumu tarif eder. Hedefin bir parçası projede zaten varsa yeniden yazma; kabul kriterini çalıştırıp doğrula, yalnızca farkı düzelt. Klasör boşsa her şeyi üret.
+8. Ajan prompt dosyalarını (`docs/prompts/P*.md`) ve girdi dokümanlarını değiştirmez; yalnızca prompt'un adımlarında açıkça istenen doküman güncellemelerini yapar. Prompt'ta gördüğü hata veya çelişkiyi raporun "Açık sorular ve sorunlar" bölümüne yazar.
 
 ## 3.1 Standart yapı (tüm prompt'larda aynı)
 
@@ -125,5 +126,5 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P07 | Backend araç modülü (V9, kişisel tüketim, öneri inceleme, katalog yönetimi) | Araç (backend) | P05 | FR-VEH-01..07 | Doğrulandı (v2, K1–K8 geçti; 160 birim + 103 entegrasyon testi) |
 | P08 | Mobil araç modülü (S07–S10, S25, S26) | Araç (mobil) | P06, P07 | FR-VEH-01..07 | Doğrulandı (v1, K1–K10 geçti; 149 test) |
 | P09 | Backend hesaplama ve adres (V10, duraklar, CO₂, istatistik, sınırlar) | Hesaplama (backend) | P07 | FR-CALC-01..10, FR-SHARE-03, NFR-05, NFR-06 | Doğrulandı (v2, K1–K9 geçti; 236 birim + 124 entegrasyon testi) |
-| P10 | Mobil hesaplama ve adres (S04, S05, S06) | Hesaplama (mobil) | P08, P09 | FR-CALC-01..10, FR-SHARE-01..03 | Taslak |
+| P10 | Mobil hesaplama ve adres (S04, S05, S06) | Hesaplama (mobil) | P08, P09 | FR-CALC-01..10, FR-SHARE-01..03 | Doğrulandı (v1, K1–K10 geçti; 190 test) |
 

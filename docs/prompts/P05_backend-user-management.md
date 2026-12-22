@@ -10,8 +10,8 @@
 
 ## 1. Amaç ve kapsam
 
-P04 kimlik doğrulamanın çekirdeğini kurdu (kayıt, giriş, yenileme, çıkış). Bu prompt backend kimlik modülünü
-tamamlar:
+Bu prompt, P04'ün kurduğu kimlik çekirdeğinin (kayıt, giriş, yenileme, çıkış) üzerine backend kimlik
+modülünü tamamlar:
 
 1. Kullanıcının kendi hesabı: profil görüntüleme ve görünen ad değiştirme, parola değiştirme, dil ve rota saklama
    süresi ayarı, hesap silme.
@@ -193,3 +193,4 @@ K3–K8 için yerel PostgreSQL yoksa "çalıştırılmadı" yaz. Adım 15'i ajan
 
 - v1 (2026-12-21): ilk yazım.
 - v2 (2026-12-21): Yönetim kuralı sırası netleştirildi: `ADMIN` aktörün yetki sınırı (`403`) son `SUPER_ADMIN` kontrolünden (`409`) önce gelir; T14 her zaman `403`, T15 (`SUPER_ADMIN`'in kendi son hesabı) `409` döner. Failsafe XML raporu kapalı tutulur (ortam değerlerini düz metin yazıyordu).
+- v3 (2026-12-22): Metin düzenlemesi: Bölüm 1 yalnızca hedef durumu anlatacak şekilde yeniden yazıldı; kod ve kurallar değişmedi.

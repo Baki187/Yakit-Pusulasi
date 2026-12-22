@@ -10,16 +10,17 @@
 
 ## 1. Amaç ve kapsam
 
-Hesaplama ve adres kodu bu projenin PDD öncesi yazılmış kısmıdır. Bu prompt modülü `docs/modules/calculation.md`
-ile **birebir** hâle getirir; mevcut kod yalnızca başlangıç noktasıdır. Sonuçta modülün tüm sınıfları
-`calculation.md` Bölüm 2'deki adlarla ve Bölüm 5'teki kurallarla çalışır; boş bir projede bu prompt aynı
-modülü üretecek kadar ayrıntılıdır.
+Bu prompt hesaplama ve adres modülünün backend tarafını `docs/modules/calculation.md` ile **birebir** kurar:
+en çok 8 ara duraklı rota, şehir içi / otoyol ayrımı, kayıtlı araçla (etkin tüketim) veya donanımla
+hesaplama, kişi başı maliyet, CO₂, istatistik kaydı, standart JSON hatalar, dış servis koruması ve misafir
+istek sınırı. Modülün tüm sınıfları `calculation.md` Bölüm 2'deki adlarla ve Bölüm 5'teki kurallarla çalışır;
+prompt, boş bir projede aynı modülü üretecek kadar ayrıntılıdır.
 
 **Bu prompt'ta yoktur:** mobil ekranlar (P10), geçiş ücreti hesabı (geçiş modülü; yanıt alanları şimdiden var,
 değerleri boş ve `0`), rota kaydetme (kayıtlı rotalar modülü), yakıt fiyatı yönetimi (yakıt fiyatı modülü),
 FR-CALC-11 ve 12.
 
-Not: yanıt biçimi değiştiği için mobil hesaplama ekranı P10 uygulanana kadar çalışmaz; bu beklenen bir ara durumdur.
+Not: bu prompt API yanıt biçimini belirler; mobil hesaplama ekranları P10 ile bu biçime uyar.
 
 Bu prompt hedef durumu tarif eder. Hedefin bir parçası zaten varsa yeniden yazma; kabul kriterini çalıştır,
 uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt. `V1`–`V9` migration dosyalarına dokunulmaz.
@@ -128,3 +129,4 @@ K5 gerçek OSRM ve Nominatim'e az sayıda istek atar; ağ yoksa "çalıştırıl
 
 - v1 (2026-12-22): ilk yazım.
 - v2 (2026-12-22): LPG katsayısı (×1,20) kullanıcının doğrudan girdiği tüketime uygulanmaz. `User-Agent` iletişim bilgisi `app.contact` (`APP_CONTACT`, isteğe bağlı) ayarından gelir. K6 kapsamına yakıt fiyatı modülü dosyaları dahil değildir (CollectAPI adresi yakıt fiyatı modülünde ayara taşınır).
+- v3 (2026-12-22): Metin düzenlemesi: Bölüm 1 yalnızca hedef durumu anlatacak şekilde yeniden yazıldı; kod ve kurallar değişmedi.

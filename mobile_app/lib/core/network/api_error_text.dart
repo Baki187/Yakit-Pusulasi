@@ -20,6 +20,10 @@ String apiErrorText(AppLocalizations l10n, Object error) {
     'SUGGESTION_ALREADY_REVIEWED' => l10n.errorSuggestionReviewed,
     'CATALOG_DUPLICATE' => l10n.errorCatalogDuplicate,
     'CATALOG_IN_USE' => l10n.errorCatalogInUse,
+    'ROUTE_NOT_FOUND' => l10n.errorRouteNotFound,
+    'ROUTING_UNAVAILABLE' => l10n.errorRoutingUnavailable,
+    'GEOCODING_UNAVAILABLE' => l10n.errorGeocodingUnavailable,
+    'FUEL_PRICE_MISSING' => l10n.errorFuelPriceMissing,
     'INTERNAL_ERROR' => l10n.errorGeneric,
     _ => l10n.errorGeneric,
   };

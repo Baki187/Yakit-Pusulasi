@@ -678,4 +678,247 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get suggestionRejectedDone => 'Öneri reddedildi';
+
+  @override
+  String get errorRouteNotFound => 'Bu noktalar arasında rota bulunamadı.';
+
+  @override
+  String get errorRoutingUnavailable =>
+      'Rota servisine şu an ulaşılamıyor, birazdan tekrar dene.';
+
+  @override
+  String get errorGeocodingUnavailable => 'Adres arama şu an çalışmıyor.';
+
+  @override
+  String get errorFuelPriceMissing =>
+      'Yakıt fiyatı bulunamadı; araç ayarlarından özel fiyat girebilirsin.';
+
+  @override
+  String get calculate => 'Hesapla';
+
+  @override
+  String get tripOrigin => 'Başlangıç';
+
+  @override
+  String tripStop(String number) {
+    return 'Durak $number';
+  }
+
+  @override
+  String get tripDestination => 'Varış';
+
+  @override
+  String get tripOriginMark => 'B';
+
+  @override
+  String get tripDestinationMark => 'V';
+
+  @override
+  String get tripPickPoint => 'Nokta seç';
+
+  @override
+  String get tripAddStop => 'Durak ekle';
+
+  @override
+  String get tripRemoveStop => 'Durağı sil';
+
+  @override
+  String get tripReorderStop => 'Sırayı değiştirmek için sürükle';
+
+  @override
+  String tripStopLimit(String max) {
+    return 'En fazla $max durak ekleyebilirsin.';
+  }
+
+  @override
+  String get tripSwap => 'Başlangıç ile varışı değiştir';
+
+  @override
+  String get tripRoundTrip => 'Gidiş-dönüş';
+
+  @override
+  String get tripPassengers => 'Kişi sayısı';
+
+  @override
+  String get tripPassengersLess => 'Kişi azalt';
+
+  @override
+  String get tripPassengersMore => 'Kişi artır';
+
+  @override
+  String get mapMakeOrigin => 'Başlangıç yap';
+
+  @override
+  String get mapMakeDestination => 'Varış yap';
+
+  @override
+  String get myLocation => 'Konumum';
+
+  @override
+  String get locationRationale =>
+      'Başlangıç noktanı otomatik seçmek için konumun kullanılır. Konumun saklanmaz.';
+
+  @override
+  String get locationDenied =>
+      'Konum izni yok; noktayı aramayla veya haritadan seçebilirsin.';
+
+  @override
+  String get locationUnavailable =>
+      'Konumun alınamadı; noktayı aramayla veya haritadan seçebilirsin.';
+
+  @override
+  String get locationOpenSettings => 'Ayarları aç';
+
+  @override
+  String get sharedLocationFailed => 'Konum okunamadı';
+
+  @override
+  String get addressSearchHint => 'Adres veya yer ara';
+
+  @override
+  String get pickOnMap => 'Haritadan seç';
+
+  @override
+  String get pickThisPoint => 'Bu noktayı seç';
+
+  @override
+  String get recentSearches => 'Son aramalar';
+
+  @override
+  String get resultTitle => 'Sonuç';
+
+  @override
+  String get resultTotal => 'Toplam';
+
+  @override
+  String resultPerPerson(String count) {
+    return 'Kişi başı ($count kişi)';
+  }
+
+  @override
+  String get resultBreakdown => 'Döküm';
+
+  @override
+  String get resultFuel => 'Yakıt';
+
+  @override
+  String get resultTolls => 'Geçiş ücretleri';
+
+  @override
+  String get resultTollsNotIncluded =>
+      'Geçiş ücretleri henüz hesaba dahil değil';
+
+  @override
+  String get estimated => 'tahmini';
+
+  @override
+  String get resultDistance => 'Mesafe';
+
+  @override
+  String get resultDuration => 'Süre';
+
+  @override
+  String get resultOutbound => 'Gidiş';
+
+  @override
+  String get resultReturn => 'Dönüş';
+
+  @override
+  String resultRoadShare(String label, String distance, String percent) {
+    return '$label: $distance (%$percent)';
+  }
+
+  @override
+  String get resultVehicle => 'Araç';
+
+  @override
+  String get resultCo2 => 'CO₂';
+
+  @override
+  String get resultNoEmission => 'Egzoz salınımı yok';
+
+  @override
+  String get resultPrice => 'Kullanılan fiyat';
+
+  @override
+  String get resultPriceCustom => 'Özel fiyat';
+
+  @override
+  String get resultPriceNational => 'Güncel fiyat';
+
+  @override
+  String resultPriceNationalDate(String date) {
+    return 'Güncel fiyat · $date';
+  }
+
+  @override
+  String get resultPriceStale => 'Yakıt fiyatı güncel olmayabilir.';
+
+  @override
+  String get share => 'Paylaş';
+
+  @override
+  String get openInGoogleMaps => 'Google Maps\'te aç';
+
+  @override
+  String get openInYandexMaps => 'Yandex Haritalar\'da aç';
+
+  @override
+  String get openMapsFailed => 'Harita uygulaması açılamadı.';
+
+  @override
+  String get shareFailed => 'Paylaşım açılamadı.';
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String durationHours(String hours, String minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String shareRoundTrip(String route) {
+    return '$route (gidiş-dönüş)';
+  }
+
+  @override
+  String shareDistance(String distance, String duration) {
+    return 'Mesafe: $distance · Süre: $duration';
+  }
+
+  @override
+  String shareFuel(String amount, String cost) {
+    return 'Yakıt: $amount · $cost';
+  }
+
+  @override
+  String get shareTollsNotIncluded => 'Geçiş ücretleri: henüz dahil değil';
+
+  @override
+  String shareTolls(String cost) {
+    return 'Geçiş ücretleri: $cost';
+  }
+
+  @override
+  String shareTollsEstimated(String cost) {
+    return 'Geçiş ücretleri: $cost (tahmini)';
+  }
+
+  @override
+  String shareTotal(String total) {
+    return 'Toplam: $total';
+  }
+
+  @override
+  String shareTotalPerPerson(String total, String perPerson, String count) {
+    return 'Toplam: $total · Kişi başı: $perPerson ($count kişi)';
+  }
+
+  @override
+  String shareVehicle(String name, String fuel) {
+    return 'Araç: $name ($fuel)';
+  }
 }

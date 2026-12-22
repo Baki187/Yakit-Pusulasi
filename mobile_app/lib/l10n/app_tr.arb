@@ -283,5 +283,203 @@
   "rejectTitle": "Öneriyi reddet",
   "rejectNoteHint": "Not, öneriyi gönderen kullanıcıya gösterilir.",
   "suggestionApprovedDone": "Öneri onaylandı, donanım kataloğa eklendi",
-  "suggestionRejectedDone": "Öneri reddedildi"
+  "suggestionRejectedDone": "Öneri reddedildi",
+  "errorRouteNotFound": "Bu noktalar arasında rota bulunamadı.",
+  "errorRoutingUnavailable": "Rota servisine şu an ulaşılamıyor, birazdan tekrar dene.",
+  "errorGeocodingUnavailable": "Adres arama şu an çalışmıyor.",
+  "errorFuelPriceMissing": "Yakıt fiyatı bulunamadı; araç ayarlarından özel fiyat girebilirsin.",
+  "calculate": "Hesapla",
+  "tripOrigin": "Başlangıç",
+  "tripStop": "Durak {number}",
+  "@tripStop": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDestination": "Varış",
+  "tripOriginMark": "B",
+  "tripDestinationMark": "V",
+  "tripPickPoint": "Nokta seç",
+  "tripAddStop": "Durak ekle",
+  "tripRemoveStop": "Durağı sil",
+  "tripReorderStop": "Sırayı değiştirmek için sürükle",
+  "tripStopLimit": "En fazla {max} durak ekleyebilirsin.",
+  "@tripStopLimit": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "tripSwap": "Başlangıç ile varışı değiştir",
+  "tripRoundTrip": "Gidiş-dönüş",
+  "tripPassengers": "Kişi sayısı",
+  "tripPassengersLess": "Kişi azalt",
+  "tripPassengersMore": "Kişi artır",
+  "mapMakeOrigin": "Başlangıç yap",
+  "mapMakeDestination": "Varış yap",
+  "myLocation": "Konumum",
+  "locationRationale": "Başlangıç noktanı otomatik seçmek için konumun kullanılır. Konumun saklanmaz.",
+  "locationDenied": "Konum izni yok; noktayı aramayla veya haritadan seçebilirsin.",
+  "locationUnavailable": "Konumun alınamadı; noktayı aramayla veya haritadan seçebilirsin.",
+  "locationOpenSettings": "Ayarları aç",
+  "sharedLocationFailed": "Konum okunamadı",
+  "addressSearchHint": "Adres veya yer ara",
+  "pickOnMap": "Haritadan seç",
+  "pickThisPoint": "Bu noktayı seç",
+  "recentSearches": "Son aramalar",
+  "resultTitle": "Sonuç",
+  "resultTotal": "Toplam",
+  "resultPerPerson": "Kişi başı ({count} kişi)",
+  "@resultPerPerson": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "resultBreakdown": "Döküm",
+  "resultFuel": "Yakıt",
+  "resultTolls": "Geçiş ücretleri",
+  "resultTollsNotIncluded": "Geçiş ücretleri henüz hesaba dahil değil",
+  "estimated": "tahmini",
+  "resultDistance": "Mesafe",
+  "resultDuration": "Süre",
+  "resultOutbound": "Gidiş",
+  "resultReturn": "Dönüş",
+  "resultRoadShare": "{label}: {distance} (%{percent})",
+  "@resultRoadShare": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "resultVehicle": "Araç",
+  "resultCo2": "CO₂",
+  "resultNoEmission": "Egzoz salınımı yok",
+  "resultPrice": "Kullanılan fiyat",
+  "resultPriceCustom": "Özel fiyat",
+  "resultPriceNational": "Güncel fiyat",
+  "resultPriceNationalDate": "Güncel fiyat · {date}",
+  "@resultPriceNationalDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "resultPriceStale": "Yakıt fiyatı güncel olmayabilir.",
+  "share": "Paylaş",
+  "openInGoogleMaps": "Google Maps'te aç",
+  "openInYandexMaps": "Yandex Haritalar'da aç",
+  "openMapsFailed": "Harita uygulaması açılamadı.",
+  "shareFailed": "Paylaşım açılamadı.",
+  "durationMinutes": "{minutes} dk",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHours": "{hours} sa {minutes} dk",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRoundTrip": "{route} (gidiş-dönüş)",
+  "@shareRoundTrip": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "shareDistance": "Mesafe: {distance} · Süre: {duration}",
+  "@shareDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFuel": "Yakıt: {amount} · {cost}",
+  "@shareFuel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTollsNotIncluded": "Geçiş ücretleri: henüz dahil değil",
+  "shareTolls": "Geçiş ücretleri: {cost}",
+  "@shareTolls": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTollsEstimated": "Geçiş ücretleri: {cost} (tahmini)",
+  "@shareTollsEstimated": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTotal": "Toplam: {total}",
+  "@shareTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTotalPerPerson": "Toplam: {total} · Kişi başı: {perPerson} ({count} kişi)",
+  "@shareTotalPerPerson": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "perPerson": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shareVehicle": "Araç: {name} ({fuel})",
+  "@shareVehicle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "fuel": {
+        "type": "String"
+      }
+    }
+  }
 }

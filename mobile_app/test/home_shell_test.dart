@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/core/navigation/home_shell.dart';
-import 'package:mobile_app/features/map/screens/map_screen.dart';
+import 'package:mobile_app/features/calculation/widgets/route_map.dart';
 import 'helpers/auth_test_kit.dart';
 import 'helpers/fake_http_adapter.dart';
 
@@ -68,13 +68,13 @@ void main() {
     final kit = await _signedIn(tester);
     await kit.pump(tester, const HomeShell());
     await _settle(tester);
-    final before = tester.state(find.byType(MapScreen));
+    final before = tester.state(find.byType(RouteMap));
 
     AuthTestKit.setSize(tester, const Size(800, 360));
     await _settle(tester);
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
-    expect(tester.state(find.byType(MapScreen)), same(before));
+    expect(tester.state(find.byType(RouteMap)), same(before));
   });
 
   testWidgets('girişte sekmeler yenilenir, seçim geçerli sekmeye düşer',
@@ -86,13 +86,13 @@ void main() {
     await tester.tap(find.text('Hesap'));
     await tester.pump();
     expect(find.text('Misafir olarak kullanıyorsun'), findsOneWidget);
-    final map = tester.state(find.byType(MapScreen, skipOffstage: false));
+    final map = tester.state(find.byType(RouteMap, skipOffstage: false));
 
     await tester.runAsync(
         () => kit.auth.login(email: 'a@b.co', password: 'parola123'));
     await _settle(tester);
     expect(_barLabels(tester), ['Hesapla', 'Araçlarım', 'Hesabım']);
-    expect(tester.state(find.byType(MapScreen)), same(map));
+    expect(tester.state(find.byType(RouteMap)), same(map));
   });
 
   testWidgets('araç seçilince Hesapla sekmesine dönülür', (tester) async {
@@ -114,7 +114,9 @@ void main() {
         : happyServer(o);
     await kit.pump(tester, const HomeShell());
     await _settle(tester);
-    await tester.tap(find.text('Araçlarım'));
+    // Hesapla ekranında da aynı adlı kısayol vardır.
+    await tester
+        .tap(find.widgetWithText(NavigationDestination, 'Araçlarım'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Fiat Egea'));
     await tester.pump(const Duration(seconds: 1));

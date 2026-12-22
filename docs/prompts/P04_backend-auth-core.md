@@ -12,7 +12,8 @@
 
 Bu prompt kimlik doğrulama ve yetkilendirmenin çekirdeğini kurar: kullanıcı, rol ve yetki tabloları
 (seed dahil), JWT erişim token'ı, dönen (rotation) yenileme token'ı, giriş denemesi sınırı, Spring Security
-zinciri, metot düzeyinde yetki denetimi ve mevcut controller'ların yeni kimlik modeline taşınması.
+zinciri, metot düzeyinde yetki denetimi ve katalog, yakıt fiyatı, hesaplama ve araç uçlarının bu modelle
+korunması.
 
 **Bu prompt'ta yoktur** (P05'te): `GET/PUT /api/me`, parola değiştirme, ayarlar, hesap silme, kullanıcı
 yönetimi uçları, ilk yönetici oluşturma (`BootstrapAdminInitializer`), `LastSuperAdminException`,
@@ -201,3 +202,4 @@ K4–K11 için yerelde PostgreSQL ve değişkenler yoksa "çalıştırılmadı" 
 
 - v1 (2026-12-21): ilk yazım.
 - v2 (2026-12-21): P04 raporundan çıkan düzeltmeler. Giriş kilidi artık yalnızca e-postaya bağlı ve `forward-headers-strategy` kaldırıldı (sahte `X-Forwarded-For` ile kilit aşılabiliyordu). `/api/auth/**` yollarında JWT filtresi devre dışı (süresi dolmuş token `refresh`'i engelliyordu). Filtre içi beklenmeyen hata standart JSON döner. Giriş isteğinde parola biçim kuralı kaldırıldı. `setPrimary` ana araç kaybını düzeltildi. Hibernate SQL hata günlüğü kapatıldı. Filtre ve araç servisi testleri, K14–K16 eklendi.
+- v3 (2026-12-22): Metin düzenlemesi: Bölüm 1 yalnızca hedef durumu anlatacak şekilde yeniden yazıldı; kod ve kurallar değişmedi.

@@ -1,13 +1,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile_app/core/navigation/home_shell.dart';
 import 'package:mobile_app/features/auth/screens/login_screen.dart';
 import 'package:mobile_app/features/auth/widgets/login_required_sheet.dart';
-import 'package:mobile_app/features/vehicle/screens/my_vehicles_screen.dart';
+import 'package:mobile_app/features/vehicle/screens/vehicle_selection_screen.dart';
+import 'package:mobile_app/features/vehicle/screens/vehicle_suggestion_screen.dart';
 import 'helpers/auth_test_kit.dart';
 
-/// Harita sürekli çizim isteyebildiği için `pumpAndSettle` kullanılmaz.
+/// Gönderim göstergesi sürekli döndüğü için `pumpAndSettle` kullanılmaz.
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -15,13 +15,14 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('misafir Araçlarım kısayolu: alt sayfa, giriş, araç ekranı',
+  testWidgets('misafir "Aracım listede yok": alt sayfa, giriş, öneri ekranı',
       (tester) async {
     final kit = AuthTestKit();
     await kit.auth.continueAsGuest();
-    await kit.pump(tester, const HomeShell());
+    await kit.pump(tester, const VehicleSelectionScreen());
 
-    await tester.tap(find.byTooltip('Araçlarım'));
+    await _settle(tester);
+    await tester.tap(find.text('Aracım listede yok'));
     await _settle(tester);
     expect(find.byType(LoginRequiredSheet), findsOneWidget);
     expect(find.text('Giriş yap veya kayıt ol'), findsOneWidget);
@@ -37,20 +38,21 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Giriş yap'));
     await _settle(tester);
     expect(find.byType(LoginScreen), findsNothing);
-    expect(find.byType(MyVehiclesScreen), findsOneWidget);
+    expect(find.byType(VehicleSuggestionScreen), findsOneWidget);
   });
 
   testWidgets('Vazgeç sayfayı kapatır, istek atılmaz', (tester) async {
     final kit = AuthTestKit();
     await kit.auth.continueAsGuest();
-    await kit.pump(tester, const HomeShell(), size: const Size(800, 360));
-    await tester.tap(find.byTooltip('Araçlarım'));
+    await kit.pump(tester, const VehicleSelectionScreen(), size: const Size(800, 360));
+    await _settle(tester);
+    await tester.tap(find.text('Aracım listede yok'));
     await _settle(tester);
     await tester.ensureVisible(find.text('Vazgeç'));
     await tester.tap(find.text('Vazgeç'));
     await _settle(tester);
     expect(find.byType(LoginRequiredSheet), findsNothing);
     expect(find.byType(LoginScreen), findsNothing);
-    expect(kit.server.count('GET /api/me/vehicles'), 0);
+    expect(kit.server.count('GET /api/me/suggestions'), 0);
   });
 }

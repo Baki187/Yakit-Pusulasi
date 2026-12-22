@@ -1366,6 +1366,420 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Öneri reddedildi'**
   String get suggestionRejectedDone;
+
+  /// No description provided for @errorRouteNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu noktalar arasında rota bulunamadı.'**
+  String get errorRouteNotFound;
+
+  /// No description provided for @errorRoutingUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota servisine şu an ulaşılamıyor, birazdan tekrar dene.'**
+  String get errorRoutingUnavailable;
+
+  /// No description provided for @errorGeocodingUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres arama şu an çalışmıyor.'**
+  String get errorGeocodingUnavailable;
+
+  /// No description provided for @errorFuelPriceMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt fiyatı bulunamadı; araç ayarlarından özel fiyat girebilirsin.'**
+  String get errorFuelPriceMissing;
+
+  /// No description provided for @calculate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesapla'**
+  String get calculate;
+
+  /// No description provided for @tripOrigin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç'**
+  String get tripOrigin;
+
+  /// No description provided for @tripStop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durak {number}'**
+  String tripStop(String number);
+
+  /// No description provided for @tripDestination.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varış'**
+  String get tripDestination;
+
+  /// No description provided for @tripOriginMark.
+  ///
+  /// In tr, this message translates to:
+  /// **'B'**
+  String get tripOriginMark;
+
+  /// No description provided for @tripDestinationMark.
+  ///
+  /// In tr, this message translates to:
+  /// **'V'**
+  String get tripDestinationMark;
+
+  /// No description provided for @tripPickPoint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nokta seç'**
+  String get tripPickPoint;
+
+  /// No description provided for @tripAddStop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durak ekle'**
+  String get tripAddStop;
+
+  /// No description provided for @tripRemoveStop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durağı sil'**
+  String get tripRemoveStop;
+
+  /// No description provided for @tripReorderStop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırayı değiştirmek için sürükle'**
+  String get tripReorderStop;
+
+  /// No description provided for @tripStopLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {max} durak ekleyebilirsin.'**
+  String tripStopLimit(String max);
+
+  /// No description provided for @tripSwap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç ile varışı değiştir'**
+  String get tripSwap;
+
+  /// No description provided for @tripRoundTrip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gidiş-dönüş'**
+  String get tripRoundTrip;
+
+  /// No description provided for @tripPassengers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi sayısı'**
+  String get tripPassengers;
+
+  /// No description provided for @tripPassengersLess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi azalt'**
+  String get tripPassengersLess;
+
+  /// No description provided for @tripPassengersMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi artır'**
+  String get tripPassengersMore;
+
+  /// No description provided for @mapMakeOrigin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç yap'**
+  String get mapMakeOrigin;
+
+  /// No description provided for @mapMakeDestination.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varış yap'**
+  String get mapMakeDestination;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumum'**
+  String get myLocation;
+
+  /// No description provided for @locationRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç noktanı otomatik seçmek için konumun kullanılır. Konumun saklanmaz.'**
+  String get locationRationale;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum izni yok; noktayı aramayla veya haritadan seçebilirsin.'**
+  String get locationDenied;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumun alınamadı; noktayı aramayla veya haritadan seçebilirsin.'**
+  String get locationUnavailable;
+
+  /// No description provided for @locationOpenSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarları aç'**
+  String get locationOpenSettings;
+
+  /// No description provided for @sharedLocationFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum okunamadı'**
+  String get sharedLocationFailed;
+
+  /// No description provided for @addressSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres veya yer ara'**
+  String get addressSearchHint;
+
+  /// No description provided for @pickOnMap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritadan seç'**
+  String get pickOnMap;
+
+  /// No description provided for @pickThisPoint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu noktayı seç'**
+  String get pickThisPoint;
+
+  /// No description provided for @recentSearches.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son aramalar'**
+  String get recentSearches;
+
+  /// No description provided for @resultTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç'**
+  String get resultTitle;
+
+  /// No description provided for @resultTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam'**
+  String get resultTotal;
+
+  /// No description provided for @resultPerPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi başı ({count} kişi)'**
+  String resultPerPerson(String count);
+
+  /// No description provided for @resultBreakdown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Döküm'**
+  String get resultBreakdown;
+
+  /// No description provided for @resultFuel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt'**
+  String get resultFuel;
+
+  /// No description provided for @resultTolls.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş ücretleri'**
+  String get resultTolls;
+
+  /// No description provided for @resultTollsNotIncluded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş ücretleri henüz hesaba dahil değil'**
+  String get resultTollsNotIncluded;
+
+  /// No description provided for @estimated.
+  ///
+  /// In tr, this message translates to:
+  /// **'tahmini'**
+  String get estimated;
+
+  /// No description provided for @resultDistance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesafe'**
+  String get resultDistance;
+
+  /// No description provided for @resultDuration.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre'**
+  String get resultDuration;
+
+  /// No description provided for @resultOutbound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gidiş'**
+  String get resultOutbound;
+
+  /// No description provided for @resultReturn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönüş'**
+  String get resultReturn;
+
+  /// No description provided for @resultRoadShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label}: {distance} (%{percent})'**
+  String resultRoadShare(String label, String distance, String percent);
+
+  /// No description provided for @resultVehicle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç'**
+  String get resultVehicle;
+
+  /// No description provided for @resultCo2.
+  ///
+  /// In tr, this message translates to:
+  /// **'CO₂'**
+  String get resultCo2;
+
+  /// No description provided for @resultNoEmission.
+  ///
+  /// In tr, this message translates to:
+  /// **'Egzoz salınımı yok'**
+  String get resultNoEmission;
+
+  /// No description provided for @resultPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanılan fiyat'**
+  String get resultPrice;
+
+  /// No description provided for @resultPriceCustom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özel fiyat'**
+  String get resultPriceCustom;
+
+  /// No description provided for @resultPriceNational.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel fiyat'**
+  String get resultPriceNational;
+
+  /// No description provided for @resultPriceNationalDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel fiyat · {date}'**
+  String resultPriceNationalDate(String date);
+
+  /// No description provided for @resultPriceStale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt fiyatı güncel olmayabilir.'**
+  String get resultPriceStale;
+
+  /// No description provided for @share.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaş'**
+  String get share;
+
+  /// No description provided for @openInGoogleMaps.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google Maps\'te aç'**
+  String get openInGoogleMaps;
+
+  /// No description provided for @openInYandexMaps.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yandex Haritalar\'da aç'**
+  String get openInYandexMaps;
+
+  /// No description provided for @openMapsFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harita uygulaması açılamadı.'**
+  String get openMapsFailed;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaşım açılamadı.'**
+  String get shareFailed;
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String durationMinutes(String minutes);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} sa {minutes} dk'**
+  String durationHours(String hours, String minutes);
+
+  /// No description provided for @shareRoundTrip.
+  ///
+  /// In tr, this message translates to:
+  /// **'{route} (gidiş-dönüş)'**
+  String shareRoundTrip(String route);
+
+  /// No description provided for @shareDistance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesafe: {distance} · Süre: {duration}'**
+  String shareDistance(String distance, String duration);
+
+  /// No description provided for @shareFuel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt: {amount} · {cost}'**
+  String shareFuel(String amount, String cost);
+
+  /// No description provided for @shareTollsNotIncluded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş ücretleri: henüz dahil değil'**
+  String get shareTollsNotIncluded;
+
+  /// No description provided for @shareTolls.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş ücretleri: {cost}'**
+  String shareTolls(String cost);
+
+  /// No description provided for @shareTollsEstimated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş ücretleri: {cost} (tahmini)'**
+  String shareTollsEstimated(String cost);
+
+  /// No description provided for @shareTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam: {total}'**
+  String shareTotal(String total);
+
+  /// No description provided for @shareTotalPerPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam: {total} · Kişi başı: {perPerson} ({count} kişi)'**
+  String shareTotalPerPerson(String total, String perPerson, String count);
+
+  /// No description provided for @shareVehicle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç: {name} ({fuel})'**
+  String shareVehicle(String name, String fuel);
 }
 
 class _AppLocalizationsDelegate

@@ -6,12 +6,11 @@ import '../../features/auth/providers/auth_controller.dart';
 import '../../features/auth/providers/permission_provider.dart';
 import '../../features/auth/screens/guest_account_screen.dart';
 import '../../features/auth/screens/profile_screen.dart';
+import '../../features/calculation/screens/calculate_screen.dart';
 import '../../features/fuel/screens/fuel_price_screen.dart';
-import '../../features/map/screens/map_screen.dart';
 import '../../features/vehicle/screens/my_vehicles_screen.dart';
 import '../../l10n/app_localizations.dart';
-
-enum HomeTab { calculate, prices, vehicles, guestAccount, profile }
+import 'home_tab.dart';
 
 class _TabDefinition {
   final HomeTab tab;
@@ -88,8 +87,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   static const double _railBreakpoint = 600;
   static const Duration _exitWindow = Duration(seconds: 3);
 
-  HomeTab _selected = HomeTab.calculate;
   DateTime? _lastBackPress;
+
+  void _selectTab(HomeTab tab) =>
+      ref.read(homeTabProvider.notifier).state = tab;
 
   void _onBack() {
     final now = DateTime.now();
@@ -108,11 +109,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   }
 
   Widget _screen(HomeTab tab) => switch (tab) {
-        HomeTab.calculate => const MapScreen(),
+        HomeTab.calculate => const CalculateScreen(),
         HomeTab.prices => const FuelPriceScreen(),
         HomeTab.vehicles => MyVehiclesScreen(
-            onVehicleSelected: () =>
-                setState(() => _selected = HomeTab.calculate),
+            onVehicleSelected: () => _selectTab(HomeTab.calculate),
           ),
         HomeTab.guestAccount => const GuestAccountScreen(),
         HomeTab.profile => const ProfileScreen(),
@@ -129,10 +129,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         if (definition.isVisible(isGuest: isGuest, permissions: permissions))
           definition,
     ];
+    final selected = ref.watch(homeTabProvider);
     // Seçili sekme artık görünmüyorsa ilk sekmeye düşülür.
-    final found = tabs.indexWhere((t) => t.tab == _selected);
+    final found = tabs.indexWhere((t) => t.tab == selected);
     final index = found < 0 ? 0 : found;
-    void select(int i) => setState(() => _selected = tabs[i].tab);
+    void select(int i) => _selectTab(tabs[i].tab);
 
     // Gezinme bileşenleri en az iki sekme ister.
     final hasNavigation = tabs.length >= 2;

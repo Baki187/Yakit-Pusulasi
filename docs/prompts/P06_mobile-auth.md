@@ -10,9 +10,8 @@
 
 ## 1. Amaç ve kapsam
 
-P04 ve P05 sonrasında backend her korumalı istekte `Authorization: Bearer <token>` bekliyor; mobil uygulama
-ise hâlâ anonim `X-User-ID` gönderiyor ve araç işlemleri çalışmıyor. Bu prompt mobil tarafı yeni kimlik
-modeline geçirir:
+Bu prompt mobil uygulamayı P04 ve P05'teki kimlik modeline bağlar: her korumalı istek
+`Authorization: Bearer <token>` ile gönderilir ve kullanıcı kimliği yalnızca token'dan gelir. Kapsam:
 
 1. **Oturum altyapısı:** token'ların güvenli saklanması, her isteğe token eklenmesi, süresi dolan token'ın
    kullanıcıya hissettirmeden tek seferde yenilenmesi, oturum bitince giriş ekranına dönüş.
@@ -20,7 +19,7 @@ modeline geçirir:
    S19 Ayarlar (tema, dil, rota saklama süresi, hesabı sil girişi), S21 Hesabı sil.
 3. **Gezinme:** alt gezinme (geniş ekranda yan ray) ve sekmelerin kullanıcının yetki listesine göre
    oluşması (FR-ROLE-04).
-4. **Geçiş:** `UserIdentityService`, `X-User-ID` ve `uuid` paketi kaldırılır; araç istekleri `/api/me/vehicles`
+4. **Kimlik geçişi:** anonim cihaz kimliği (`UserIdentityService`, `X-User-ID`, `uuid` paketi) varsa kaldırılır; araç istekleri `/api/me/vehicles`
    olur; misafir araç seçebilir ama kaydedemez.
 
 **Bu prompt'ta yoktur:** Rotalar (S12) ve Defter (S14) sekmeleri (ilgili modül prompt'ları ekler), Yönetim
@@ -191,3 +190,4 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 ## Sürüm notları
 
 - v1 (2026-12-21): ilk yazım.
+- v2 (2026-12-22): Metin düzenlemesi: Bölüm 1 yalnızca hedef durumu anlatacak şekilde yeniden yazıldı; kod ve kurallar değişmedi.

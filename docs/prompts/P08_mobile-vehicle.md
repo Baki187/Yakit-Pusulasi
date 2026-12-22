@@ -10,9 +10,7 @@
 
 ## 1. Amaç ve kapsam
 
-P07 sonrasında backend araç modülü tamam; mobildeki araç ekranları ise eski hâlinde (yalnızca Türkçe metinler,
-kişisel tüketim yok, öneri ekranı yok, yönetici ekranı yok, modeller `core/models/models.dart` içinde).
-Bu prompt araç modülünün mobil tarafını yeniden düzenler:
+Bu prompt araç modülünün mobil tarafını `docs/modules/vehicle.md` ile birebir kurar:
 
 1. Kullanıcı ekranları: S07 Araç seçimi, S08 Araçlarım, S09 Araç düzenle, S10 Araç öner.
 2. Yönetici ekranları: S25 Araç önerileri (`SUGGESTION_REVIEW`), S26 Katalog yönetimi (`CATALOG_MANAGE`).
@@ -150,3 +148,4 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 ## Sürüm notları
 
 - v1 (2026-12-22): ilk yazım.
+- v2 (2026-12-22): Metin düzenlemesi: Bölüm 1 yalnızca hedef durumu anlatacak şekilde yeniden yazıldı; kod ve kurallar değişmedi.

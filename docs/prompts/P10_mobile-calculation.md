@@ -10,10 +10,9 @@
 
 ## 1. Amaç ve kapsam
 
-P09 backend yanıt biçimini değiştirdi; mobil hesaplama ekranı bu yüzden şu an çalışmıyor. Ayrıca harita,
-adres arama ve sonuç ekranları PDD öncesi yazılmış, yalnızca Türkçe ve ara durak desteği yok. Bu prompt
-hesaplama modülünün mobil tarafını `calculation.md` ile **birebir** kurar; eski dosyalar yalnızca başlangıç
-noktasıdır ve iş bitince kaldırılır.
+Bu prompt hesaplama ve adres modülünün mobil tarafını `docs/modules/calculation.md` ile **birebir** kurar:
+en çok 8 ara duraklı S04 Hesapla, S05 Adres arama ve S06 Sonuç ekranları, paylaşılan konumun varış noktası
+olması ve P09'daki API biçimi. Modülün yerine geçen eski dosyalar (farklı adlarla) varsa kaldırılır.
 
 **Bu prompt'ta yoktur:** backend değişikliği, rota kaydetme (S06'daki "Kaydet" kayıtlı rotalar modülünde
 eklenir), geçiş ücreti gösteriminin içeriği (alanlar boş geldiği için "henüz dahil değil" notu gösterilir),
@@ -147,3 +146,4 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 ## Sürüm notları
 
 - v1 (2026-12-22): ilk yazım.
+- v2 (2026-12-22): Metin düzenlemesi: Bölüm 1 yalnızca hedef durumu anlatacak şekilde yeniden yazıldı; kod ve kurallar değişmedi.

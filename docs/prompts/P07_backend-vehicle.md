@@ -10,10 +10,9 @@
 
 ## 1. Amaç ve kapsam
 
-Araç kodu P04'te yeni kimlik modeline taşındı ama iş kuralları eski hâliyle duruyor: öneri onayı kataloğa
-bir şey eklemiyor, kişisel tüketim yok, katalog yönetim uçları yok, öneri isteği doğrulanmıyor ve
-`Map<String, Object>` alıyor. Bu prompt araç modülünün backend tarafını `docs/modules/vehicle.md` ile
-tamamlar.
+Bu prompt araç modülünün backend tarafını `docs/modules/vehicle.md` ile birebir kurar: araç kataloğu ve
+arama, kullanıcı araçları ve kişisel tüketim, araç önerisi, önerinin incelenip kataloğa eklenmesi ve katalog
+yönetimi. Tüm istek gövdeleri tipli ve doğrulamalıdır.
 
 **Bu prompt'ta yoktur:** mobil ekranlar (P08), hesaplama motorunun etkin tüketimi kullanması (hesaplama
 modülü), öneri sonucu bildirimi (bildirim modülü), `app_settings` ile ayarlanabilir araç sınırı (yönetim
@@ -122,3 +121,4 @@ K3–K5 için yerel PostgreSQL veya parola yoksa "çalıştırılmadı" yaz.
 
 - v1 (2026-12-22): ilk yazım.
 - v2 (2026-12-22): Kullanıcı aracında kullanılan donanımın yakıt türü değiştirilemez (`409 CATALOG_IN_USE`, V10'a eklendi). `PUT /api/me/vehicles/{id}` tam değiştirme olarak belgelendi. K6 kapsamı araç modülü dosyalarıyla sınırlandı.
+- v3 (2026-12-22): Metin düzenlemesi: Bölüm 1 yalnızca hedef durumu anlatacak şekilde yeniden yazıldı; kod ve kurallar değişmedi.

@@ -8,6 +8,7 @@ import 'core/splash_screen.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/providers/auth_controller.dart';
 import 'features/auth/screens/login_screen.dart';
+import 'features/calculation/services/shared_location_listener.dart';
 import 'l10n/app_localizations.dart';
 
 class App extends ConsumerStatefulWidget {
@@ -19,6 +20,22 @@ class App extends ConsumerStatefulWidget {
 
 class _AppState extends ConsumerState<App> {
   final _navigatorKey = GlobalKey<NavigatorState>();
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  /// Paylaşılan konum varış noktası olduysa Hesapla sekmesi görünür kılınır.
+  void _onSharedLocation(SharedLocationEvent event) {
+    if (event.success) {
+      _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+      return;
+    }
+    final context = _navigatorKey.currentContext;
+    if (context == null) return;
+    _messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context).sharedLocationFailed),
+      ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +46,13 @@ class _AppState extends ConsumerState<App> {
       }
     });
 
+    ref.listen(sharedLocationListenerProvider, (_, event) {
+      if (event != null) _onSharedLocation(event);
+    });
+
     return MaterialApp(
       navigatorKey: _navigatorKey,
+      scaffoldMessengerKey: _messengerKey,
       onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,

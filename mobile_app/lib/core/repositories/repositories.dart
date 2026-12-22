@@ -11,14 +11,3 @@ class FuelRepository {
     return (res.data as List).map((e) => FuelPrice.fromJson(e)).toList();
   }
 }
-
-class CalculationRepository {
-  final Dio _dio;
-
-  CalculationRepository(this._dio);
-
-  Future<RouteCostResponse> calculateRouteCost(RouteCostRequest request) async {
-    final res = await _dio.post('/api/calculate/route-cost', data: request.toJson());
-    return RouteCostResponse.fromJson(res.data);
-  }
-}

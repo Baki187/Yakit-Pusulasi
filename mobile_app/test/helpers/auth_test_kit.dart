@@ -11,6 +11,7 @@ import 'package:mobile_app/features/auth/providers/auth_controller.dart';
 import 'package:mobile_app/features/auth/services/token_storage.dart';
 import 'package:mobile_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'calculation_test_kit.dart';
 import 'fake_http_adapter.dart';
 import 'in_memory_token_storage.dart';
 
@@ -56,7 +57,8 @@ ResponseBody happyServer(RequestOptions o) => switch (o.path) {
       _ => jsonResponse(200, const <Object>[]),
     };
 
-/// Gerçek provider ağacı; yalnızca depo ve HTTP adaptörü sahtedir.
+/// Gerçek provider ağacı; yalnızca depo, HTTP adaptörü ve cihaz hizmetleri
+/// (konum, paylaşım, bağlantı, harita karosu) sahtedir.
 class AuthTestKit {
   final InMemoryTokenStorage storage;
   final FakeHttpAdapter server;
@@ -68,12 +70,16 @@ class AuthTestKit {
     AuthTokens? tokens,
     FutureOr<ResponseBody> Function(RequestOptions) handler = happyServer,
     Map<String, Object> prefs = const {},
+    List<Override>? device,
   }) {
     SharedPreferences.setMockInitialValues(prefs);
     final storage = InMemoryTokenStorage(tokens);
     final server = FakeHttpAdapter(handler);
     final container = ProviderContainer(
-      overrides: [tokenStorageProvider.overrideWithValue(storage)],
+      overrides: [
+        tokenStorageProvider.overrideWithValue(storage),
+        ...device ?? fakeDevice(),
+      ],
     );
     addTearDown(container.dispose);
     container.read(dioProvider).httpClientAdapter = server;
@@ -85,18 +91,20 @@ class AuthTestKit {
   AuthState get state => container.read(authControllerProvider);
   Dio get dio => container.read(dioProvider);
 
-  /// Ekranı Türkçe ve verilen boyutta çizer.
+  /// Ekranı verilen dil ve boyutta çizer.
   Future<void> pump(
     WidgetTester tester,
     Widget home, {
     Size size = const Size(360, 640),
+    String lang = 'tr',
+    bool dark = false,
   }) async {
     setSize(tester, size);
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        locale: const Locale('tr'),
-        theme: AppTheme.light,
+        locale: Locale(lang),
+        theme: dark ? AppTheme.dark : AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,

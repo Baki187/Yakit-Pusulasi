@@ -687,4 +687,247 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestionRejectedDone => 'Suggestion rejected';
+
+  @override
+  String get errorRouteNotFound => 'No route was found between these points.';
+
+  @override
+  String get errorRoutingUnavailable =>
+      'The routing service is unavailable right now, try again shortly.';
+
+  @override
+  String get errorGeocodingUnavailable =>
+      'Address search is not working right now.';
+
+  @override
+  String get errorFuelPriceMissing =>
+      'No fuel price was found; you can enter a custom price in the vehicle settings.';
+
+  @override
+  String get calculate => 'Calculate';
+
+  @override
+  String get tripOrigin => 'Start';
+
+  @override
+  String tripStop(String number) {
+    return 'Stop $number';
+  }
+
+  @override
+  String get tripDestination => 'Destination';
+
+  @override
+  String get tripOriginMark => 'S';
+
+  @override
+  String get tripDestinationMark => 'D';
+
+  @override
+  String get tripPickPoint => 'Choose a point';
+
+  @override
+  String get tripAddStop => 'Add stop';
+
+  @override
+  String get tripRemoveStop => 'Remove stop';
+
+  @override
+  String get tripReorderStop => 'Drag to reorder';
+
+  @override
+  String tripStopLimit(String max) {
+    return 'You can add up to $max stops.';
+  }
+
+  @override
+  String get tripSwap => 'Swap start and destination';
+
+  @override
+  String get tripRoundTrip => 'Round trip';
+
+  @override
+  String get tripPassengers => 'Number of people';
+
+  @override
+  String get tripPassengersLess => 'Fewer people';
+
+  @override
+  String get tripPassengersMore => 'More people';
+
+  @override
+  String get mapMakeOrigin => 'Set as start';
+
+  @override
+  String get mapMakeDestination => 'Set as destination';
+
+  @override
+  String get myLocation => 'My location';
+
+  @override
+  String get locationRationale =>
+      'Your location is used to pick your starting point automatically. It is not stored.';
+
+  @override
+  String get locationDenied =>
+      'No location permission; you can search for the point or choose it on the map.';
+
+  @override
+  String get locationUnavailable =>
+      'Your location could not be found; you can search for the point or choose it on the map.';
+
+  @override
+  String get locationOpenSettings => 'Open settings';
+
+  @override
+  String get sharedLocationFailed => 'The location could not be read';
+
+  @override
+  String get addressSearchHint => 'Search for an address or place';
+
+  @override
+  String get pickOnMap => 'Choose on map';
+
+  @override
+  String get pickThisPoint => 'Choose this point';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String get resultTitle => 'Result';
+
+  @override
+  String get resultTotal => 'Total';
+
+  @override
+  String resultPerPerson(String count) {
+    return 'Per person ($count people)';
+  }
+
+  @override
+  String get resultBreakdown => 'Breakdown';
+
+  @override
+  String get resultFuel => 'Fuel';
+
+  @override
+  String get resultTolls => 'Tolls';
+
+  @override
+  String get resultTollsNotIncluded => 'Tolls are not included yet';
+
+  @override
+  String get estimated => 'estimated';
+
+  @override
+  String get resultDistance => 'Distance';
+
+  @override
+  String get resultDuration => 'Duration';
+
+  @override
+  String get resultOutbound => 'Outbound';
+
+  @override
+  String get resultReturn => 'Return';
+
+  @override
+  String resultRoadShare(String label, String distance, String percent) {
+    return '$label: $distance ($percent%)';
+  }
+
+  @override
+  String get resultVehicle => 'Vehicle';
+
+  @override
+  String get resultCo2 => 'CO₂';
+
+  @override
+  String get resultNoEmission => 'No tailpipe emissions';
+
+  @override
+  String get resultPrice => 'Price used';
+
+  @override
+  String get resultPriceCustom => 'Custom price';
+
+  @override
+  String get resultPriceNational => 'Current price';
+
+  @override
+  String resultPriceNationalDate(String date) {
+    return 'Current price · $date';
+  }
+
+  @override
+  String get resultPriceStale => 'The fuel price may be out of date.';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get openInGoogleMaps => 'Open in Google Maps';
+
+  @override
+  String get openInYandexMaps => 'Open in Yandex Maps';
+
+  @override
+  String get openMapsFailed => 'The maps app could not be opened.';
+
+  @override
+  String get shareFailed => 'Sharing could not be opened.';
+
+  @override
+  String durationMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHours(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String shareRoundTrip(String route) {
+    return '$route (round trip)';
+  }
+
+  @override
+  String shareDistance(String distance, String duration) {
+    return 'Distance: $distance · Duration: $duration';
+  }
+
+  @override
+  String shareFuel(String amount, String cost) {
+    return 'Fuel: $amount · $cost';
+  }
+
+  @override
+  String get shareTollsNotIncluded => 'Tolls: not included yet';
+
+  @override
+  String shareTolls(String cost) {
+    return 'Tolls: $cost';
+  }
+
+  @override
+  String shareTollsEstimated(String cost) {
+    return 'Tolls: $cost (estimated)';
+  }
+
+  @override
+  String shareTotal(String total) {
+    return 'Total: $total';
+  }
+
+  @override
+  String shareTotalPerPerson(String total, String perPerson, String count) {
+    return 'Total: $total · Per person: $perPerson ($count people)';
+  }
+
+  @override
+  String shareVehicle(String name, String fuel) {
+    return 'Vehicle: $name ($fuel)';
+  }
 }
