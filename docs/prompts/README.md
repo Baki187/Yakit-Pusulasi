@@ -11,6 +11,8 @@ projeyi yeniden üretilebilir biçimde kurabilmek.
 3. Numara **asla yeniden kullanılmaz**. Bir prompt düzeltilirse aynı dosyanın sonundaki "Sürüm notları" bölümüne `v2`, `v3` yazılır (ne değişti, neden).
 4. `P00` bir bakım prompt'udur: mevcut koda yapılan düzeltmeleri içerir, yeniden üretim zincirinin dışındadır. (Dosya adı istisna olarak Türkçe kalmıştır.)
 5. Bitiş raporları: `docs/prompts/raporlar/P<nn>_rapor.md`.
+6. İki numara arasına giren prompt harfli numara alır (ör. `P02B`: `P02`'den sonra, `P03`'ten önce). Geçerli çalıştırma sırası Bölüm 5'teki indeks sırasıdır.
+7. Prompt'ların birebir kopyaladığı veri dosyaları `docs/prompts/ekler/` altındadır.
 
 ## 2. Prompt içi numaralandırma
 
@@ -69,6 +71,7 @@ referans verir ve adımlara somut dosya, sınıf, tablo, endpoint adlarıyla yan
 6. Kabul kriterlerindeki komutları gerçekten çalıştır; çalıştırmadığını "çalıştırılmadı" olarak raporla.
 7. Prompt hedef durumu tarif eder. Hedefin bir parçası projede zaten varsa yeniden yazma; kabul kriterini çalıştırıp doğrula, yalnızca farkı düzelt. Klasör boşsa her şeyi üret.
 8. Ajan prompt dosyalarını (`docs/prompts/P*.md`) ve girdi dokümanlarını değiştirmez; yalnızca prompt'un adımlarında açıkça istenen doküman güncellemelerini yapar. Prompt'ta gördüğü hata veya çelişkiyi raporun "Açık sorular ve sorunlar" bölümüne yazar.
+9. Prompt'un "mevcut" dediği bir sınıf veya ekran projede yoksa (sıralı ilk kurulum), prompt'un ve kabul kriterlerinin gerektirdiği en küçük çalışan hâlini hedef yapıya uygun olarak oluştur ve raporda belirt; tamamını ilgili modül prompt'u kurar. Olmayan kodun kaldırılmasını veya taşınmasını isteyen adım "gerekmiyor" olarak raporlanır.
 
 ## 3.1 Standart yapı (tüm prompt'larda aynı)
 
@@ -119,6 +122,7 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P00 | Temizlik ve Android derleme (bakım) | Altyapı | yok | — | Doğrulandı (K8: paylaşım alındı, konum çözümleme P02 sonrası backend ile denenecek) |
 | P01 | Ortam kurulumu ve doğrulama | Altyapı | yok | — | Doğrulandı |
 | P02 | Backend iskeleti | Altyapı (backend) | P01 | — | Doğrulandı (v2, K1–K10 geçti; 29 test) |
+| P02B | Backend katalog temeli (V1–V6, başlangıç verisi, okuma uçları) | Altyapı (backend) | P02 | FR-VEH-01, FR-FUEL-01 | Taslak |
 | P03 | Mobil iskelet (Flutter) | Altyapı (mobil) | P01 | — | Doğrulandı (v3, K1–K9 geçti; v3 renk eklemesi P13 ile uygulandı) |
 | P04 | Backend kimlik altyapısı ve giriş (V7, V8, güvenlik) | Kimlik ve yetki (backend 1/3) | P02 | FR-AUTH-01..06, FR-ROLE-01..03 | Doğrulandı (v2, K1–K16 geçti; 76 test) |
 | P05 | Backend kullanıcı yönetimi, ilk yönetici ve entegrasyon testleri | Kimlik ve yetki (backend 2/3) | P04 | FR-AUTH-07, FR-AUTH-08, FR-ROLE-05..07 | Doğrulandı (v2, K1–K11 geçti; 96 birim + 64 entegrasyon testi) |
@@ -131,5 +135,6 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P12 | Backend kayıtlı rotalar, yakıt defteri ve bakım görevi (V12) | Rotalar ve yakıt defteri (backend) | P11 | FR-ROUTE-01..05, FR-LOG-01..05 | Doğrulandı (v2, K1–K8 geçti; 307 birim + 169 entegrasyon testi) |
 | P13 | Mobil kayıtlı rotalar ve yakıt defteri (S12–S15) | Rotalar ve yakıt defteri (mobil) | P12 | FR-ROUTE-01..05, FR-LOG-01..05 | Doğrulandı (v2, K1–K9 geçti; 282 test) |
 | P14 | Backend geçiş ücretleri (V13) | Geçiş ücretleri (backend) | P12 | FR-TOLL-01..04, FR-CALC-05 | Doğrulandı (v2, K1–K8 geçti; 330 birim + 178 entegrasyon testi) |
-| P15 | Mobil geçiş ücretleri (S06 dökümü, S28) | Geçiş ücretleri (mobil) | P13, P14 | FR-TOLL-01..04, FR-CALC-05 | Taslak |
+| P15 | Mobil geçiş ücretleri (S06 dökümü, S28) | Geçiş ücretleri (mobil) | P13, P14 | FR-TOLL-01..04, FR-CALC-05 | Doğrulandı (v2, K1–K9 geçti; 323 test) |
+| P16 | Bildirimler (V14, zil, S16, bildirim tercihi) | Bildirimler (backend ve mobil) | P11, P12, P15 | FR-NOTIF-01, FR-NOTIF-04, FR-NOTIF-05 | Taslak |
 

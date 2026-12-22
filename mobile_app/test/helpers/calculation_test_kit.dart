@@ -51,6 +51,24 @@ Map<String, Object?> _legJson(String direction) => {
       ],
     };
 
+Map<String, Object?> tollJson(
+  String name,
+  double amount, {
+  String type = 'BRIDGE',
+  bool isReturn = false,
+  double? km,
+  String date = '2026-07-01',
+}) =>
+    {
+      'name': name,
+      'type': type,
+      'amountTl': amount,
+      'estimated': true,
+      'direction': isReturn ? 'RETURN' : 'OUTBOUND',
+      'distanceKm': km,
+      'tariffDate': date,
+    };
+
 /// `docs/prompts/P10` Bölüm 6.4 örneğindeki yolculuk.
 Map<String, Object?> resultJson({
   bool roundTrip = true,
@@ -60,9 +78,14 @@ Map<String, Object?> resultJson({
   bool customPrice = false,
   double co2 = 73.94,
   String? co2Note,
+
+  /// `null`: geçiş ücretleri toplama dahil değildir.
   List<Map<String, Object?>>? tolls,
-}) =>
-    {
+  bool tollsPartial = false,
+}) {
+  final tollCost = (tolls ?? const [])
+      .fold(0.0, (sum, toll) => sum + (toll['amountTl']! as double));
+  return {
       'legs': [_legJson('OUTBOUND'), if (roundTrip) _legJson('RETURN')],
       'totalDistanceKm': 870.9,
       'cityKm': 174.18,
@@ -82,9 +105,10 @@ Map<String, Object?> resultJson({
       },
       'fuelCostTl': 1871.03,
       'tolls': tolls ?? const <Object>[],
-      'tollCostTl': tolls == null ? 0 : 220,
+      'tollCostTl': tollCost,
       'tollsIncluded': tolls != null,
-      'totalCostTl': tolls == null ? 1871.03 : 2091.03,
+      'tollsPartial': tollsPartial,
+      'totalCostTl': 1871.03 + tollCost,
       'passengerCount': passengers,
       'perPersonTl': 623.68,
       'co2Kg': co2,
@@ -99,6 +123,7 @@ Map<String, Object?> resultJson({
         'consumptionHighway': 5.5,
       },
     };
+}
 
 /// Sunucu yanıtı gibi JSON metninden geçirilir.
 RouteCostResult parseResult(Map<String, Object?> json) =>

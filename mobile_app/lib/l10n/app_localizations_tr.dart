@@ -869,10 +869,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resultDuration => 'Süre';
 
   @override
-  String get resultOutbound => 'Gidiş';
+  String get resultOutbound => 'Gidiş (yakıt)';
 
   @override
-  String get resultReturn => 'Dönüş';
+  String get resultReturn => 'Dönüş (yakıt)';
 
   @override
   String resultRoadShare(String label, String distance, String percent) {
@@ -1217,4 +1217,180 @@ class AppLocalizationsTr extends AppLocalizations {
   String monthlySpendBar(String month, String amount) {
     return '$month: $amount';
   }
+
+  @override
+  String get resultTollsNone => 'Bu rotada ücretli geçiş yok';
+
+  @override
+  String get resultTollsPartial => 'Geçiş ücretleri eksik olabilir';
+
+  @override
+  String get resultTollsMayDiffer => 'Gişe ücreti farklı olabilir';
+
+  @override
+  String resultTollTimes(String name, String count) {
+    return '$name × $count';
+  }
+
+  @override
+  String tollTariffDateValue(String date) {
+    return 'Tarife tarihi: $date';
+  }
+
+  @override
+  String get shareTollsNone => 'Geçiş ücretleri: yok';
+
+  @override
+  String get shareTollsUnknown => 'Geçiş ücretleri: hesaplanamadı';
+
+  @override
+  String shareTollsPartial(String cost) {
+    return 'Geçiş ücretleri: $cost (tahmini, eksik olabilir)';
+  }
+
+  @override
+  String get monthlyCostIncludes => 'Yakıt ve geçiş ücretleri dahil';
+
+  @override
+  String get errorTollNameExists => 'Bu adla bir tarife zaten var.';
+
+  @override
+  String get tollBridge => 'Köprü';
+
+  @override
+  String get tollTunnel => 'Tünel';
+
+  @override
+  String get tollHighway => 'Otoyol';
+
+  @override
+  String get adminTollsTitle => 'Geçiş tarifeleri';
+
+  @override
+  String get tollsEmpty => 'Tarife yok';
+
+  @override
+  String get tollsSearchHint => 'Tarife adı ara';
+
+  @override
+  String get tollPointsSection => 'Köprü ve tüneller';
+
+  @override
+  String get tollRoadsSection => 'Otoyollar';
+
+  @override
+  String get tollInactive => 'Pasif';
+
+  @override
+  String get tollActive => 'Aktif';
+
+  @override
+  String get tollActiveHint =>
+      'Yalnızca aktif tarifeler hesaplamada kullanılır.';
+
+  @override
+  String tollActiveOf(String name) {
+    return '$name, aktif';
+  }
+
+  @override
+  String get tollAdd => 'Ekle';
+
+  @override
+  String get tollPointKind => 'Köprü veya tünel';
+
+  @override
+  String get tollPointAdd => 'Köprü veya tünel ekle';
+
+  @override
+  String get tollPointEdit => 'Geçişi düzenle';
+
+  @override
+  String get tollRoadAdd => 'Otoyol ekle';
+
+  @override
+  String get tollRoadEdit => 'Otoyolu düzenle';
+
+  @override
+  String get tollName => 'Ad';
+
+  @override
+  String get tollType => 'Tür';
+
+  @override
+  String get tollPrice => 'Ücret';
+
+  @override
+  String get tollFullPrice => 'Tam parkur ücreti';
+
+  @override
+  String get tollTariffDate => 'Tarife tarihi';
+
+  @override
+  String get tollMapping => 'Eşleme ayarları';
+
+  @override
+  String get tollMappingHint =>
+      'Bu alanlar rotanın hangi yoldan geçtiğini bulmak için kullanılır. Yalnızca ücret güncelliyorsan değiştirme.';
+
+  @override
+  String get tollLatitude => 'Enlem';
+
+  @override
+  String get tollLongitude => 'Boylam';
+
+  @override
+  String get tollRadius => 'Tespit yarıçapı';
+
+  @override
+  String get tollRoadRef => 'Yol kodu';
+
+  @override
+  String get tollRoadRefHint => 'Birden fazlaysa virgülle ayır (O-21,O-51).';
+
+  @override
+  String get tollNamePattern => 'Ad kalıbı';
+
+  @override
+  String get tollNamePatternHint => 'Yol kodu boşsa yol adında aranır.';
+
+  @override
+  String get tollLength => 'Uzunluk';
+
+  @override
+  String get tollMinLat => 'En düşük enlem';
+
+  @override
+  String get tollMaxLat => 'En yüksek enlem';
+
+  @override
+  String get tollMinLng => 'En düşük boylam';
+
+  @override
+  String get tollMaxLng => 'En yüksek boylam';
+
+  @override
+  String get validationTollMatch => 'Yol kodu veya ad kalıbı gir.';
+
+  @override
+  String get validationBoundsOrder => 'Alt sınır üst sınırdan küçük olmalı.';
+
+  @override
+  String validationMinLength(String min) {
+    return 'En az $min karakter yaz.';
+  }
+
+  @override
+  String get tollDeactivate => 'Pasif yap';
+
+  @override
+  String tollDeactivateMessage(String name) {
+    return '$name hesaplamalarda kullanılmaz. Kayıt listede kalır ve yeniden açılabilir.';
+  }
+
+  @override
+  String get tollDeactivateUnsaved => 'Kaydetmediğin değişiklikler kaybolur.';
+
+  @override
+  String get tollDeactivated => 'Tarife pasif yapıldı';
 }

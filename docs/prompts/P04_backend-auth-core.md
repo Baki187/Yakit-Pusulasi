@@ -4,7 +4,7 @@
 |---|---|
 | ID | P04 |
 | Modül | Kimlik ve yetki (backend, 1/3) |
-| Bağımlılık | P02 |
+| Bağımlılık | P02, P02B |
 | Girdi dokümanları | docs/modules/auth.md, docs/06-authentication-authorization.md, docs/04-database-design.md (Bölüm 4.2, 4.4, 6, 7), docs/07-coding-standards.md |
 | Hedef | Backend'e JWT tabanlı kimlik doğrulama ve yetki altyapısı eklenir: V7 ve V8 migration'ları, `register` / `login` / `refresh` / `logout` uçları, tüm mevcut uç noktalar yetkiyle korunur, eski filtreler ve `X-User-ID` kalkar, araç uçları `/api/me/vehicles` olur |
 
@@ -157,6 +157,8 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 
     `UserVehicleController` ve `UserVehicleService` kullanıcı kimliğini yoldan değil, `@AuthenticationPrincipal AuthenticatedUser` içindeki `id`'den alır (`Long`). Başkasının aracına erişim `404 RESOURCE_NOT_FOUND` döner (mevcut davranış korunur). Mevcut iş kuralları (5 araç sınırı, ilk araç ana araç, yakıt türü doğrulaması) olduğu gibi kalır; tek düzeltme: `setPrimary` çağrılan araç zaten ana araçsa hiçbir şey yapmadan o aracı döndürür (eski hâli veritabanında işareti kaldırıp geri yazmadığı için kullanıcıyı ana araçsız bırakıyordu).
 
+    Tablodaki bir controller projede yoksa (README sabit kural 9): `UserVehicleController` ve `UserVehicleService` yukarıdaki kurallarla, `POST /api/vehicles/suggestions` ve `PUT /api/admin/fuel/prices` en küçük hâliyle oluşturulur (K8, K9 ve K16 bunları kullanır). Hesaplama, adres, öneri inceleme ve otomatik fiyat uçları P07, P09 ve P11'de gelir; `SecurityConfig` yol kuralları şimdiden yazılır.
+
 14. **[AJAN] Testler** (`src/test/java/com/yolhesaplayici/`, Spring bağlamı yok, değişken ve veritabanı gerekmez):
     14.1. `security/JwtServiceTest`: geçerli token → doğru id; sabit `Clock` ile süresi dolmuş token → `TokenExpiredAuthException`; imzası bozulmuş ve rastgele metin → `InvalidTokenAuthException`; 31 baytlık secret → `IllegalStateException`.
     14.2. `service/LoginThrottleServiceTest` (`Ticker` ile): 4 hata sonrası kilit yok, 5. hata sonrası `assertNotLocked` istisna fırlatır; 15 dakika sonra kilit açılır; `reset` sayacı sıfırlar; farklı e-posta ayrı sayılır.
@@ -203,3 +205,4 @@ K4–K11 için yerelde PostgreSQL ve değişkenler yoksa "çalıştırılmadı" 
 - v1 (2026-12-21): ilk yazım.
 - v2 (2026-12-21): P04 raporundan çıkan düzeltmeler. Giriş kilidi artık yalnızca e-postaya bağlı ve `forward-headers-strategy` kaldırıldı (sahte `X-Forwarded-For` ile kilit aşılabiliyordu). `/api/auth/**` yollarında JWT filtresi devre dışı (süresi dolmuş token `refresh`'i engelliyordu). Filtre içi beklenmeyen hata standart JSON döner. Giriş isteğinde parola biçim kuralı kaldırıldı. `setPrimary` ana araç kaybını düzeltildi. Hibernate SQL hata günlüğü kapatıldı. Filtre ve araç servisi testleri, K14–K16 eklendi.
 - v3 (2026-12-22): Metin düzenlemesi: Bölüm 1 yalnızca hedef durumu anlatacak şekilde yeniden yazıldı; kod ve kurallar değişmedi.
+- v4 (2026-12-22): Sıralı ilk kurulum için bağımlılığa P02B eklendi ve projede bulunmayan controller'ların hangi hâlde oluşturulacağı yazıldı; mevcut projede kod değişmez.

@@ -1688,13 +1688,13 @@ abstract class AppLocalizations {
   /// No description provided for @resultOutbound.
   ///
   /// In tr, this message translates to:
-  /// **'Gidiş'**
+  /// **'Gidiş (yakıt)'**
   String get resultOutbound;
 
   /// No description provided for @resultReturn.
   ///
   /// In tr, this message translates to:
-  /// **'Dönüş'**
+  /// **'Dönüş (yakıt)'**
   String get resultReturn;
 
   /// No description provided for @resultRoadShare.
@@ -2230,6 +2230,330 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{month}: {amount}'**
   String monthlySpendBar(String month, String amount);
+
+  /// No description provided for @resultTollsNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu rotada ücretli geçiş yok'**
+  String get resultTollsNone;
+
+  /// No description provided for @resultTollsPartial.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş ücretleri eksik olabilir'**
+  String get resultTollsPartial;
+
+  /// No description provided for @resultTollsMayDiffer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gişe ücreti farklı olabilir'**
+  String get resultTollsMayDiffer;
+
+  /// No description provided for @resultTollTimes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} × {count}'**
+  String resultTollTimes(String name, String count);
+
+  /// No description provided for @tollTariffDateValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarife tarihi: {date}'**
+  String tollTariffDateValue(String date);
+
+  /// No description provided for @shareTollsNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş ücretleri: yok'**
+  String get shareTollsNone;
+
+  /// No description provided for @shareTollsUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş ücretleri: hesaplanamadı'**
+  String get shareTollsUnknown;
+
+  /// No description provided for @shareTollsPartial.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş ücretleri: {cost} (tahmini, eksik olabilir)'**
+  String shareTollsPartial(String cost);
+
+  /// No description provided for @monthlyCostIncludes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt ve geçiş ücretleri dahil'**
+  String get monthlyCostIncludes;
+
+  /// No description provided for @errorTollNameExists.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adla bir tarife zaten var.'**
+  String get errorTollNameExists;
+
+  /// No description provided for @tollBridge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Köprü'**
+  String get tollBridge;
+
+  /// No description provided for @tollTunnel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tünel'**
+  String get tollTunnel;
+
+  /// No description provided for @tollHighway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otoyol'**
+  String get tollHighway;
+
+  /// No description provided for @adminTollsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçiş tarifeleri'**
+  String get adminTollsTitle;
+
+  /// No description provided for @tollsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarife yok'**
+  String get tollsEmpty;
+
+  /// No description provided for @tollsSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarife adı ara'**
+  String get tollsSearchHint;
+
+  /// No description provided for @tollPointsSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Köprü ve tüneller'**
+  String get tollPointsSection;
+
+  /// No description provided for @tollRoadsSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otoyollar'**
+  String get tollRoadsSection;
+
+  /// No description provided for @tollInactive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pasif'**
+  String get tollInactive;
+
+  /// No description provided for @tollActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get tollActive;
+
+  /// No description provided for @tollActiveHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca aktif tarifeler hesaplamada kullanılır.'**
+  String get tollActiveHint;
+
+  /// No description provided for @tollActiveOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, aktif'**
+  String tollActiveOf(String name);
+
+  /// No description provided for @tollAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get tollAdd;
+
+  /// No description provided for @tollPointKind.
+  ///
+  /// In tr, this message translates to:
+  /// **'Köprü veya tünel'**
+  String get tollPointKind;
+
+  /// No description provided for @tollPointAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Köprü veya tünel ekle'**
+  String get tollPointAdd;
+
+  /// No description provided for @tollPointEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçişi düzenle'**
+  String get tollPointEdit;
+
+  /// No description provided for @tollRoadAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otoyol ekle'**
+  String get tollRoadAdd;
+
+  /// No description provided for @tollRoadEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otoyolu düzenle'**
+  String get tollRoadEdit;
+
+  /// No description provided for @tollName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get tollName;
+
+  /// No description provided for @tollType.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tür'**
+  String get tollType;
+
+  /// No description provided for @tollPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ücret'**
+  String get tollPrice;
+
+  /// No description provided for @tollFullPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam parkur ücreti'**
+  String get tollFullPrice;
+
+  /// No description provided for @tollTariffDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarife tarihi'**
+  String get tollTariffDate;
+
+  /// No description provided for @tollMapping.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleme ayarları'**
+  String get tollMapping;
+
+  /// No description provided for @tollMappingHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu alanlar rotanın hangi yoldan geçtiğini bulmak için kullanılır. Yalnızca ücret güncelliyorsan değiştirme.'**
+  String get tollMappingHint;
+
+  /// No description provided for @tollLatitude.
+  ///
+  /// In tr, this message translates to:
+  /// **'Enlem'**
+  String get tollLatitude;
+
+  /// No description provided for @tollLongitude.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boylam'**
+  String get tollLongitude;
+
+  /// No description provided for @tollRadius.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tespit yarıçapı'**
+  String get tollRadius;
+
+  /// No description provided for @tollRoadRef.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol kodu'**
+  String get tollRoadRef;
+
+  /// No description provided for @tollRoadRefHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birden fazlaysa virgülle ayır (O-21,O-51).'**
+  String get tollRoadRefHint;
+
+  /// No description provided for @tollNamePattern.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad kalıbı'**
+  String get tollNamePattern;
+
+  /// No description provided for @tollNamePatternHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol kodu boşsa yol adında aranır.'**
+  String get tollNamePatternHint;
+
+  /// No description provided for @tollLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzunluk'**
+  String get tollLength;
+
+  /// No description provided for @tollMinLat.
+  ///
+  /// In tr, this message translates to:
+  /// **'En düşük enlem'**
+  String get tollMinLat;
+
+  /// No description provided for @tollMaxLat.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yüksek enlem'**
+  String get tollMaxLat;
+
+  /// No description provided for @tollMinLng.
+  ///
+  /// In tr, this message translates to:
+  /// **'En düşük boylam'**
+  String get tollMinLng;
+
+  /// No description provided for @tollMaxLng.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yüksek boylam'**
+  String get tollMaxLng;
+
+  /// No description provided for @validationTollMatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol kodu veya ad kalıbı gir.'**
+  String get validationTollMatch;
+
+  /// No description provided for @validationBoundsOrder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Alt sınır üst sınırdan küçük olmalı.'**
+  String get validationBoundsOrder;
+
+  /// No description provided for @validationMinLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az {min} karakter yaz.'**
+  String validationMinLength(String min);
+
+  /// No description provided for @tollDeactivate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pasif yap'**
+  String get tollDeactivate;
+
+  /// No description provided for @tollDeactivateMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} hesaplamalarda kullanılmaz. Kayıt listede kalır ve yeniden açılabilir.'**
+  String tollDeactivateMessage(String name);
+
+  /// No description provided for @tollDeactivateUnsaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydetmediğin değişiklikler kaybolur.'**
+  String get tollDeactivateUnsaved;
+
+  /// No description provided for @tollDeactivated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarife pasif yapıldı'**
+  String get tollDeactivated;
 }
 
 class _AppLocalizationsDelegate

@@ -89,7 +89,7 @@ Değişkenler tanımlı değilse hesap oluşturulmaz ve uygulama uyarı logu yaz
 **Kayıt** — `POST /api/auth/register` `{email, password, displayName}`
 1. Doğrulama (bölüm 2.3). E-posta küçük harfe çevrilir.
 2. E-posta mevcutsa `409 EMAIL_ALREADY_EXISTS`.
-3. `users` kaydı, `USER` rolü ve varsayılan `notification_preferences` oluşturulur (tek işlemde).
+3. `users` kaydı ve `USER` rolü oluşturulur (tek işlemde).
 4. Yanıt `201`: token çifti ve kullanıcı özeti.
 
 **Giriş** — `POST /api/auth/login` `{email, password}`
@@ -150,9 +150,9 @@ Misafir isteklerine IP başına dakikada 30 istek sınırı uygulanır (aşılı
 | `GET /api/me/suggestions` | `SUGGESTION_CREATE` |
 | `GET/POST /api/me/routes`, `GET/PUT/DELETE /api/me/routes/{routeId}` | `ROUTE_OWN_MANAGE` |
 | `GET/POST /api/me/fuel-logs`, `PUT/DELETE /api/me/fuel-logs/{logId}`, `GET /api/me/vehicles/{vehicleId}/fuel-stats` | `FUEL_LOG_OWN_MANAGE` |
-| `GET /api/me/notifications`, `PATCH /api/me/notifications/{id}/read` | `NOTIFICATION_OWN_READ` |
+| `GET /api/me/notifications`, `GET .../unread-count`, `PATCH .../{id}/read`, `PATCH .../read-all`, `DELETE .../{id}` | `NOTIFICATION_OWN_READ` |
 | `GET/PUT /api/me/notification-preferences` | `NOTIFICATION_OWN_READ` |
-| `POST/DELETE /api/me/devices` | `NOTIFICATION_OWN_READ` |
+| `POST/DELETE /api/me/devices` (push bildirimle birlikte) | `NOTIFICATION_OWN_READ` |
 | `PUT /api/me/settings` (dil, rota saklama süresi) | `PROFILE_OWN_MANAGE` |
 
 Eski `/api/users/{userId}/vehicles` yolu kaldırılır; kullanıcı kimliği artık yolda taşınmaz.

@@ -108,8 +108,8 @@ aynen anılır; izlenebilirlik bu kodlarla kurulur.
 | Kod | Gereksinim | Öncelik | Durum |
 |---|---|---|---|
 | FR-NOTIF-01 | Uygulama içi bildirim listesi; okundu işaretleme. | M | Yeni |
-| FR-NOTIF-02 | Cihaz, push bildirim için FCM token'ını kullanıcıya kaydeder. | S | Yeni |
-| FR-NOTIF-03 | Sistem seçilen kullanıcılara push bildirim gönderir. | S | Yeni |
+| FR-NOTIF-02 | Cihaz, push bildirim için FCM token'ını kullanıcıya kaydeder. | C | Yeni |
+| FR-NOTIF-03 | Sistem seçilen kullanıcılara push bildirim gönderir. | C | Yeni |
 | FR-NOTIF-04 | Yakıt fiyatı güncellenip değiştiğinde, o yakıt türünü kullanan araçların sahiplerine zam/indirim bildirimi oluşturulur. Eski değer yalnızca karşılaştırma için kullanılır, fiyat geçmişi tutulmaz. | S | Yeni |
 | FR-NOTIF-05 | Kullanıcı bildirim tercihlerini (zam bildirimi açık/kapalı) ayarlar. | S | Yeni |
 

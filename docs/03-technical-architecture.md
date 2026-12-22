@@ -120,18 +120,13 @@ Temizlik uç noktası `MAINTENANCE_TOKEN` ile korunur (`06` Bölüm 3.3) ve tekr
 
 ### 2.7 Fiyat güncelleme ve bildirim akışı
 
-```
-ADMIN: PUT /api/admin/fuel/prices
-  └─ tek işlem (@Transactional):
-       1. eski fiyat okunur, yeni fiyat yazılır (updated_by, updated_at)
-       2. fiyat değiştiyse: o yakıt türünü kullanan araçların sahipleri bulunur
-          (tercihi açık olanlar: notification_preferences.fuel_price_alerts)
-       3. her sahip için notifications satırı (type = fuel_price_change, payload = {fuelType, oldPrice, newPrice})
-       4. audit_logs: FUEL_PRICE_UPDATED
-  └─ işlem bittikten sonra (commit sonrası): cihaz token'larına FCM push gönderilir
-```
+1. Yönetici fiyatı günceller; fiyatı gerçekten değişen her yakıt türü için `FuelPriceChangedEvent` yayınlanır.
+2. İşlem tamamlandıktan sonra bildirim modülü olayı dinler ve ayrı bir işlemde, o yakıtı kullanan aracı olan ve fiyat
+   bildirimi açık kullanıcılara `notifications` satırı yazar (`payload = {fuelType, oldPrice, newPrice}`).
+3. Mobil, okunmamış sayısını zilde gösterir; metin istemcide seçili dilde üretilir.
 
-Push gönderimi işlem dışındadır; FCM hatası fiyat güncellemesini geri almaz.
+Bildirim hatası fiyat güncellemesini geri almaz. Push bildirim (FCM) C katmanındadır; eklendiğinde aynı olayın ikinci
+dinleyicisi olur. Ayrıntı: `modules/notification.md`.
 
 ### 2.8 Önbellek
 
@@ -287,7 +282,7 @@ Yeni bağımlılık eklemek prompt'ta açıkça yazılır; `07-coding-standards.
 | Mobil API adresi | `ApiClient` içinde sabit yerel IP | `--dart-define=API_BASE_URL` |
 | Mobil kimlik | `UserIdentityService` (UUID) | Güvenli depoda token, `authProvider` |
 | Hesap motoru | Rota maliyeti, gidiş-dönüş, LPG, PHEV | + ara duraklar, geçiş ücretleri, kişisel tüketim |
-| Veritabanı | 6 tablo, V1–V6 | ~23 tablo, V7–V15 (`04` Bölüm 7) |
+| Veritabanı | 6 tablo, V1–V6 | 22 tablo, V7–V15 (`04` Bölüm 7) |
 | Hata işleme | `OsrmServiceException` ve `RouteNotFoundException` için işleyici yok | Standart JSON'a çevrilir (`ROUTING_UNAVAILABLE`, `ROUTE_NOT_FOUND`, `GEOCODING_UNAVAILABLE`, `INTERNAL_ERROR`) |
 | Sağlık kontrolü | Yok | `GET /api/health` |
 | Yayın | Yerel | Render + Neon |

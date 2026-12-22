@@ -54,6 +54,12 @@ class MonthlyCostCard extends StatelessWidget {
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: colors.mutedText),
             ),
+            if (amount != null)
+              Text(
+                l10n.monthlyCostIncludes,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: colors.mutedText),
+              ),
           ],
         ),
       ),

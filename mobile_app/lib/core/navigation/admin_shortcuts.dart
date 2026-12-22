@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../../features/auth/providers/permission_provider.dart';
 import '../../features/fuel/screens/admin_fuel_prices_screen.dart';
+import '../../features/toll/screens/admin_tolls_screen.dart';
 import '../../features/vehicle/screens/admin_catalog_screen.dart';
 import '../../features/vehicle/screens/admin_suggestions_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -40,6 +41,12 @@ final List<AdminShortcut> _shortcuts = [
     icon: Icons.local_gas_station_outlined,
     label: (l10n) => l10n.adminFuelTitle,
     screen: (_) => const AdminFuelPricesScreen(),
+  ),
+  AdminShortcut(
+    permission: AppPermission.tollEdit,
+    icon: Icons.toll_outlined,
+    label: (l10n) => l10n.adminTollsTitle,
+    screen: (_) => const AdminTollsScreen(),
   ),
 ];
 

@@ -100,6 +100,7 @@ void main() {
     });
     expect(find.text('Aylık tutarı görmek için güncel fiyatla hesapla'),
         findsOneWidget);
+    expect(find.text('Yakıt ve geçiş ücretleri dahil'), findsNothing);
 
     await tapVisible(tester, calculateButton);
     expect(find.byType(ResultScreen), findsOneWidget);
@@ -108,6 +109,7 @@ void main() {
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('40.538,98 ₺'), findsOneWidget);
+    expect(find.text('Yakıt ve geçiş ücretleri dahil'), findsOneWidget);
 
     await tapVisible(tester, day('1'));
     // 1871,03 × 1 × 52 / 12

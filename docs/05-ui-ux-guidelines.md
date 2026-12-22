@@ -50,7 +50,7 @@ gösterir (`G` misafir, `U` kullanıcı, `A` ADMIN, `S` SUPER_ADMIN).
 | S13 | Rota detayı | U | Noktalar, duraklar (sıralama), araç, haftalık kullanım → aylık maliyet; güncel fiyatla yeniden hesapla; yeniden adlandır, sil | — | FR-ROUTE-01..04 |
 | S14 | Yakıt defteri | U | Araç seçici, kayıt listesi, gerçek ortalama tüketim ve maliyet özeti | "İlk yakıt alımını ekle" | FR-LOG-01..05 |
 | S15 | Yakıt kaydı ekle/düzenle | U | Tarih, yakıt türü, litre, tutar, km sayacı, depo doldu işareti | — | FR-LOG-01, 02 |
-| S16 | Bildirimler | U | Zam/indirim bildirimleri, okundu işareti | "Yeni bildirimin yok" | FR-NOTIF-01, 04 |
+| S16 | Bildirimler | U | Zam/indirim ve araç önerisi sonucu bildirimleri; okundu, sil | "Yeni bildirimin yok" | FR-NOTIF-01, 04 |
 | S19 | Ayarlar | G/U | Dil, tema, bildirim tercihi, rota saklama süresi, gizlilik, hakkında, hesabı sil | — | FR-UX-04, FR-I18N-01, FR-NOTIF-05, FR-ROUTE-05 |
 | S20 | Gizlilik politikası | G | Hangi veri toplanır, nasıl kullanılır, silme hakkı | — | FR-UX-03 |
 
@@ -91,7 +91,7 @@ C katmanı (topluluk) ekranları ayrı tanımlanır ve yukarıdaki sayıya dahil
 **Hesapla:** S04 → araç seçilmemişse S07 → noktalar seçilir (S05) → Hesapla → S06 → (kullanıcıysa) Kaydet → S12.
 **Misafir kaydetmek isterse:** S06'da Kaydet → "Rotalarını kaydetmek için giriş yap" alt sayfası → S02 → girişten sonra S06'ya dönülür, hesap korunur.
 **Araç ekle:** S08 → S07 → S09 (yakıt ve tüketim ayarı) → kaydet. Katalogda yoksa S07 → S10.
-**Zam bildirimi:** Push'a dokunma → S16 → ilgili yakıt için S11.
+**Zam bildirimi:** Zil → S16 → bildirime dokunma → S11.
 **Hesap silme:** S19 → S21 → parola → onay → S02.
 
 ## 4. Ekran durumları (FR-UX-01)
@@ -263,7 +263,7 @@ Metin ve arka plan çiftleri her iki temada en az 4,5:1 kontrast sağlar (bölü
 ## 11. İzinler ve gizlilik arayüzü
 
 1. **Konum izni** ilk kullanımda, bağlam açıklaması gösterildikten sonra istenir ("Başlangıç noktanı otomatik seçmek için"). Reddedilirse uygulama çalışmaya devam eder; elle seçim sunulur.
-2. **Bildirim izni** (Android 13+) giriş sonrası ilk zam bildirimi tercihi açıldığında istenir, uygulama açılışında değil.
+2. **Bildirim izni** istenmez; bildirimler uygulama içindedir. Push bildirim eklenirse izin, ilk tercih açılışında istenir.
 3. Konum yalnızca rota hesabı sırasında kullanılır ve kaydedilmez (S20 bunu belirtir).
 4. S20 gizlilik politikası; toplanan veriyi (hesap bilgisi, araçlar, kayıtlı rotalar, yakıt kayıtları), kullanılmayanı (konum geçmişi), silme hakkını ve iletişim bilgisini içerir.
 

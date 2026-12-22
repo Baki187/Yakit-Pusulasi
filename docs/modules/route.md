@@ -73,7 +73,7 @@ Migration **V12** (`V12__saved_routes_and_fuel_logs.sql`, yakıt defteri tablosu
    sayılır. Ayar değişince mevcut rotalara bir sonraki bakımda uygulanır.
 8. **Bakım görevi** (`MaintenanceService.runCleanup()`, idempotent, tek transaction değil, her adım kendi
    transaction'ında): (a) süresi dolan kayıtlı rotalar; (b) süresi dolmuş veya 30 günden önce iptal edilmiş
-   yenileme token'ları; (c) 12 aydan eski `route_calculations` satırları (yönetim modülü bu süreyi
+   yenileme token'ları; (c) 90 günden eski bildirimler (`notification.md`); (d) 12 aydan eski `route_calculations` satırları (yönetim modülü bu süreyi
    `app_settings`'ten okur). Sonuç: silinen satır sayıları. Tetikleyiciler: her gün 03:30 (`Europe/Istanbul`)
    zamanlanmış görev ve `POST /api/internal/maintenance/cleanup` (sunucu uyuduğu için dış zamanlayıcı da çağırır).
 9. **Bakım uç noktası yetkisi:** `X-Maintenance-Token` başlığı `MAINTENANCE_TOKEN` ortam değişkeniyle sabit
@@ -98,7 +98,7 @@ DTO alanları:
 - `SavedRouteResponseDto`: istek alanları + `id`, `vehicle` (`{userVehicleId, displayName}` veya araç silindiyse `null`), `createdAt`, `updatedAt`, `lastUsedAt`, `expiresAt`.
 - `SavedRouteSummaryDto`: `id`, `name`, `originLabel`, `destinationLabel`, `stopCount`, `vehicleName?`, `roundTrip`, `daysPerWeek?`, `lastUsedAt`, `expiresAt`.
 - `RouteRecalculateResponseDto`: `result` (`RouteCostResponseDto`), `monthlyCostTl?`.
-- `MaintenanceResultDto`: `deletedRoutes`, `deletedRefreshTokens`, `deletedCalculations`, `ranAt`.
+- `MaintenanceResultDto`: `deletedRoutes`, `deletedRefreshTokens`, `deletedCalculations`, `deletedNotifications`, `ranAt`.
 
 ## 7. Authentication ve Authorization
 

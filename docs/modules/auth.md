@@ -69,7 +69,7 @@ Sunucu uyuyorsa ilk istekte "Sunucu uyanıyor…" bandı (NFR-05). Gezinme ve ro
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 
-1. Kayıt: e-posta küçük harfe çevrilir, `USER` rolü atanır, kullanıcı ve rol kaydı tek işlemde oluşur. Varsayılan bildirim tercihleri, tablo (V14) geldiğinde aynı işleme eklenir.
+1. Kayıt: e-posta küçük harfe çevrilir, `USER` rolü atanır, kullanıcı ve rol kaydı tek işlemde oluşur. Bildirim tercihi kayıtta oluşturulmaz; satır yoksa varsayılan geçerlidir (`notification.md`).
 2. Giriş: yanlış e-posta ve yanlış parola aynı hatayı verir; 5 başarısız denemede 15 dakika kilit.
 3. Oturum: erişim token'ı 15 dk, yenileme token'ı 30 gün, yenilemede rotation ve yeniden kullanım tespiti (`06` Bölüm 2.1).
 4. Çıkış: yenileme token'ı iptal edilir; ağ hatasında bile yerel token'lar silinir.
@@ -129,7 +129,7 @@ HTTP eşleşmeleri `06` Bölüm 5. Mobil `error` koduna göre Türkçe metin gö
 | Rota, yakıt defteri, bildirim | Aynı: kaynak sahibi token'daki kullanıcıdır, başkasının kaydı 404 |
 | Hesaplama | `CALC_RUN` misafire açık; sonuç yalnızca `USER` ve üstünde kaydedilebilir |
 | Yönetim (`admin`) | `audit_logs` ve `AuditService`; ayarlar ekranı ve istatistik |
-| Bildirim | Hesap silinince cihaz kayıtları silinir |
+| Bildirim | Hesap silinince bildirimler ve tercih silinir |
 | Mobil çekirdek | `auth_interceptor`, `token_storage`, `permission_provider` tüm modüllerce kullanılır |
 
 Mevcut koddan geçiş: `UserIdentityService`, `X-User-ID` interceptor'ı ve `users/{userId}/vehicles`

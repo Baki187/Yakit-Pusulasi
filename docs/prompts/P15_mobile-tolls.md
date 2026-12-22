@@ -48,7 +48,8 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 | Satır içeriği | Simge (köprü, tünel, otoyol), ad, tutar; otoyolda altında "85,0 km" |
 | Tahmini rozeti | Yalnızca "Geçiş ücretleri" toplam satırında; kalemlerde tekrarlanmaz |
 | Tarife tarihi | Kalemlerin en eski `tariffDate` değeri: "Tarife tarihi: 1 Ocak 2026", altında "Gişe ücreti farklı olabilir" |
-| Boş ve eksik | `tollsIncluded` ve liste boşsa "Bu rotada ücretli geçiş yok"; `tollsPartial` ise ayrıca "Geçiş ücretleri eksik olabilir" uyarısı |
+| Boş ve eksik | Liste boş ve `tollsPartial = false` ise "Bu rotada ücretli geçiş yok". `tollsPartial = true` ise "Geçiş ücretleri eksik olabilir" uyarısı; liste boşsa yalnızca bu uyarı görünür |
+| Gidiş ve dönüş satırları (S06) | Tutar yalnızca yakıttır; etiketler "Gidiş (yakıt)" ve "Dönüş (yakıt)" / "Outbound (fuel)" ve "Return (fuel)" |
 | Toplam açıklaması | Toplam satırı yakıt ve geçişi içerir; aylık maliyet kartında (S13) "Yakıt ve geçiş ücretleri dahil" notu |
 | Aktif anahtarı (S28) | Kaydın tüm alanlarıyla `PUT`; hata olursa önceki değere döner. Pasif kayıtlar listede soluk ve "Pasif" etiketiyle kalır |
 | Silme | Formda "Pasif yap" (`DELETE`); onay metni kaydın listede kalacağını ve yeniden açılabileceğini söyler |
@@ -71,7 +72,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 
 2. **[AJAN] S06 dökümü**: `cost_breakdown_card.dart` Bölüm 3.2 kararlarıyla. `tollsIncluded = false` hâli korunur.
 
-3. **[AJAN] Paylaşım ve S13**: paylaşım metninde "Geçiş ücretleri: 1.454,58 ₺ (tahmini)", geçiş yoksa "Geçiş ücretleri: yok", eksikse "(eksik olabilir)"; S13 aylık maliyet kartına not.
+3. **[AJAN] Paylaşım ve S13**: paylaşım metninde "Geçiş ücretleri: 1.454,58 ₺ (tahmini)", geçiş yoksa "Geçiş ücretleri: yok", eksikse "Geçiş ücretleri: 59,00 ₺ (tahmini, eksik olabilir)", eksik ve liste boşsa "Geçiş ücretleri: hesaplanamadı"; S13 aylık maliyet kartına not.
 
 4. **[AJAN] Tarife altyapısı** (`lib/features/toll/`, `toll.md` Bölüm 2): modeller, `toll_api.dart` (yönetici uçları), `toll_providers.dart`; `AppPermission`'a `TOLL_EDIT`.
 
@@ -83,8 +84,8 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 
 8. **[AJAN] Testler** (`test/`, sahte HTTP adaptörü):
    - `toll_lines_test.dart`: eşit tutarda "× 2", farklı mesafede toplam, km toplamı, en eski tarih.
-   - `result_screen_test.dart`: kalemler, tek rozet, geçiş yok, eksik uyarısı, `tollsIncluded = false`.
-   - `share_service_test.dart`: üç geçiş metni (TR ve EN).
+   - `result_screen_test.dart`: kalemler, tek rozet, geçiş yok, eksik uyarısı (dolu ve boş listeyle), gidiş ve dönüş satırlarının yakıt etiketi, `tollsIncluded = false`.
+   - `share_service_test.dart`: dört geçiş metni (TR ve EN).
    - `admin_tolls_screen_test.dart`: iki bölüm, anahtar `PUT` gövdesi ve hatada geri dönüş, pasif etiketi, arama.
    - `toll_forms_test.dart`: sınırlar, virgüllü giriş, ücret değişince tarih, kapalı bölümdeki hatada bölümün açılması, `TOLL_NAME_EXISTS`.
    - `admin_shortcuts_test.dart`: `TOLL_EDIT` ile kısayol; yetkisizde yok.
@@ -123,3 +124,4 @@ Bir komut çalıştırılamazsa "çalıştırılmadı" yaz ve nedenini belirt.
 ## Sürüm notları
 
 - v1 (2026-12-22): ilk yazım.
+- v2 (2026-12-22): S06'da gidiş ve dönüş satırlarına yakıt etiketi eklendi; veri eksikken "ücretli geçiş yok" yazılmaz; paylaşım metninin eksik veri hâlleri netleşti.

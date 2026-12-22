@@ -28,6 +28,10 @@ String formatFuelAmount(AppLocalizations l10n, double amount, String unit) =>
 String formatCo2(AppLocalizations l10n, double kg) =>
     '${_number(l10n, '#,##0.0', kg)} kg';
 
+/// `1 Ocak 2026` (TR), `January 1, 2026` (EN).
+String formatTariffDate(AppLocalizations l10n, DateTime date) =>
+    DateFormat.yMMMMd(l10n.localeName).format(date);
+
 String formatDuration(AppLocalizations l10n, double minutes) {
   final total = minutes.round();
   final hours = total ~/ 60;

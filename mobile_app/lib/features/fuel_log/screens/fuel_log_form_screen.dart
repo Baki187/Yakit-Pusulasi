@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/date_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/widgets/auth_form.dart';
 import '../../calculation/utils/trip_format.dart';
@@ -282,7 +283,7 @@ class _FuelLogFormScreenState extends ConsumerState<FuelLogFormScreen> {
       ),
       Padding(
         padding: const EdgeInsets.only(bottom: 16),
-        child: _DateField(
+        child: DateField(
           label: l10n.fuelLogDate,
           text: formatDate(l10n, _date),
           error: serverError('fueledAt'),
@@ -346,36 +347,4 @@ class _FuelLogFormScreenState extends ConsumerState<FuelLogFormScreen> {
       SubmitButton(label: l10n.save, busy: _busy, onPressed: _save),
     ];
   }
-}
-
-/// Dokununca tarih seçici açan, yazılamayan alan.
-class _DateField extends StatelessWidget {
-  final String label;
-  final String text;
-  final String? error;
-  final VoidCallback onTap;
-
-  const _DateField({
-    required this.label,
-    required this.text,
-    required this.error,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: label,
-              errorText: error,
-              suffixIcon: const Icon(Icons.calendar_today_outlined),
-            ),
-            child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
-          ),
-        ),
-      );
 }

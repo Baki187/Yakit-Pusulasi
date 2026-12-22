@@ -884,10 +884,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultDuration => 'Duration';
 
   @override
-  String get resultOutbound => 'Outbound';
+  String get resultOutbound => 'Outbound (fuel)';
 
   @override
-  String get resultReturn => 'Return';
+  String get resultReturn => 'Return (fuel)';
 
   @override
   String resultRoadShare(String label, String distance, String percent) {
@@ -1238,4 +1238,182 @@ class AppLocalizationsEn extends AppLocalizations {
   String monthlySpendBar(String month, String amount) {
     return '$month: $amount';
   }
+
+  @override
+  String get resultTollsNone => 'No tolls on this route';
+
+  @override
+  String get resultTollsPartial => 'Tolls may be incomplete';
+
+  @override
+  String get resultTollsMayDiffer => 'The toll booth price may differ';
+
+  @override
+  String resultTollTimes(String name, String count) {
+    return '$name × $count';
+  }
+
+  @override
+  String tollTariffDateValue(String date) {
+    return 'Tariff date: $date';
+  }
+
+  @override
+  String get shareTollsNone => 'Tolls: none';
+
+  @override
+  String get shareTollsUnknown => 'Tolls: could not be calculated';
+
+  @override
+  String shareTollsPartial(String cost) {
+    return 'Tolls: $cost (estimated, may be incomplete)';
+  }
+
+  @override
+  String get monthlyCostIncludes => 'Includes fuel and tolls';
+
+  @override
+  String get errorTollNameExists => 'A tariff with this name already exists.';
+
+  @override
+  String get tollBridge => 'Bridge';
+
+  @override
+  String get tollTunnel => 'Tunnel';
+
+  @override
+  String get tollHighway => 'Motorway';
+
+  @override
+  String get adminTollsTitle => 'Toll tariffs';
+
+  @override
+  String get tollsEmpty => 'No tariffs';
+
+  @override
+  String get tollsSearchHint => 'Search by tariff name';
+
+  @override
+  String get tollPointsSection => 'Bridges and tunnels';
+
+  @override
+  String get tollRoadsSection => 'Motorways';
+
+  @override
+  String get tollInactive => 'Inactive';
+
+  @override
+  String get tollActive => 'Active';
+
+  @override
+  String get tollActiveHint => 'Only active tariffs are used in calculations.';
+
+  @override
+  String tollActiveOf(String name) {
+    return '$name, active';
+  }
+
+  @override
+  String get tollAdd => 'Add';
+
+  @override
+  String get tollPointKind => 'Bridge or tunnel';
+
+  @override
+  String get tollPointAdd => 'Add bridge or tunnel';
+
+  @override
+  String get tollPointEdit => 'Edit crossing';
+
+  @override
+  String get tollRoadAdd => 'Add motorway';
+
+  @override
+  String get tollRoadEdit => 'Edit motorway';
+
+  @override
+  String get tollName => 'Name';
+
+  @override
+  String get tollType => 'Type';
+
+  @override
+  String get tollPrice => 'Price';
+
+  @override
+  String get tollFullPrice => 'Full length price';
+
+  @override
+  String get tollTariffDate => 'Tariff date';
+
+  @override
+  String get tollMapping => 'Matching settings';
+
+  @override
+  String get tollMappingHint =>
+      'These fields are used to find which road the route takes. Do not change them if you are only updating the price.';
+
+  @override
+  String get tollLatitude => 'Latitude';
+
+  @override
+  String get tollLongitude => 'Longitude';
+
+  @override
+  String get tollRadius => 'Detection radius';
+
+  @override
+  String get tollRoadRef => 'Road code';
+
+  @override
+  String get tollRoadRefHint =>
+      'Separate multiple codes with commas (O-21,O-51).';
+
+  @override
+  String get tollNamePattern => 'Name pattern';
+
+  @override
+  String get tollNamePatternHint =>
+      'Searched in the road name if there is no road code.';
+
+  @override
+  String get tollLength => 'Length';
+
+  @override
+  String get tollMinLat => 'Minimum latitude';
+
+  @override
+  String get tollMaxLat => 'Maximum latitude';
+
+  @override
+  String get tollMinLng => 'Minimum longitude';
+
+  @override
+  String get tollMaxLng => 'Maximum longitude';
+
+  @override
+  String get validationTollMatch => 'Enter a road code or a name pattern.';
+
+  @override
+  String get validationBoundsOrder =>
+      'The lower bound must be less than the upper bound.';
+
+  @override
+  String validationMinLength(String min) {
+    return 'Type at least $min characters.';
+  }
+
+  @override
+  String get tollDeactivate => 'Deactivate';
+
+  @override
+  String tollDeactivateMessage(String name) {
+    return '$name will not be used in calculations. It stays in the list and can be activated again.';
+  }
+
+  @override
+  String get tollDeactivateUnsaved => 'Your unsaved changes will be lost.';
+
+  @override
+  String get tollDeactivated => 'Tariff deactivated';
 }

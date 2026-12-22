@@ -1,17 +1,31 @@
-/// Geçiş ücreti kalemi; geçiş ücreti modülü gelene kadar liste boştur.
+/// Bir bacaktaki geçiş ücreti; aynı geçiş gidiş ve dönüşte ayrı kalemdir.
 class TollItem {
+  static const String bridge = 'BRIDGE';
+  static const String tunnel = 'TUNNEL';
+  static const String highway = 'HIGHWAY';
+
   final String name;
+
+  /// [bridge], [tunnel] veya [highway].
+  final String type;
   final double amountTl;
   final bool estimated;
 
-  /// `BRIDGE` veya `HIGHWAY`.
-  final String type;
+  /// `OUTBOUND` veya `RETURN`.
+  final String direction;
+
+  /// Otoyolda gidilen mesafe; köprü ve tünelde `null`.
+  final double? distanceKm;
+  final DateTime tariffDate;
 
   const TollItem({
     required this.name,
     required this.type,
     required this.amountTl,
     required this.estimated,
+    required this.direction,
+    this.distanceKm,
+    required this.tariffDate,
   });
 
   factory TollItem.fromJson(Map<String, dynamic> json) => TollItem(
@@ -19,5 +33,8 @@ class TollItem {
         type: json['type'] as String,
         amountTl: (json['amountTl'] as num).toDouble(),
         estimated: json['estimated'] as bool? ?? false,
+        direction: json['direction'] as String,
+        distanceKm: (json['distanceKm'] as num?)?.toDouble(),
+        tariffDate: DateTime.parse(json['tariffDate'] as String),
       );
 }

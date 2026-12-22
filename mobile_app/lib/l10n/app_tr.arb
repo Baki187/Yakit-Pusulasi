@@ -393,8 +393,8 @@
   "estimated": "tahmini",
   "resultDistance": "Mesafe",
   "resultDuration": "Süre",
-  "resultOutbound": "Gidiş",
-  "resultReturn": "Dönüş",
+  "resultOutbound": "Gidiş (yakıt)",
+  "resultReturn": "Dönüş (yakıt)",
   "resultRoadShare": "{label}: {distance} (%{percent})",
   "@resultRoadShare": {
     "placeholders": {
@@ -677,5 +677,104 @@
         "type": "String"
       }
     }
-  }
+  },
+  "resultTollsNone": "Bu rotada ücretli geçiş yok",
+  "resultTollsPartial": "Geçiş ücretleri eksik olabilir",
+  "resultTollsMayDiffer": "Gişe ücreti farklı olabilir",
+  "resultTollTimes": "{name} × {count}",
+  "@resultTollTimes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tollTariffDateValue": "Tarife tarihi: {date}",
+  "@tollTariffDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTollsNone": "Geçiş ücretleri: yok",
+  "shareTollsUnknown": "Geçiş ücretleri: hesaplanamadı",
+  "shareTollsPartial": "Geçiş ücretleri: {cost} (tahmini, eksik olabilir)",
+  "@shareTollsPartial": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyCostIncludes": "Yakıt ve geçiş ücretleri dahil",
+  "errorTollNameExists": "Bu adla bir tarife zaten var.",
+  "tollBridge": "Köprü",
+  "tollTunnel": "Tünel",
+  "tollHighway": "Otoyol",
+  "adminTollsTitle": "Geçiş tarifeleri",
+  "tollsEmpty": "Tarife yok",
+  "tollsSearchHint": "Tarife adı ara",
+  "tollPointsSection": "Köprü ve tüneller",
+  "tollRoadsSection": "Otoyollar",
+  "tollInactive": "Pasif",
+  "tollActive": "Aktif",
+  "tollActiveHint": "Yalnızca aktif tarifeler hesaplamada kullanılır.",
+  "tollActiveOf": "{name}, aktif",
+  "@tollActiveOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tollAdd": "Ekle",
+  "tollPointKind": "Köprü veya tünel",
+  "tollPointAdd": "Köprü veya tünel ekle",
+  "tollPointEdit": "Geçişi düzenle",
+  "tollRoadAdd": "Otoyol ekle",
+  "tollRoadEdit": "Otoyolu düzenle",
+  "tollName": "Ad",
+  "tollType": "Tür",
+  "tollPrice": "Ücret",
+  "tollFullPrice": "Tam parkur ücreti",
+  "tollTariffDate": "Tarife tarihi",
+  "tollMapping": "Eşleme ayarları",
+  "tollMappingHint": "Bu alanlar rotanın hangi yoldan geçtiğini bulmak için kullanılır. Yalnızca ücret güncelliyorsan değiştirme.",
+  "tollLatitude": "Enlem",
+  "tollLongitude": "Boylam",
+  "tollRadius": "Tespit yarıçapı",
+  "tollRoadRef": "Yol kodu",
+  "tollRoadRefHint": "Birden fazlaysa virgülle ayır (O-21,O-51).",
+  "tollNamePattern": "Ad kalıbı",
+  "tollNamePatternHint": "Yol kodu boşsa yol adında aranır.",
+  "tollLength": "Uzunluk",
+  "tollMinLat": "En düşük enlem",
+  "tollMaxLat": "En yüksek enlem",
+  "tollMinLng": "En düşük boylam",
+  "tollMaxLng": "En yüksek boylam",
+  "validationTollMatch": "Yol kodu veya ad kalıbı gir.",
+  "validationBoundsOrder": "Alt sınır üst sınırdan küçük olmalı.",
+  "validationMinLength": "En az {min} karakter yaz.",
+  "@validationMinLength": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "tollDeactivate": "Pasif yap",
+  "tollDeactivateMessage": "{name} hesaplamalarda kullanılmaz. Kayıt listede kalır ve yeniden açılabilir.",
+  "@tollDeactivateMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tollDeactivateUnsaved": "Kaydetmediğin değişiklikler kaybolur.",
+  "tollDeactivated": "Tarife pasif yapıldı"
 }

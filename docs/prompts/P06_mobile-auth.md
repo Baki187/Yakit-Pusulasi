@@ -126,6 +126,8 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
    | Hesap | `guest_account_screen.dart` | misafir |
    | Hesabım | `profile_screen.dart` (S17) | `PROFILE_OWN_MANAGE` |
 
+   Tablodaki `MapScreen`, `FuelPriceScreen` veya `MyVehiclesScreen` projede yoksa (README sabit kural 9) aynı adla, başlığı ve boş durum görünümü olan en küçük ekran oluşturulur; içeriklerini P08, P10 ve P11 kurar. Bu durum Bölüm 3.3 madde 7'nin istisnasıdır.
+
    9.2. Genişlik < 600 dp: alt `NavigationBar`; ≥ 600 dp: sol `NavigationRail` (`05` duyarlı yerleşim). Sekmeler `IndexedStack` ile durumunu korur. Yetki listesi değişince (giriş, çıkış) sekmeler yeniden oluşur ve seçili sekme geçerli bir sekmeye düşer.
    9.3. Seçili sekme `05` Bölüm 7.2 madde 5'teki görünümde (vurgu yüzeyi hap, kalın etiket); tema renkleri.
    9.4. Kök sekmede geri tuşuna iki kez basınca çıkış onayı (`05` Bölüm 3.1 madde 5).
@@ -191,3 +193,4 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 
 - v1 (2026-12-21): ilk yazım.
 - v2 (2026-12-22): Metin düzenlemesi: Bölüm 1 yalnızca hedef durumu anlatacak şekilde yeniden yazıldı; kod ve kurallar değişmedi.
+- v3 (2026-12-22): Sıralı ilk kurulumda henüz bulunmayan sekme ekranlarının en küçük hâli tanımlandı; mevcut projede kod değişmez.

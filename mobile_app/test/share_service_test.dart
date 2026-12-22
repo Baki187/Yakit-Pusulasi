@@ -44,13 +44,48 @@ Vehicle: Ford Focus 1.6 (LPG)''');
       tr,
       trip,
       parseResult(resultJson(passengers: 1, phev: true, tolls: [
-        {'name': 'KMO', 'type': 'HIGHWAY', 'amountTl': 220, 'estimated': true},
+        tollJson('KMO', 220, type: 'HIGHWAY', km: 40),
       ])),
     );
     expect(text, contains('Kadıköy → Kızılay\n'));
     expect(text, contains('Yakıt: 10,20 kWh + 31,50 L · '));
     expect(text, contains('Geçiş ücretleri: 220,00 ₺ (tahmini)'));
     expect(text, isNot(contains('Kişi başı')));
+  });
+
+  test('geçiş ücreti metinleri: tahmini, yok, eksik, hesaplanamadı (TR, EN)', () {
+    final bridge = [tollJson('Osmangazi Köprüsü', 1454.58)];
+    for (final (tolls, partial, trText, enText) in [
+      (
+        bridge,
+        false,
+        'Geçiş ücretleri: 1.454,58 ₺ (tahmini)',
+        'Tolls: ₺1,454.58 (estimated)',
+      ),
+      (
+        <Map<String, Object?>>[],
+        false,
+        'Geçiş ücretleri: yok',
+        'Tolls: none',
+      ),
+      (
+        bridge,
+        true,
+        'Geçiş ücretleri: 1.454,58 ₺ (tahmini, eksik olabilir)',
+        'Tolls: ₺1,454.58 (estimated, may be incomplete)',
+      ),
+      (
+        <Map<String, Object?>>[],
+        true,
+        'Geçiş ücretleri: hesaplanamadı',
+        'Tolls: could not be calculated',
+      ),
+    ]) {
+      final result =
+          parseResult(resultJson(tolls: tolls, tollsPartial: partial));
+      expect(ShareService.tripText(tr, _trip, result).split('\n')[3], trText);
+      expect(ShareService.tripText(en, _trip, result).split('\n')[3], enText);
+    }
   });
 
   test('Google Maps bağlantısı: duraklar sırayla waypoints içinde', () {

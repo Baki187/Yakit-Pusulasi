@@ -17,14 +17,15 @@ Gösterim: **[Mevcut]** kodda var, **[Değişecek]** var ama değişecek, **[Yen
 | Kimlik ve yetki | `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `refresh_tokens` | 6 |
 | Kayıtlı rotalar ve defter | `saved_routes`, `saved_route_stops`, `fuel_logs`, `route_calculations` | 4 |
 | Geçiş ücretleri | `toll_points`, `toll_roads` | 2 |
-| Bildirim | `notifications`, `device_tokens`, `notification_preferences` | 3 |
+| Bildirim | `notifications`, `notification_preferences` | 2 |
 | Yönetim | `audit_logs`, `app_settings` | 2 |
-| **Çekirdek toplam** | | **23** |
+| **Çekirdek toplam** | | **22** |
 | İl bazlı fiyat (C) | `provinces`, `province_fuel_prices` | 2 |
+| Push bildirim (C) | `device_tokens` | 1 |
 | Topluluk (C) | `communities`, `community_members`, `community_messages`, `message_reports`, `user_blocks` | 5 |
 | **Genel toplam** | | **30** |
 
-Çekirdek 23 tablo ilk sürümün kapsamıdır; C katmanı çekirdek tamamlandıktan sonra eklenir.
+Çekirdek 22 tablo ilk sürümün kapsamıdır; C katmanı çekirdek tamamlandıktan sonra eklenir.
 
 ## 2. İlişki şeması
 
@@ -365,15 +366,15 @@ Kısıt: `road_ref` ve `name_pattern`'den en az biri dolu olmalı (`CHECK`).
 |---|---|---|---|
 | id | BIGSERIAL | PK | |
 | user_id | BIGINT | NOT NULL, FK → users, ON DELETE CASCADE | |
-| type | VARCHAR(30) | NOT NULL, CHECK IN (`fuel_price_change`,`system`) | |
+| type | VARCHAR(30) | NOT NULL, CHECK IN (`fuel_price_change`,`suggestion_approved`,`suggestion_rejected`) | |
 | payload | JSONB | NOT NULL DEFAULT '{}' | Metin değil veri tutulur; mobil seçili dilde metne çevirir (FR-I18N-02) |
 | is_read | BOOLEAN | NOT NULL DEFAULT FALSE | |
 | created_at | TIMESTAMP | DEFAULT NOW() | |
 | read_at | TIMESTAMP | | |
 
-İndeks: `idx_notifications_user_read` (`user_id`, `is_read`).
+İndeksler: `idx_notifications_user_read` (`user_id`, `is_read`), `idx_notifications_user_created` (`user_id`, `created_at DESC`).
 
-**`device_tokens` [Yeni]** — FR-NOTIF-02
+**`device_tokens` (C katmanı, push bildirimle birlikte)** — FR-NOTIF-02
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -388,7 +389,7 @@ Kısıt: `road_ref` ve `name_pattern`'den en az biri dolu olmalı (`CHECK`).
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
-| user_id | BIGINT | PK, FK → users, ON DELETE CASCADE | Kullanıcı başına tek satır |
+| user_id | BIGINT | PK, FK → users, ON DELETE CASCADE | Kullanıcı başına en çok bir satır; satır yoksa varsayılanlar geçerlidir |
 | fuel_price_alerts | BOOLEAN | NOT NULL DEFAULT TRUE | |
 | updated_at | TIMESTAMP | DEFAULT NOW() | |
 
@@ -472,7 +473,7 @@ C: oluştur, R: oku, U: güncelle, D: sil. "—": bu işlem yok (bilerek).
 | toll_points, toll_roads | ADMIN | herkes | ADMIN | ADMIN (pasif yapma) | FR-TOLL |
 | notifications | sistem | sahibi | sahibi (okundu) | sahibi | FR-NOTIF-01 |
 | device_tokens | USER | sistem | sistem | sistem / sahibi | FR-NOTIF-02 |
-| notification_preferences | sistem (kayıtta) | sahibi | sahibi | sahibi (hesapla birlikte) | FR-NOTIF-05 |
+| notification_preferences | sahibi (ilk değişiklikte) | sahibi | sahibi | sahibi (hesapla birlikte) | FR-NOTIF-05 |
 | audit_logs | sistem | SUPER_ADMIN | — | — | FR-ADMIN-04 |
 | app_settings | seed | SUPER_ADMIN | SUPER_ADMIN | — | FR-ADMIN-05 |
 
@@ -499,10 +500,11 @@ numaralar prompt'larda sabitlenir.
 | V11 | Yakıt fiyatı modülü: `fuel_prices.updated_by` ve kısıtlar |
 | V12 | Kayıtlı rotalar ve yakıt defteri: `saved_routes`, `saved_route_stops`, `fuel_logs` |
 | V13 | `toll_points`, `toll_roads` |
-| V14 | `notifications`, `device_tokens`, `notification_preferences` |
+| V14 | `notifications`, `notification_preferences` |
 | V15 | `audit_logs`, `app_settings` (+ varsayılan ayarlar) |
 | V16 (C) | `provinces`, `province_fuel_prices` |
 | V17 (C) | topluluk tabloları |
+| V18 (C) | `device_tokens` (push bildirim) |
 
 V8 notu: mevcut `user_vehicles` ve `vehicle_suggestions` satırları anonim kimliğe aittir ve
 hesaba taşınmaz (karar: FR-AUTH-06 ile anonim UUID kalkıyor). Migration bu satırları siler,

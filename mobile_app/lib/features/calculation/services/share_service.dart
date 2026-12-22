@@ -84,6 +84,18 @@ class ShareService {
   static Uri yandexMapsUri(List<GeoPoint> points) => Uri.parse(
       'https://yandex.com.tr/harita/?rtext=${points.map(_coordinates).join('~')}&rtt=auto');
 
+  static String _tollsText(AppLocalizations l10n, RouteCostResult result) {
+    if (!result.tollsIncluded) return l10n.shareTollsNotIncluded;
+    if (result.tolls.isEmpty) {
+      return result.tollsPartial ? l10n.shareTollsUnknown : l10n.shareTollsNone;
+    }
+    final cost = formatMoney(l10n, result.tollCostTl);
+    if (result.tollsPartial) return l10n.shareTollsPartial(cost);
+    return hasEstimatedToll(result)
+        ? l10n.shareTollsEstimated(cost)
+        : l10n.shareTolls(cost);
+  }
+
   static String tripText(
     AppLocalizations l10n,
     TripForm trip,
@@ -102,12 +114,7 @@ class ShareService {
         formatDuration(l10n, result.durationMin),
       ),
       l10n.shareFuel(amounts, formatMoney(l10n, result.fuelCostTl)),
-      if (!result.tollsIncluded)
-        l10n.shareTollsNotIncluded
-      else if (hasEstimatedToll(result))
-        l10n.shareTollsEstimated(formatMoney(l10n, result.tollCostTl))
-      else
-        l10n.shareTolls(formatMoney(l10n, result.tollCostTl)),
+      _tollsText(l10n, result),
       if (result.passengerCount > 1)
         l10n.shareTotalPerPerson(
           total,

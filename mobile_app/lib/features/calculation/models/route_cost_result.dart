@@ -18,6 +18,9 @@ class RouteCostResult {
 
   /// `false`: geçiş ücretleri toplama dahil değildir.
   final bool tollsIncluded;
+
+  /// Rota verisi eksikti; otoyol ücretleri hesaba katılmamış olabilir.
+  final bool tollsPartial;
   final double totalCostTl;
   final int passengerCount;
   final double perPersonTl;
@@ -38,6 +41,7 @@ class RouteCostResult {
     required this.tolls,
     required this.tollCostTl,
     required this.tollsIncluded,
+    required this.tollsPartial,
     required this.totalCostTl,
     required this.passengerCount,
     required this.perPersonTl,
@@ -65,6 +69,7 @@ class RouteCostResult {
       ],
       tollCostTl: number('tollCostTl'),
       tollsIncluded: json['tollsIncluded'] as bool? ?? false,
+      tollsPartial: json['tollsPartial'] as bool? ?? false,
       totalCostTl: number('totalCostTl'),
       passengerCount: json['passengerCount'] as int,
       perPersonTl: number('perPersonTl'),
