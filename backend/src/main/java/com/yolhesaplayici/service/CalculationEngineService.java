@@ -136,7 +136,7 @@ public class CalculationEngineService {
             Trim trim = trimRepository.findById(input.trimId())
                     .orElseThrow(() -> new ResourceNotFoundException("Donanım bulunamadı: " + input.trimId()));
             fuelTypeValidator.validate(trim.getEngineFuelType(), input.activeFuelType());
-            return new TripVehicle(null, catalogName(trim), trim, input.activeFuelType(), input.customFuelPrice(),
+            return new TripVehicle(null, trim.catalogName(), trim, input.activeFuelType(), input.customFuelPrice(),
                     new EffectiveConsumption(trim.getConsumptionCityL100km(), trim.getConsumptionHighwayL100km()));
         }
         if (user == null) {
@@ -147,17 +147,8 @@ public class CalculationEngineService {
         }
         UserVehicle vehicle = userVehicleService.getVehicleOwnedBy(user.id(), input.userVehicleId());
         Trim trim = vehicle.getTrim();
-        String nickname = vehicle.getNickname();
-        return new TripVehicle(vehicle.getId(),
-                nickname != null && !nickname.isBlank() ? nickname : catalogName(trim),
-                trim, vehicle.getActiveFuelType(), vehicle.getCustomFuelPrice(),
-                consumptionResolver.resolve(trim, vehicle));
-    }
-
-    /** Marka, model ve yıl (mobildeki araç adıyla aynı biçim) */
-    private static String catalogName(Trim trim) {
-        String name = trim.getModel().getBrand().getName() + " " + trim.getModel().getName();
-        return trim.getYear() == null ? name : name + " (" + trim.getYear() + ")";
+        return new TripVehicle(vehicle.getId(), vehicle.displayName(), trim, vehicle.getActiveFuelType(),
+                vehicle.getCustomFuelPrice(), consumptionResolver.resolve(trim, vehicle));
     }
 
     private TripPrices resolvePrices(TripVehicle vehicle) {

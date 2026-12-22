@@ -61,6 +61,8 @@ harcaması özeti gösterilir.
    (A hariç) B'ye kadar (B dahil) kayıtların miktar toplamı. Mesafesi 50 km'den kısa aralıklar atlanır.
    Gerçek tüketim = Σyakıt / Σmesafe × 100 (2 ondalık). Hiç aralık yoksa veya toplam mesafe 100 km'den azsa
    `null`.
+   PHEV araçta aktif yakıt `electric` ise gerçek tüketim hesaplanmaz (`null`): km sayacı benzinle gidilen yolu
+   da içerir ve yüzde düzeltme benzin tüketimine uygulanır.
 5. **Öneri** (FR-LOG-04): istatistik yanıtı gerçek tüketimi, aracın etkin birleşik tüketimini
    (`(etkin_şehir + etkin_otoyol) / 2`; LPG aktifse ×1,20 dahil) ve farkı (%) döndürür. Fark %5'ten büyükse
    `suggestApply = true`.
@@ -70,8 +72,9 @@ harcaması özeti gösterilir.
    `consumption_adjustment_percent` alanına yazılır ve doğrudan tüketim alanları temizlenir (şehir/otoyol oranı
    korunur). Aralık dışındaysa `400` ("Gerçek tüketim fabrika değerinden çok farklı; kayıtlarını kontrol et").
    Gerçek tüketim yoksa `409 REAL_CONSUMPTION_UNAVAILABLE`.
-7. **Aylık özet** (FR-LOG-05): `months` 1–24 (varsayılan 6); son N takvim ayı için ay (`YYYY-MM`), toplam tutar,
-   toplam miktar (tür bazında), kayıt sayısı; verisi olmayan ay `0` ile döner.
+7. **Aylık özet** (FR-LOG-05): `months` 1–24 (varsayılan 6); son N takvim ayı, eskiden yeniye. Her ayda
+   `month` (`YYYY-MM`), `totalCostTl` ve `logCount` (aracın tüm yakıt türleri), `totalAmount` (yalnızca aracın
+   aktif yakıt türü; litre ile kWh, LPG ile benzin toplanmaz). Verisi olmayan ay `0` ile döner.
 
 ## 6. API detayları
 

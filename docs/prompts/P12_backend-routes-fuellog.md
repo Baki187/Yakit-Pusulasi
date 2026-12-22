@@ -106,3 +106,4 @@ K3–K6 için veritabanı veya parola yoksa "çalıştırılmadı" yaz.
 ## Sürüm notları
 
 - v1 (2026-12-22): ilk yazım.
+- v2 (2026-12-22): Modül dokümanlarında netleştirme: aylık özette `totalAmount` yalnızca aktif yakıt türüdür, PHEV elektrik modunda gerçek tüketim hesaplanmaz, yeniden hesaplamada verilen araç rotaya yazılmaz ve başarısız hesaplama `last_used_at`'i değiştirmez. Üretilen kod bu kurallara uyar.

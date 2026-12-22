@@ -181,6 +181,10 @@ Backend `message` metni gösterilmez; mobil `error` kodunu `app_tr.arb` / `app_e
 | `SUGGESTION_ALREADY_REVIEWED` | Bu öneri zaten incelenmiş. | Snackbar |
 | `CATALOG_DUPLICATE` | Bu adla bir kayıt zaten var. | Snackbar |
 | `CATALOG_IN_USE` | Bu kayıt kullanıcı araçlarında kullanıldığı için silinemez. | Snackbar |
+| `ROUTE_NAME_EXISTS` | Bu adla kayıtlı bir rotan var. | Ad alanı altında |
+| `ROUTE_LIMIT_REACHED` | En fazla 50 rota kaydedebilirsin. | Snackbar |
+| `ROUTE_VEHICLE_MISSING` | Bu rotanın aracı silinmiş; hesaplamak için bir araç seç. | S13'te araç seçimi |
+| `REAL_CONSUMPTION_UNAVAILABLE` | Gerçek tüketim için yeterli 'depo doldu' kaydı yok. | Snackbar |
 | `INVALID_REQUEST` | Girdiğin bilgileri kontrol et. | Alan altı mesajlar |
 | `INTERNAL_ERROR` ve bilinmeyen | Bir şeyler ters gitti. Tekrar dene. | Tekrar dene |
 | Ağ yok / zaman aşımı | İnternet bağlantını kontrol et. | Tekrar dene |

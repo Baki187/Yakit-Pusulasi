@@ -60,6 +60,26 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "CATALOG_IN_USE", ex.getMessage());
     }
 
+    @ExceptionHandler(RouteNameExistsException.class)
+    public ResponseEntity<ApiErrorDto> handleRouteNameExists(RouteNameExistsException ex) {
+        return error(HttpStatus.CONFLICT, "ROUTE_NAME_EXISTS", ex.getMessage());
+    }
+
+    @ExceptionHandler(RouteLimitExceededException.class)
+    public ResponseEntity<ApiErrorDto> handleRouteLimit(RouteLimitExceededException ex) {
+        return error(HttpStatus.CONFLICT, "ROUTE_LIMIT_REACHED", ex.getMessage());
+    }
+
+    @ExceptionHandler(RouteVehicleMissingException.class)
+    public ResponseEntity<ApiErrorDto> handleRouteVehicleMissing(RouteVehicleMissingException ex) {
+        return error(HttpStatus.CONFLICT, "ROUTE_VEHICLE_MISSING", ex.getMessage());
+    }
+
+    @ExceptionHandler(RealConsumptionUnavailableException.class)
+    public ResponseEntity<ApiErrorDto> handleRealConsumptionUnavailable(RealConsumptionUnavailableException ex) {
+        return error(HttpStatus.CONFLICT, "REAL_CONSUMPTION_UNAVAILABLE", ex.getMessage());
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorDto> handleNotFound(ResourceNotFoundException ex) {
         return error(HttpStatus.NOT_FOUND, RESOURCE_NOT_FOUND, ex.getMessage());
@@ -74,6 +94,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiErrorDto> handleBadRequest(IllegalArgumentException ex) {
         return error(HttpStatus.BAD_REQUEST, INVALID_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidFieldException.class)
+    public ResponseEntity<ApiErrorDto> handleInvalidField(InvalidFieldException ex) {
+        return ResponseEntity.badRequest()
+                .body(ApiErrorDto.of(INVALID_REQUEST, ex.getMessage(), List.of(ex.getField())));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

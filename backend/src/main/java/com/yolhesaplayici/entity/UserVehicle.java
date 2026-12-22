@@ -61,4 +61,9 @@ public class UserVehicle {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    /** Takma ad; yoksa katalog adı */
+    public String displayName() {
+        return nickname != null && !nickname.isBlank() ? nickname : trim.catalogName();
+    }
 }

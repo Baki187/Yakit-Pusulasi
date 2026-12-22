@@ -69,6 +69,7 @@ Not: tüm DTO'larda `Dto` soneki zorunludur.
 5. İş kuralı servis katmanında. Controller yalnızca istek/yanıt eşler; repository çağırmaz. [Karar]
 6. Para ve fiyat alanlarında `BigDecimal` / `NUMERIC`, `double` yok. [Karar]
 7. Controller metodunun üstüne tek satırlık Javadoc: `/** GET /api/users/{userId}/vehicles */`.
+8. Kod, sunucunun dil ayarından bağımsız çalışır: harf dönüşümünde `Locale.ROOT` kullanılır, JPQL'de `min` fonksiyonu küçük harfle yazılır (Türkçe dil ayarında `MIN` adı `mın`'a dönüşür ve sorgu hata verir).
 
 ### 3.4 REST kuralları
 

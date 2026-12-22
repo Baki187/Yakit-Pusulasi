@@ -225,6 +225,48 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void routeNameExistsReturns409() throws Exception {
+        mockMvc.perform(get("/route-name-exists"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("ROUTE_NAME_EXISTS"))
+                .andExpect(jsonPath("$.message").value("Bu adla kayıtlı bir rotanız var."));
+    }
+
+    @Test
+    void routeLimitReturns409() throws Exception {
+        mockMvc.perform(get("/route-limit"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("ROUTE_LIMIT_REACHED"))
+                .andExpect(jsonPath("$.message").value("En fazla 50 rota kaydedilebilir."));
+    }
+
+    @Test
+    void routeVehicleMissingReturns409() throws Exception {
+        mockMvc.perform(get("/route-vehicle-missing"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("ROUTE_VEHICLE_MISSING"))
+                .andExpect(jsonPath("$.message").value("Bu rotanın aracı yok; hesaplamak için bir araç seçin."));
+    }
+
+    @Test
+    void realConsumptionUnavailableReturns409() throws Exception {
+        mockMvc.perform(get("/real-consumption-unavailable"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("REAL_CONSUMPTION_UNAVAILABLE"))
+                .andExpect(jsonPath("$.message").value("Gerçek tüketim için yeterli \"depo doldu\" kaydı yok."));
+    }
+
+    @Test
+    void invalidFieldReturns400WithFieldName() throws Exception {
+        mockMvc.perform(get("/invalid-field"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Kilometre geçersiz"))
+                .andExpect(jsonPath("$.fields.length()").value(1))
+                .andExpect(jsonPath("$.fields[0]").value("odometerKm"));
+    }
+
+    @Test
     void wrongPasswordReturns400WithFieldName() throws Exception {
         mockMvc.perform(get("/wrong-password"))
                 .andExpect(status().isBadRequest())
@@ -393,6 +435,31 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/catalog-in-use")
         void catalogInUse() {
             throw new CatalogInUseException();
+        }
+
+        @GetMapping("/route-name-exists")
+        void routeNameExists() {
+            throw new RouteNameExistsException();
+        }
+
+        @GetMapping("/route-limit")
+        void routeLimit() {
+            throw new RouteLimitExceededException();
+        }
+
+        @GetMapping("/route-vehicle-missing")
+        void routeVehicleMissing() {
+            throw new RouteVehicleMissingException();
+        }
+
+        @GetMapping("/real-consumption-unavailable")
+        void realConsumptionUnavailable() {
+            throw new RealConsumptionUnavailableException();
+        }
+
+        @GetMapping("/invalid-field")
+        void invalidField() {
+            throw new InvalidFieldException("odometerKm", "Kilometre geçersiz");
         }
 
         @GetMapping("/wrong-password")

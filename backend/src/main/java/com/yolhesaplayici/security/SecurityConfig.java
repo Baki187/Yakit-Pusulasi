@@ -7,6 +7,7 @@ import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -45,6 +46,23 @@ public class SecurityConfig {
     public JwtService jwtService(@Value("${jwt.secret}") String secret,
                                  @Value("${jwt.access-ttl-minutes}") long accessTtlMinutes) {
         return new JwtService(secret, accessTtlMinutes, Clock.systemUTC());
+    }
+
+    /** Bakım yolu JWT kurallarının dışındadır: yalnızca bakım token'ı açar, kullanıcı token'ı etkisizdir. */
+    @Bean
+    @Order(1)
+    public SecurityFilterChain maintenanceFilterChain(HttpSecurity http,
+                                                      @Value("${app.maintenance-token}") String maintenanceToken,
+                                                      ObjectMapper objectMapper) throws Exception {
+        return http
+                .securityMatcher(AntPathRequestMatcher.antMatcher("/api/internal/maintenance/**"))
+                .csrf(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(new MaintenanceTokenFilter(maintenanceToken, objectMapper),
+                        UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll()) // filtreyi geçen istek yetkilidir
+                .build();
     }
 
     @Bean

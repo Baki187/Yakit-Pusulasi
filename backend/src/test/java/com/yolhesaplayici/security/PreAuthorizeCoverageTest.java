@@ -2,6 +2,7 @@ package com.yolhesaplayici.security;
 
 import com.yolhesaplayici.controller.AuthController;
 import com.yolhesaplayici.controller.HealthController;
+import com.yolhesaplayici.controller.MaintenanceController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
@@ -22,8 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Yetkisiz uç eklenmesini yakalar: her controller metodu {@code @PreAuthorize} taşımalıdır. */
 class PreAuthorizeCoverageTest {
 
-    private static final Set<String> PUBLIC_CONTROLLERS =
-            Set.of(AuthController.class.getName(), HealthController.class.getName());
+    /** Kullanıcı yetkisi aranmayanlar; bakım ucunu MaintenanceTokenFilter korur. */
+    private static final Set<String> PUBLIC_CONTROLLERS = Set.of(AuthController.class.getName(),
+            HealthController.class.getName(), MaintenanceController.class.getName());
 
     @Test
     void everyEndpointRequiresAuthority() throws ClassNotFoundException {

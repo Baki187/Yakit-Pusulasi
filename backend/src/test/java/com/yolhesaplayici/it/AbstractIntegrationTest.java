@@ -59,6 +59,14 @@ abstract class AbstractIntegrationTest {
     private static final String WRONG_DATABASE_MESSAGE =
             "TEST_DB_URL bir test veritabanını (adı _test ile biten) göstermeli";
 
+    /** Bakım ucunun gizli değeri; her çalıştırmada rastgele üretilir. */
+    static final String MAINTENANCE_TOKEN = UUID.randomUUID().toString();
+
+    static {
+        // Spring bağlamından önce tanımlanmalı; bütün sınıflar aynı bağlamı paylaşır
+        System.setProperty("MAINTENANCE_TOKEN", MAINTENANCE_TOKEN);
+    }
+
     /** OSRM, Nominatim ve CollectAPI'nin yerine geçer; testler gerçek ağa çıkmaz. */
     static final FakeExternalServices EXTERNAL = new FakeExternalServices();
 

@@ -55,10 +55,13 @@ public class FuelCostCalculator {
     }
 
     private static LegFuel singleFuel(FuelPlan plan, RoadSplit leg) {
-        EffectiveConsumption consumption = "lpg".equals(plan.activeFuelType())
-                ? toLpg(plan.consumption()) : plan.consumption();
-        BigDecimal amount = roadFuel(consumption, leg);
+        BigDecimal amount = roadFuel(forActiveFuel(plan.activeFuelType(), plan.consumption()), leg);
         return new LegFuel(round(amount), round(amount.multiply(plan.unitPrice())), null, null);
+    }
+
+    /** Aktif yakıtla gerçekleşen tüketim: LPG'de katsayı uygulanır, diğer yakıtlarda değişmez. */
+    static EffectiveConsumption forActiveFuel(String activeFuelType, EffectiveConsumption consumption) {
+        return "lpg".equals(activeFuelType) ? toLpg(consumption) : consumption;
     }
 
     /** Şehir içi ve otoyol ayrı değerlendirilir: yalnızca biri doğrudan girilmiş olabilir. */

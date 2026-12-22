@@ -71,4 +71,10 @@ public class Trim {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    /** Marka, model ve yıl (mobildeki araç adıyla aynı biçim) */
+    public String catalogName() {
+        String name = model.getBrand().getName() + " " + model.getName();
+        return year == null ? name : name + " (" + year + ")";
+    }
 }

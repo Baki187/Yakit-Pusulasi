@@ -64,6 +64,8 @@ Migration **V12** (`V12__saved_routes_and_fuel_logs.sql`, yakıt defteri tablosu
    (`CalculationEngineService`, istatistik kaydı dahil). Araç: istekte `userVehicleId` varsa o (kullanıcının
    olmalı), yoksa rotanın aracı; ikisi de yoksa `409 ROUTE_VEHICLE_MISSING`. `last_used_at = now`.
    Yanıt hesaplama yanıtının tamamı + `monthlyCostTl`.
+   İstekte verilen araç yalnızca o hesaplamada kullanılır, rotaya yazılmaz (kalıcı değişiklik `PUT` ile).
+   Hesaplama başarısız olursa `last_used_at` değişmez.
 5. **Aylık maliyet** (FR-ROUTE-04): `days_per_week` doluysa
    `aylık = toplam_maliyet × days_per_week × 52 / 12` (2 ondalık, `HALF_UP`); boşsa `null`.
 6. **Silme:** rota ve durakları silinir. Araç silinince rotanın `user_vehicle_id` alanı boşalır (veritabanı).

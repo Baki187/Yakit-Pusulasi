@@ -240,7 +240,8 @@ Yeni bağımlılık eklemek prompt'ta açıkça yazılır; `07-coding-standards.
 | `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Evet | Veritabanı bağlantısı (mevcut adlar korunur; varsayılan parola yoktur) |
 | `JWT_SECRET` | Evet | JWT imza anahtarı, en az 32 bayt |
 | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | İlk açılışta | İlk `SUPER_ADMIN` hesabı |
-| `MAINTENANCE_TOKEN` | Evet | Temizlik uç noktası gizli değeri |
+| `MAINTENANCE_TOKEN` | Yayında evet | Temizlik uç noktası gizli değeri; tanımsızsa uç nokta kapalıdır (her istek 401) |
+| `TZ` | Yayında evet | `Europe/Istanbul`. Sunucunun yerel saati "bugün" denetimini (yakıt kaydı tarihi) ve kayıt zamanlarını belirler |
 | `FIREBASE_CREDENTIALS_JSON` | Push için | FCM servis hesabı anahtarı (içerik, dosya yolu değil) |
 | `PORT` | Canlıda | Render atar |
 | `SPRING_PROFILES_ACTIVE` | Canlıda | `prod` |
