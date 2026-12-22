@@ -134,6 +134,7 @@ Parola özeti BCrypt (maliyet 10) ile üretilir. Parola ve özeti hiçbir yanıt
 | `GET /api/tolls` | `CATALOG_READ` | Geçiş tarifeleri (köprü, otoyol) |
 | `GET /api/geocode/search`, `/reverse`; `POST /api/geocode/resolve-shared-link` | `CALC_RUN` | |
 | `POST /api/calculate/route-cost` | `CALC_RUN` | Misafir sonucu kaydedilemez |
+| `GET /api/app-config` | `CATALOG_READ` | Araç ve durak sınırları |
 | `GET /api/health` | — | Uyandırma ve izleme |
 
 Misafir isteklerine IP başına dakikada 30 istek sınırı uygulanır (aşılırsa `429 TOO_MANY_REQUESTS`). Sınırlayıcı bellek içi çalışır; dış servis (OSRM, Nominatim) kotasını korur. İstemci IP'si yalnızca güvenilen vekil sayısına göre `X-Forwarded-For` listesinin sağından okunur; istemcinin yazdığı değerlere güvenilmez (`modules/calculation.md` Bölüm 5 kural 13).

@@ -776,5 +776,71 @@
     }
   },
   "tollDeactivateUnsaved": "Kaydetmediğin değişiklikler kaybolur.",
-  "tollDeactivated": "Tarife pasif yapıldı"
+  "tollDeactivated": "Tarife pasif yapıldı",
+  "undo": "Geri al",
+  "notificationsTitle": "Bildirimler",
+  "notificationsUnread": "Bildirimler, {count} okunmamış",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationUnread": "Okunmamış",
+  "notificationsEmpty": "Yeni bildirimin yok",
+  "notificationsMarkAllRead": "Tümünü okundu işaretle",
+  "notificationDeleted": "Bildirim silindi",
+  "notificationUnknown": "Yeni bir bildirimin var",
+  "notificationPetrolIncrease": "Benzine zam geldi",
+  "notificationPetrolDecrease": "Benzinde indirim",
+  "notificationDieselIncrease": "Motorine zam geldi",
+  "notificationDieselDecrease": "Motorinde indirim",
+  "notificationLpgIncrease": "LPG'ye zam geldi",
+  "notificationLpgDecrease": "LPG'de indirim",
+  "notificationElectricIncrease": "Elektriğe zam geldi",
+  "notificationElectricDecrease": "Elektrikte indirim",
+  "notificationFuelBody": "Yeni fiyat {newPrice} (önceki {oldPrice}, {change})",
+  "@notificationFuelBody": {
+    "placeholders": {
+      "newPrice": {
+        "type": "String"
+      },
+      "oldPrice": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSuggestionApproved": "Araç önerin onaylandı",
+  "notificationSuggestionApprovedBody": "{vehicle} artık araç listesinde.",
+  "@notificationSuggestionApprovedBody": {
+    "placeholders": {
+      "vehicle": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSuggestionRejected": "Araç önerin reddedildi",
+  "timeJustNow": "az önce",
+  "timeMinutesAgo": "{minutes} dk önce",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "timeHoursAgo": "{hours} sa önce",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsFuelAlerts": "Yakıt fiyatı bildirimleri",
+  "settingsFuelAlertsHint": "Araçlarının kullandığı yakıtın fiyatı değişince bildirim al."
 }

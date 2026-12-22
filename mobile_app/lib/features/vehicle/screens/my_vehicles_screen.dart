@@ -8,6 +8,7 @@ import '../../../core/widgets/empty_view.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/providers/permission_provider.dart';
 import '../../auth/widgets/auth_form.dart';
+import '../../notification/widgets/notification_bell.dart';
 import '../models/user_vehicle.dart';
 import '../providers/selected_vehicle_provider.dart';
 import '../providers/user_vehicles_provider.dart';
@@ -90,6 +91,7 @@ class MyVehiclesScreen extends ConsumerWidget {
               tooltip: l10n.mySuggestions,
               onPressed: () => _open(context, const VehicleSuggestionScreen()),
             ),
+          const NotificationBell(),
         ],
       ),
       body: AsyncStateView(

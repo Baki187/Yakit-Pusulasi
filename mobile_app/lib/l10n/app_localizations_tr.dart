@@ -1393,4 +1393,90 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tollDeactivated => 'Tarife pasif yapıldı';
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String get notificationsTitle => 'Bildirimler';
+
+  @override
+  String notificationsUnread(String count) {
+    return 'Bildirimler, $count okunmamış';
+  }
+
+  @override
+  String get notificationUnread => 'Okunmamış';
+
+  @override
+  String get notificationsEmpty => 'Yeni bildirimin yok';
+
+  @override
+  String get notificationsMarkAllRead => 'Tümünü okundu işaretle';
+
+  @override
+  String get notificationDeleted => 'Bildirim silindi';
+
+  @override
+  String get notificationUnknown => 'Yeni bir bildirimin var';
+
+  @override
+  String get notificationPetrolIncrease => 'Benzine zam geldi';
+
+  @override
+  String get notificationPetrolDecrease => 'Benzinde indirim';
+
+  @override
+  String get notificationDieselIncrease => 'Motorine zam geldi';
+
+  @override
+  String get notificationDieselDecrease => 'Motorinde indirim';
+
+  @override
+  String get notificationLpgIncrease => 'LPG\'ye zam geldi';
+
+  @override
+  String get notificationLpgDecrease => 'LPG\'de indirim';
+
+  @override
+  String get notificationElectricIncrease => 'Elektriğe zam geldi';
+
+  @override
+  String get notificationElectricDecrease => 'Elektrikte indirim';
+
+  @override
+  String notificationFuelBody(String newPrice, String oldPrice, String change) {
+    return 'Yeni fiyat $newPrice (önceki $oldPrice, $change)';
+  }
+
+  @override
+  String get notificationSuggestionApproved => 'Araç önerin onaylandı';
+
+  @override
+  String notificationSuggestionApprovedBody(String vehicle) {
+    return '$vehicle artık araç listesinde.';
+  }
+
+  @override
+  String get notificationSuggestionRejected => 'Araç önerin reddedildi';
+
+  @override
+  String get timeJustNow => 'az önce';
+
+  @override
+  String timeMinutesAgo(String minutes) {
+    return '$minutes dk önce';
+  }
+
+  @override
+  String timeHoursAgo(String hours) {
+    return '$hours sa önce';
+  }
+
+  @override
+  String get settingsFuelAlerts => 'Yakıt fiyatı bildirimleri';
+
+  @override
+  String get settingsFuelAlertsHint =>
+      'Araçlarının kullandığı yakıtın fiyatı değişince bildirim al.';
 }

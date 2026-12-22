@@ -113,7 +113,7 @@ Durumlar `05` Bölüm 4'e göre: listelerde iskelet satırlar, boş durum metinl
 | `GET /api/vehicles/brands/{brandId}/models` | `CATALOG_READ` | — | 200 `CarModelResponseDto[]`; marka yoksa 404 |
 | `GET /api/vehicles/models/{modelId}/trims` | `CATALOG_READ` | — | 200 `TrimDetailResponseDto[]`; model yoksa 404 |
 | `GET /api/vehicles/trims/{trimId}` | `CATALOG_READ` | — | 200 `TrimDetailResponseDto` |
-| `GET /api/vehicles/search?q=` | `CATALOG_READ` | `q` 2–100 karakter | 200 `TrimSearchResultDto[]` (en çok 20) |
+| `GET /api/vehicles/search?q=` | `CATALOG_READ` | `q` 2–100 karakter; marka, model, "marka model" veya donanım adında geçer | 200 `TrimSearchResultDto[]` (en çok 20) |
 | `GET /api/me/vehicles` | `VEHICLE_OWN_MANAGE` | — | 200 `UserVehicleResponseDto[]` (ana araç önce, sonra eklenme sırası) |
 | `POST /api/me/vehicles` | `VEHICLE_OWN_MANAGE` | `UserVehicleRequestDto` | 201 |
 | `PUT /api/me/vehicles/{id}` | `VEHICLE_OWN_MANAGE` | `UserVehicleUpdateRequestDto` | 200 |

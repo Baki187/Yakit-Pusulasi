@@ -61,7 +61,7 @@ Diğer isteğe bağlı değişkenler (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_
    [Convert]::ToBase64String($b)
    ```
 
-4. Çalıştır. Flyway `V1`–`V13` migration'larını sırayla uygular.
+4. Çalıştır. Flyway `V1`–`V14` migration'larını sırayla uygular.
 
 > Anahtarı değiştirirsen eski erişim token'ları geçersiz olur.
 >
@@ -106,7 +106,7 @@ hatalı olduğunu söyler. E-posta başka bir hesapta kayıtlıysa hesap oluştu
 
 ## Bakım görevi
 
-Her gün 03:30'da (Türkiye saati) süresi dolan kayıtlı rotalar, geçersiz yenileme token'ları ve 12 aydan eski
+Her gün 03:30'da (Türkiye saati) süresi dolan kayıtlı rotalar, geçersiz yenileme token'ları, 90 günden eski bildirimler ve 12 aydan eski
 hesaplama istatistikleri silinir. Yayındaki sunucu o saatte uyuyor olabileceği için aynı iş dış bir
 zamanlayıcıyla da günde bir kez tetiklenir; tekrar çalışması zararsızdır:
 

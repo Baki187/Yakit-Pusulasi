@@ -29,7 +29,10 @@ import 'vehicle_suggestion_screen.dart';
 ///
 /// Kullanıcıda seçilen araç kaydedilir; misafirde yalnızca bellekte tutulur.
 class VehicleSelectionScreen extends ConsumerStatefulWidget {
-  const VehicleSelectionScreen({super.key});
+  /// Verilirse ekran bu aramanın sonuçlarıyla açılır.
+  final String? initialQuery;
+
+  const VehicleSelectionScreen({super.key, this.initialQuery});
 
   @override
   ConsumerState<VehicleSelectionScreen> createState() =>
@@ -39,6 +42,7 @@ class VehicleSelectionScreen extends ConsumerStatefulWidget {
 class _VehicleSelectionScreenState
     extends ConsumerState<VehicleSelectionScreen> {
   static const int _minQueryLength = 2;
+  static const int _maxQueryLength = 100;
   static const Duration _debounce = Duration(milliseconds: 400);
 
   final _searchController = TextEditingController();
@@ -55,6 +59,18 @@ class _VehicleSelectionScreenState
   bool _saving = false;
 
   bool get _atStart => _picked == null && _brand == null && _query.isEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    var query = widget.initialQuery?.trim() ?? '';
+    if (query.length > _maxQueryLength) {
+      query = query.substring(0, _maxQueryLength).trim();
+    }
+    if (query.length < _minQueryLength) return;
+    _searchController.text = query;
+    _query = query;
+  }
 
   @override
   void dispose() {
@@ -247,7 +263,7 @@ class _VehicleSelectionScreenState
         controller: _searchController,
         onChanged: _onSearchChanged,
         textInputAction: TextInputAction.search,
-        inputFormatters: [LengthLimitingTextInputFormatter(100)],
+        inputFormatters: [LengthLimitingTextInputFormatter(_maxQueryLength)],
         decoration: InputDecoration(
           hintText: l10n.vehicleSearchHint,
           helperText: length > 0 && length < _minQueryLength

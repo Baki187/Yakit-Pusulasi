@@ -1416,4 +1416,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tollDeactivated => 'Tariff deactivated';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String notificationsUnread(String count) {
+    return 'Notifications, $count unread';
+  }
+
+  @override
+  String get notificationUnread => 'Unread';
+
+  @override
+  String get notificationsEmpty => 'You have no new notifications';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all as read';
+
+  @override
+  String get notificationDeleted => 'Notification deleted';
+
+  @override
+  String get notificationUnknown => 'You have a new notification';
+
+  @override
+  String get notificationPetrolIncrease => 'Petrol price went up';
+
+  @override
+  String get notificationPetrolDecrease => 'Petrol price dropped';
+
+  @override
+  String get notificationDieselIncrease => 'Diesel price went up';
+
+  @override
+  String get notificationDieselDecrease => 'Diesel price dropped';
+
+  @override
+  String get notificationLpgIncrease => 'LPG price went up';
+
+  @override
+  String get notificationLpgDecrease => 'LPG price dropped';
+
+  @override
+  String get notificationElectricIncrease => 'Electricity price went up';
+
+  @override
+  String get notificationElectricDecrease => 'Electricity price dropped';
+
+  @override
+  String notificationFuelBody(String newPrice, String oldPrice, String change) {
+    return 'New price $newPrice (was $oldPrice, $change)';
+  }
+
+  @override
+  String get notificationSuggestionApproved =>
+      'Your vehicle suggestion was approved';
+
+  @override
+  String notificationSuggestionApprovedBody(String vehicle) {
+    return '$vehicle is now in the vehicle list.';
+  }
+
+  @override
+  String get notificationSuggestionRejected =>
+      'Your vehicle suggestion was rejected';
+
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String timeMinutesAgo(String minutes) {
+    return '$minutes min ago';
+  }
+
+  @override
+  String timeHoursAgo(String hours) {
+    return '$hours h ago';
+  }
+
+  @override
+  String get settingsFuelAlerts => 'Fuel price notifications';
+
+  @override
+  String get settingsFuelAlertsHint =>
+      'Get notified when the price of the fuel your vehicles use changes.';
 }

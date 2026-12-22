@@ -136,5 +136,6 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P13 | Mobil kayıtlı rotalar ve yakıt defteri (S12–S15) | Rotalar ve yakıt defteri (mobil) | P12 | FR-ROUTE-01..05, FR-LOG-01..05 | Doğrulandı (v2, K1–K9 geçti; 282 test) |
 | P14 | Backend geçiş ücretleri (V13) | Geçiş ücretleri (backend) | P12 | FR-TOLL-01..04, FR-CALC-05 | Doğrulandı (v2, K1–K8 geçti; 330 birim + 178 entegrasyon testi) |
 | P15 | Mobil geçiş ücretleri (S06 dökümü, S28) | Geçiş ücretleri (mobil) | P13, P14 | FR-TOLL-01..04, FR-CALC-05 | Doğrulandı (v2, K1–K9 geçti; 323 test) |
-| P16 | Bildirimler (V14, zil, S16, bildirim tercihi) | Bildirimler (backend ve mobil) | P11, P12, P15 | FR-NOTIF-01, FR-NOTIF-04, FR-NOTIF-05 | Taslak |
+| P16 | Bildirimler (V14, zil, S16, bildirim tercihi) | Bildirimler (backend ve mobil) | P11, P12, P15 | FR-NOTIF-01, FR-NOTIF-04, FR-NOTIF-05 | Doğrulandı (v2, K1–K10 geçti; 336 birim + 189 entegrasyon, 366 mobil test) |
+| P17 | Backend yönetim: istatistik, denetim kaydı, ayarlar (V15) | Yönetim (backend) | P05, P14, P16 | FR-ADMIN-01, FR-ADMIN-03..05 | Taslak |
 

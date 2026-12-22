@@ -6,6 +6,7 @@ import '../../../core/network/api_error_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../notification/widgets/notification_bell.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../providers/auth_controller.dart';
 import '../providers/permission_provider.dart';
@@ -63,7 +64,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final shortcuts = adminShortcutsFor(ref.watch(permissionProvider));
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabProfile)),
+      appBar: AppBar(
+        title: Text(l10n.tabProfile),
+        actions: const [NotificationBell()],
+      ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(

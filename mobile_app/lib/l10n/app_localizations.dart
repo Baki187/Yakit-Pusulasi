@@ -2554,6 +2554,156 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Tarife pasif yapıldı'**
   String get tollDeactivated;
+
+  /// No description provided for @undo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get undo;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsUnread.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler, {count} okunmamış'**
+  String notificationsUnread(String count);
+
+  /// No description provided for @notificationUnread.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okunmamış'**
+  String get notificationUnread;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bildirimin yok'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü okundu işaretle'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim silindi'**
+  String get notificationDeleted;
+
+  /// No description provided for @notificationUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bir bildirimin var'**
+  String get notificationUnknown;
+
+  /// No description provided for @notificationPetrolIncrease.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benzine zam geldi'**
+  String get notificationPetrolIncrease;
+
+  /// No description provided for @notificationPetrolDecrease.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benzinde indirim'**
+  String get notificationPetrolDecrease;
+
+  /// No description provided for @notificationDieselIncrease.
+  ///
+  /// In tr, this message translates to:
+  /// **'Motorine zam geldi'**
+  String get notificationDieselIncrease;
+
+  /// No description provided for @notificationDieselDecrease.
+  ///
+  /// In tr, this message translates to:
+  /// **'Motorinde indirim'**
+  String get notificationDieselDecrease;
+
+  /// No description provided for @notificationLpgIncrease.
+  ///
+  /// In tr, this message translates to:
+  /// **'LPG\'ye zam geldi'**
+  String get notificationLpgIncrease;
+
+  /// No description provided for @notificationLpgDecrease.
+  ///
+  /// In tr, this message translates to:
+  /// **'LPG\'de indirim'**
+  String get notificationLpgDecrease;
+
+  /// No description provided for @notificationElectricIncrease.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elektriğe zam geldi'**
+  String get notificationElectricIncrease;
+
+  /// No description provided for @notificationElectricDecrease.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elektrikte indirim'**
+  String get notificationElectricDecrease;
+
+  /// No description provided for @notificationFuelBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni fiyat {newPrice} (önceki {oldPrice}, {change})'**
+  String notificationFuelBody(String newPrice, String oldPrice, String change);
+
+  /// No description provided for @notificationSuggestionApproved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç önerin onaylandı'**
+  String get notificationSuggestionApproved;
+
+  /// No description provided for @notificationSuggestionApprovedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{vehicle} artık araç listesinde.'**
+  String notificationSuggestionApprovedBody(String vehicle);
+
+  /// No description provided for @notificationSuggestionRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç önerin reddedildi'**
+  String get notificationSuggestionRejected;
+
+  /// No description provided for @timeJustNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'az önce'**
+  String get timeJustNow;
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk önce'**
+  String timeMinutesAgo(String minutes);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} sa önce'**
+  String timeHoursAgo(String hours);
+
+  /// No description provided for @settingsFuelAlerts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt fiyatı bildirimleri'**
+  String get settingsFuelAlerts;
+
+  /// No description provided for @settingsFuelAlertsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araçlarının kullandığı yakıtın fiyatı değişince bildirim al.'**
+  String get settingsFuelAlertsHint;
 }
 
 class _AppLocalizationsDelegate

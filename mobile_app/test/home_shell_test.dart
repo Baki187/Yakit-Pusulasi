@@ -4,7 +4,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/core/navigation/home_shell.dart';
 import 'package:mobile_app/features/calculation/widgets/route_map.dart';
+import 'package:mobile_app/features/notification/providers/notification_providers.dart';
+import 'package:mobile_app/features/notification/widgets/notification_bell.dart';
 import 'helpers/auth_test_kit.dart';
+import 'helpers/calculation_test_kit.dart';
 import 'helpers/fake_http_adapter.dart';
 import 'helpers/route_fuel_log_test_kit.dart';
 import 'helpers/vehicle_test_kit.dart';
@@ -48,6 +51,104 @@ void main() {
     await _settle(tester);
     expect(_barLabels(tester), ['Hesapla', 'Fiyatlar', 'Hesap']);
     expect(find.byType(NavigationRail), findsNothing);
+  });
+
+  testWidgets('misafirde zil ve bildirim isteği yok', (tester) async {
+    final kit = AuthTestKit();
+    await kit.auth.continueAsGuest();
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    for (final tab in ['Fiyatlar', 'Hesap', 'Hesapla']) {
+      await tester.tap(find.widgetWithText(NavigationDestination, tab));
+      await _settle(tester);
+      expect(find.byIcon(Icons.notifications_outlined, skipOffstage: false),
+          findsNothing);
+    }
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+    expect(
+        kit.server.requests.where((r) => r.path.contains('notification')),
+        isEmpty);
+  });
+
+  testWidgets('zil beş sekmede de var, dokunma alanı 48 dp', (tester) async {
+    final kit = await _signedIn(tester);
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    for (final tab in _userTabs) {
+      await tester.tap(find.widgetWithText(NavigationDestination, tab));
+      await _settle(tester);
+      final bell = find.byType(NotificationBell);
+      expect(bell, findsOneWidget, reason: tab);
+      expect(tester.getSize(bell).shortestSide, greaterThanOrEqualTo(48));
+    }
+  });
+
+  testWidgets('Hesapla\'da zil haritanın sağ üstünde, kaynak gösterimini örtmez',
+      (tester) async {
+    final kit = await _signedIn(tester);
+    await kit.pump(tester, const HomeShell());
+    for (final size in const [Size(360, 640), Size(800, 360)]) {
+      AuthTestKit.setSize(tester, size);
+      await _settle(tester);
+      final map = tester.getRect(find.byType(RouteMap));
+      final bell = tester.getRect(find.byType(NotificationBell));
+      expect(map.contains(bell.topLeft), isTrue);
+      expect(map.right - bell.right, 8);
+      expect(bell.top - map.top, 8);
+      final attribution = tester.getRect(find.descendant(
+          of: find.byType(MapAttribution),
+          matching: find.byType(RichText)).first);
+      expect(bell.overlaps(attribution), isFalse);
+    }
+  });
+
+  testWidgets('okunmamış sayısı: girişte, sekme ve öne gelişte en sık 60 sn',
+      (tester) async {
+    const count = 'GET /api/me/notifications/unread-count';
+    var now = DateTime(2026, 12, 22, 10);
+    final kit = AuthTestKit(
+      tokens: oldTokens,
+      device: [
+        ...fakeDevice(),
+        notificationClockProvider.overrideWithValue(() => now),
+      ],
+    );
+    await tester.runAsync(kit.auth.bootstrap);
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    expect(kit.server.count(count), 1);
+
+    Future<void> openTab(String tab) async {
+      await tester.tap(find.widgetWithText(NavigationDestination, tab));
+      await _settle(tester);
+    }
+
+    Future<void> resume() async {
+      tester.binding
+          .handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+    }
+
+    now = now.add(const Duration(seconds: 59));
+    await openTab('Rotalar');
+    await resume();
+    expect(kit.server.count(count), 1);
+
+    now = now.add(const Duration(seconds: 1));
+    await openTab('Defter');
+    expect(kit.server.count(count), 2);
+
+    now = now.add(const Duration(seconds: 60));
+    await resume();
+    expect(kit.server.count(count), 3);
+
+    // Kendiliğinden istek atılmaz.
+    now = now.add(const Duration(hours: 1));
+    await tester.pump(const Duration(hours: 1));
+    expect(kit.server.count(count), 3);
   });
 
   testWidgets('kullanıcı sekmeleri', (tester) async {

@@ -11,6 +11,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/providers/permission_provider.dart';
 import '../../auth/widgets/auth_form.dart';
+import '../../notification/widgets/notification_bell.dart';
 import '../../vehicle/models/user_vehicle.dart';
 import '../../vehicle/providers/user_vehicles_provider.dart';
 import '../models/fuel_log.dart';
@@ -33,7 +34,10 @@ class FuelLogScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final selected = ref.watch(fuelLogVehicleProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.fuelLogTitle)),
+      appBar: AppBar(
+        title: Text(l10n.fuelLogTitle),
+        actions: const [NotificationBell()],
+      ),
       floatingActionButton: selected == null
           ? null
           : FloatingActionButton.extended(

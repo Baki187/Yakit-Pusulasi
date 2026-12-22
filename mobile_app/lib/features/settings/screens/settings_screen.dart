@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/network/api_error_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_mode_provider.dart';
@@ -9,6 +10,7 @@ import '../../auth/providers/auth_controller.dart';
 import '../../auth/providers/permission_provider.dart';
 import '../../auth/screens/delete_account_screen.dart';
 import '../../auth/widgets/auth_form.dart';
+import '../../notification/providers/notification_providers.dart';
 
 /// S19 Ayarlar.
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -82,6 +84,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             },
             onChanged: _setLanguage,
           ),
+          if (hasPermission(ref, AppPermission.notificationOwnRead)) ...[
+            const SizedBox(height: 16),
+            const _FuelPriceAlertsCard(),
+          ],
           if (auth is AuthSignedIn) ...[
             const SizedBox(height: 16),
             _ChoiceCard<String>(
@@ -116,6 +122,67 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Yakıt fiyatı bildirimleri anahtarı.
+class _FuelPriceAlertsCard extends ConsumerStatefulWidget {
+  const _FuelPriceAlertsCard();
+
+  @override
+  ConsumerState<_FuelPriceAlertsCard> createState() =>
+      _FuelPriceAlertsCardState();
+}
+
+class _FuelPriceAlertsCardState extends ConsumerState<_FuelPriceAlertsCard> {
+  bool _saving = false;
+
+  Future<void> _set(bool value) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(notificationPreferencesProvider.notifier)
+          .setFuelPriceAlerts(value);
+    } catch (e) {
+      if (mounted) showApiErrorSnackBar(context, e);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final preferences = ref.watch(notificationPreferencesProvider);
+    final value = preferences.valueOrNull?.fuelPriceAlerts;
+    final title = Text(l10n.settingsFuelAlerts);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: value != null
+          ? SwitchListTile(
+              title: title,
+              subtitle: Text(l10n.settingsFuelAlertsHint),
+              value: value,
+              onChanged: _set,
+            )
+          // Değer bilinmeden anahtar gösterilmez.
+          : preferences.hasError && !preferences.isLoading
+              ? ListTile(
+                  title: title,
+                  subtitle: Text(apiErrorText(l10n, preferences.error!)),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.refresh),
+                    tooltip: l10n.retry,
+                    onPressed: () =>
+                        ref.invalidate(notificationPreferencesProvider),
+                  ),
+                )
+              : ListTile(
+                  title: title,
+                  subtitle: Text(l10n.settingsFuelAlertsHint),
+                ),
     );
   }
 }

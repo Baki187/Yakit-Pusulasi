@@ -21,6 +21,7 @@ import com.yolhesaplayici.repository.TrimRepository;
 import com.yolhesaplayici.repository.UserRepository;
 import com.yolhesaplayici.repository.VehicleSuggestionRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -59,6 +60,7 @@ public class VehicleSuggestionService {
     private final TrimDataValidator trimDataValidator;
     private final AuditService auditService;
     private final VehicleMapper vehicleMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public VehicleSuggestionResponseDto submit(Long userId, VehicleSuggestionRequestDto request) {
@@ -105,14 +107,18 @@ public class VehicleSuggestionService {
         trimDataValidator.validate(request.trim());
 
         Brand brand = findOrCreateBrand(request.brandName().strip(), request.brandCountry());
+        CarModel model = findOrCreateModel(brand, request.modelName().strip());
         Trim trim = new Trim();
-        trim.setModel(findOrCreateModel(brand, request.modelName().strip()));
+        trim.setModel(model);
         trim.setDataSource("user");
         trim.setVerified(true);
         vehicleMapper.updateTrim(request.trim(), trim);
 
         suggestion.setApprovedTrimId(trimRepository.save(trim).getId());
-        return review(suggestion, reviewerId, APPROVED, request.adminNote(), "SUGGESTION_APPROVED");
+        AdminSuggestionDto result =
+                review(suggestion, reviewerId, APPROVED, request.adminNote(), "SUGGESTION_APPROVED");
+        publishReviewed(suggestion, brand.getName(), model.getName());
+        return result;
     }
 
     @Transactional
@@ -120,7 +126,21 @@ public class VehicleSuggestionService {
         if (request.adminNote() == null || request.adminNote().isBlank()) {
             throw new IllegalArgumentException("adminNote: ret için yönetici notu zorunludur");
         }
-        return review(findPendingForUpdate(id), reviewerId, REJECTED, request.adminNote(), "SUGGESTION_REJECTED");
+        VehicleSuggestion suggestion = findPendingForUpdate(id);
+        AdminSuggestionDto result =
+                review(suggestion, reviewerId, REJECTED, request.adminNote(), "SUGGESTION_REJECTED");
+        publishReviewed(suggestion, suggestion.getBrandName(), suggestion.getModelName());
+        return result;
+    }
+
+    /** Hesabı silinmiş kullanıcının önerisi olay üretmez. */
+    private void publishReviewed(VehicleSuggestion suggestion, String brandName, String modelName) {
+        if (suggestion.getUserId() == null) {
+            return;
+        }
+        eventPublisher.publishEvent(new SuggestionReviewedEvent(suggestion.getId(), suggestion.getUserId(),
+                APPROVED.equals(suggestion.getStatus()), brandName, modelName,
+                suggestion.getApprovedTrimId(), suggestion.getAdminNote()));
     }
 
     private AdminSuggestionDto review(VehicleSuggestion suggestion, Long reviewerId, String status, String adminNote,

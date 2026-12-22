@@ -407,7 +407,7 @@ Kısıt: `road_ref` ve `name_pattern`'den en az biri dolu olmalı (`CHECK`).
 | details | JSONB | | Parola, token, konum, mesaj içeriği **yazılmaz** |
 | created_at | TIMESTAMP | DEFAULT NOW() | |
 
-İndeksler: `idx_audit_logs_created_at`, `idx_audit_logs_actor`. Salt okunur; güncelleme/silme uç noktası yoktur.
+İndeksler: `idx_audit_logs_created_at`, `idx_audit_logs_actor`. Salt okunur; güncelleme/silme uç noktası yoktur. 12 aydan eski kayıtları günlük bakım görevi siler.
 
 **`app_settings` [Yeni]** — FR-ADMIN-05
 
@@ -419,7 +419,7 @@ Kısıt: `road_ref` ve `name_pattern`'den en az biri dolu olmalı (`CHECK`).
 | updated_at | TIMESTAMP | DEFAULT NOW() | |
 | updated_by | BIGINT | FK → users, ON DELETE SET NULL | |
 
-Başlangıç anahtarları: `max_vehicles_per_user` = 5, `max_route_stops` = 8, `fuel_price_max_age_days` = 7, `calculation_stats_retention_months` = 12 (anonim `route_calculations` kayıtları bu süreden sonra silinir).
+Değerler tam sayıdır; aralıklar `modules/admin.md` Bölüm 3'tedir. Başlangıç anahtarları: `max_vehicles_per_user` = 5, `max_route_stops` = 8, `fuel_price_max_age_days` = 7, `calculation_stats_retention_months` = 12 (anonim `route_calculations` kayıtları bu süreden sonra silinir).
 
 ### 4.9 İl bazlı fiyat (C katmanı)
 

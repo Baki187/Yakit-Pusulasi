@@ -74,7 +74,7 @@ Migration **V12** (`V12__saved_routes_and_fuel_logs.sql`, yakıt defteri tablosu
 8. **Bakım görevi** (`MaintenanceService.runCleanup()`, idempotent, tek transaction değil, her adım kendi
    transaction'ında): (a) süresi dolan kayıtlı rotalar; (b) süresi dolmuş veya 30 günden önce iptal edilmiş
    yenileme token'ları; (c) 90 günden eski bildirimler (`notification.md`); (d) 12 aydan eski `route_calculations` satırları (yönetim modülü bu süreyi
-   `app_settings`'ten okur). Sonuç: silinen satır sayıları. Tetikleyiciler: her gün 03:30 (`Europe/Istanbul`)
+   `app_settings`'ten okur); (e) 12 aydan eski denetim kayıtları (`admin.md`). Sonuç: silinen satır sayıları. Tetikleyiciler: her gün 03:30 (`Europe/Istanbul`)
    zamanlanmış görev ve `POST /api/internal/maintenance/cleanup` (sunucu uyuduğu için dış zamanlayıcı da çağırır).
 9. **Bakım uç noktası yetkisi:** `X-Maintenance-Token` başlığı `MAINTENANCE_TOKEN` ortam değişkeniyle sabit
    zamanlı karşılaştırılır. Değişken tanımsızsa uç nokta her istekte `401`. Token yalnızca bu yolda geçerlidir,

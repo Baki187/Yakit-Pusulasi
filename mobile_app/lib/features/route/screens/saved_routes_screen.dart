@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../notification/widgets/notification_bell.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../models/saved_route.dart';
 import '../providers/saved_routes_provider.dart';
@@ -65,7 +66,10 @@ class _SavedRoutesScreenState extends ConsumerState<SavedRoutesScreen> {
     final l10n = AppLocalizations.of(context);
     final provider = savedRoutesProvider(_query);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.routesTitle)),
+      appBar: AppBar(
+        title: Text(l10n.routesTitle),
+        actions: const [NotificationBell()],
+      ),
       body: SafeArea(
         child: Column(
           children: [

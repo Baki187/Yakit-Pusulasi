@@ -8,7 +8,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/** Bildirim modülünün yerine geçer: commit edilen fiyat değişikliği olaylarını toplar. */
+/** Commit edilen fiyat değişikliği olaylarını toplar. */
 @TestComponent
 class FuelPriceEventRecorder {
 

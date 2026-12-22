@@ -51,9 +51,10 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt. `V1`–
 | Toplu yazım | Fiyat bildirimi tek `INSERT … SELECT DISTINCT` sorgusudur; kullanıcılar belleğe yüklenmez |
 | Tercih satırı | Kayıt sırasında oluşturulmaz; satır yoksa varsayılan `true`. `PUT` satırı oluşturur veya günceller |
 | Bakım sonucu | `MaintenanceResultDto`'ya `deletedNotifications` eklenir |
-| Zilin yeri | S04'te uygulama çubuğu eklenmez; zil harita üstünde sağ üst köşede, mevcut harita düğmeleriyle aynı biçimde durur ve hiçbir düğmeyi örtmez. Diğer dört sekmede uygulama çubuğunun eylemidir |
+| Zilin yeri | S04'te uygulama çubuğu eklenmez; zil harita üstünde sağ üst köşede yuvarlak zeminle durur; harita kaynak gösterimini örtmez. Diğer dört sekmede uygulama çubuğunun eylemidir |
 | Silme akışı | Öğe listeden hemen kalkar; süre dolunca veya ekrandan çıkınca `DELETE` gider. İstek başarısız olursa öğe geri gelir ve snackbar gösterilir |
 | Yönlendirme | Onaylanan öneride S07, arama alanı marka ve model adıyla dolu açılır |
+| Katalog araması | `TrimRepository` araması "marka model" birleşimini de eşler (ör. "Ford Focus") |
 | Yüzde | İstemcide `(yeni − eski) / eski × 100`, 1 ondalık; yalnızca gösterim |
 
 ### 3.3 YAPMA listesi
@@ -74,7 +75,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt. `V1`–
 
 3. **[AJAN] Okuma ve tercih**: `NotificationService`, DTO'lar, mapper, iki controller (`notification.md` Bölüm 6); her metot `@PreAuthorize`.
 
-4. **[AJAN] Bakım görevi**: 90 günden eski bildirimlerin silinmesi ve `deletedNotifications`.
+4. **[AJAN] Bakım görevi**: 90 günden eski bildirimlerin silinmesi ve `deletedNotifications`. `backend/README.md` migration aralığı ve bakım bölümü güncellenir.
 
 5. **[AJAN] Backend testleri**: `notification.md` Bölüm 10 birim listesi ve `it/NotificationIT` (N1–N9). Mevcut testler geçmeye devam eder.
 
@@ -120,4 +121,5 @@ K3 ve K4 için veritabanı veya parola yoksa "çalıştırılmadı" yaz.
 
 ## Sürüm notları
 
+- v2 (2026-12-22): zil biçimi, katalog araması ve `backend/README.md` güncellemesi netleştirildi.
 - v1 (2026-12-22): ilk yazım.

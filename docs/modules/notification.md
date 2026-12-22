@@ -57,7 +57,7 @@ geçerlidir (`fuel_price_alerts = true`).
 
 | Ekran | Dosya | Rol | Davranış |
 |---|---|---|---|
-| Zil | `notification_bell.dart` | U | Beş ana sekmede (`NOTIFICATION_OWN_READ`): uygulama çubuğunda; S04'te harita üstünde, sağ üstte. Okunmamış sayısı rozetle, 9'dan fazlaysa "9+". Ekran okuyucu etiketi "Bildirimler, 3 okunmamış" |
+| Zil | `notification_bell.dart` | U | Beş ana sekmede (`NOTIFICATION_OWN_READ`): uygulama çubuğunda; S04'te harita üstünde, sağ üstte, yuvarlak zeminle. Okunmamış sayısı rozetle, 9'dan fazlaysa "9+". Ekran okuyucu etiketi "Bildirimler, 3 okunmamış" |
 | S16 Bildirimler | `notifications_screen.dart` | U | Yeniden eskiye liste; tür simgesi, başlık, açıklama, göreli zaman, okunmamış işareti (nokta ve kalın başlık). Dokununca okundu olur ve hedefe gider: fiyat → S11, onaylanan öneri → S07 (araç adıyla arama), reddedilen öneri → S10. Kaydırınca siler ("Geri al" snackbar'ı; süre dolunca silme isteği gider). Üstte "Tümünü okundu işaretle". Sayfalı, aşağı çekerek yenileme. Boş: "Yeni bildirimin yok" |
 | S19 eklemesi | `settings_screen.dart` | U | "Yakıt fiyatı bildirimleri" anahtarı ve açıklaması |
 
@@ -80,7 +80,7 @@ anahtarıdır.
    Kullanıcı başına, olay başına tek bildirim (aynı yakıtta birden fazla aracı olsa da). Kayıt tek toplu
    `INSERT … SELECT` ile yapılır.
 2. **Öneri bildirimi:** öneri onaylanınca veya reddedilince `SuggestionReviewedEvent` yayınlanır; işlem tamamlandıktan
-   sonra öneri sahibine bildirim yazılır. Hesabı silinmiş kullanıcının önerisi bildirim üretmez. Bu bildirimler
+   sonra öneri sahibine bildirim yazılır. Onayda katalogdaki, rette öneride yazılan marka ve model adı kullanılır. Hesabı silinmiş kullanıcının önerisi bildirim üretmez. Bu bildirimler
    tercihe bağlı değildir.
 3. **Hata yalıtımı:** bildirim kendi işleminde yazılır; hata fiyat güncellemesini veya öneri incelemesini geri almaz,
    yalnızca `WARN` olarak loglanır (kullanıcı bilgisi olmadan).
@@ -162,6 +162,7 @@ yok, dokununca okundu ve yönlendirme, silmede geri alma, tercih anahtarı ve ha
 `07-coding-standards.md` geçerlidir. Bu modüle özgü kararlar:
 
 1. Bildirim üreten modüller bu modüle doğrudan bağlı değildir; yalnızca olay yayınlar.
-2. Dinleyiciler `@TransactionalEventListener(phase = AFTER_COMMIT)` ve `@Transactional(propagation = REQUIRES_NEW)` ile çalışır.
+2. Dinleyiciler `@TransactionalEventListener(phase = AFTER_COMMIT)` ile çalışır ve kaydı `TransactionTemplate` (`REQUIRES_NEW`) içinde
+   yazar; böylece commit anındaki hata da yakalanır.
 3. `payload` tipli sınıfla eşlenir; `Map` kullanılmaz.
 4. Veritabanında ve API'de bildirim metni bulunmaz.

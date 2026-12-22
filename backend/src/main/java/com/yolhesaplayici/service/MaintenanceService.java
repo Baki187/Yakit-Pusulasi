@@ -1,6 +1,7 @@
 package com.yolhesaplayici.service;
 
 import com.yolhesaplayici.dto.MaintenanceResultDto;
+import com.yolhesaplayici.repository.NotificationRepository;
 import com.yolhesaplayici.repository.RefreshTokenRepository;
 import com.yolhesaplayici.repository.RouteCalculationRepository;
 import com.yolhesaplayici.repository.SavedRouteRepository;
@@ -19,15 +20,17 @@ import java.time.LocalDateTime;
 public class MaintenanceService {
 
     private static final int REVOKED_TOKEN_RETENTION_DAYS = 30;
+    private static final int NOTIFICATION_RETENTION_DAYS = 90;
     private static final int CALCULATION_RETENTION_MONTHS = 12;
 
     private final SavedRouteRepository savedRouteRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final NotificationRepository notificationRepository;
     private final RouteCalculationRepository routeCalculationRepository;
     private final Clock clock;
 
     /**
-     * Süresi dolan rotaları, geçersiz yenileme token'larını ve eski hesaplama istatistiklerini siler.
+     * Süresi dolan rotaları, geçersiz yenileme token'larını, eski bildirimleri ve eski hesaplama istatistiklerini siler.
      * Her silme kendi işleminde (transaction) yapılır: sonraki adımın hatası öncekini geri almaz.
      */
     @Scheduled(cron = "0 30 3 * * *", zone = "Europe/Istanbul")
@@ -35,9 +38,11 @@ public class MaintenanceService {
         LocalDateTime now = LocalDateTime.now(clock);
         int routes = savedRouteRepository.deleteExpired(now);
         int tokens = refreshTokenRepository.deleteStale(now, now.minusDays(REVOKED_TOKEN_RETENTION_DAYS));
+        int notifications = notificationRepository.deleteCreatedBefore(now.minusDays(NOTIFICATION_RETENTION_DAYS));
         int calculations = routeCalculationRepository.deleteCreatedBefore(
                 now.minusMonths(CALCULATION_RETENTION_MONTHS));
-        log.info("Bakım tamamlandı: {} rota, {} yenileme token'ı, {} istatistik silindi", routes, tokens, calculations);
-        return new MaintenanceResultDto(routes, tokens, calculations, now);
+        log.info("Bakım tamamlandı: {} rota, {} yenileme token'ı, {} bildirim, {} istatistik silindi",
+                routes, tokens, notifications, calculations);
+        return new MaintenanceResultDto(routes, tokens, notifications, calculations, now);
     }
 }

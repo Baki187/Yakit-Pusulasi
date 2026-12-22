@@ -9,6 +9,7 @@ import '../../features/auth/screens/profile_screen.dart';
 import '../../features/calculation/screens/calculate_screen.dart';
 import '../../features/fuel/screens/fuel_prices_screen.dart';
 import '../../features/fuel_log/screens/fuel_log_screen.dart';
+import '../../features/notification/providers/notification_providers.dart';
 import '../../features/route/screens/saved_routes_screen.dart';
 import '../../features/vehicle/screens/my_vehicles_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -114,6 +115,23 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// En az bir kez açılan sekmeler.
   final Set<HomeTab> _opened = {};
 
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _refreshUnread);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _refreshUnread() =>
+      ref.read(unreadCountProvider.notifier).refreshIfStale();
+
   void _selectTab(HomeTab tab) =>
       ref.read(homeTabProvider.notifier).state = tab;
 
@@ -159,6 +177,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           definition,
     ];
     final selected = ref.watch(homeTabProvider);
+    ref.listen(homeTabProvider, (_, __) => _refreshUnread());
     // Seçili sekme artık görünmüyorsa ilk sekmeye düşülür.
     final found = tabs.indexWhere((t) => t.tab == selected);
     final index = found < 0 ? 0 : found;

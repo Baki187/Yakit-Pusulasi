@@ -25,6 +25,7 @@ const userPermissions = [
   'SUGGESTION_CREATE',
   'ROUTE_OWN_MANAGE',
   'FUEL_LOG_OWN_MANAGE',
+  'NOTIFICATION_OWN_READ',
 ];
 
 Map<String, Object> authJson(String access, String refresh) =>
@@ -56,6 +57,9 @@ ResponseBody happyServer(RequestOptions o) => switch (o.path) {
       '/api/auth/logout' => jsonResponse(204),
       '/api/me' when o.method == 'DELETE' => jsonResponse(204),
       '/api/me' || '/api/me/settings' => jsonResponse(200, meJson()),
+      '/api/me/notifications/unread-count' => jsonResponse(200, {'count': 0}),
+      '/api/me/notification-preferences' =>
+        jsonResponse(200, {'fuelPriceAlerts': true}),
       _ => jsonResponse(200, const <Object>[]),
     };
 

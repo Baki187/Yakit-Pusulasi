@@ -228,7 +228,8 @@ void main() {
           .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
           .groupValue;
 
-      kit.server.handler = networkError;
+      kit.server.handler = (o) =>
+          o.path == '/api/me/settings' ? networkError(o) : happyServer(o);
       await tester.scrollUntilVisible(find.text('Sınırsız'), 200);
       await tester.ensureVisible(find.text('Sınırsız'));
       await tester.pumpAndSettle();

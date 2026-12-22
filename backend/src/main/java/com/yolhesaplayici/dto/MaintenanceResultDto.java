@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 public record MaintenanceResultDto(
     int deletedRoutes,
     int deletedRefreshTokens,
+    int deletedNotifications,
     int deletedCalculations,
     LocalDateTime ranAt
 ) {}

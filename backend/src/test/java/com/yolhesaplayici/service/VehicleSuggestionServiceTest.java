@@ -23,6 +23,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -55,6 +56,8 @@ class VehicleSuggestionServiceTest {
     private UserRepository userRepository;
     @Mock
     private AuditService auditService;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     private VehicleSuggestionService service;
 
@@ -62,7 +65,7 @@ class VehicleSuggestionServiceTest {
     void setUp() {
         service = new VehicleSuggestionService(suggestionRepository, brandRepository, carModelRepository,
                 trimRepository, userRepository, new TrimDataValidator(), auditService,
-                Mappers.getMapper(VehicleMapper.class));
+                Mappers.getMapper(VehicleMapper.class), eventPublisher);
     }
 
     @Test
@@ -97,7 +100,7 @@ class VehicleSuggestionServiceTest {
                 () -> service.approve(REVIEWER_ID, SUGGESTION_ID, approveRequest("petrol")));
         assertThrows(SuggestionAlreadyReviewedException.class,
                 () -> service.reject(REVIEWER_ID, SUGGESTION_ID, new RejectSuggestionRequestDto("Not")));
-        verifyNoInteractions(brandRepository, carModelRepository, trimRepository, auditService);
+        verifyNoInteractions(brandRepository, carModelRepository, trimRepository, auditService, eventPublisher);
     }
 
     @ParameterizedTest
@@ -121,6 +124,19 @@ class VehicleSuggestionServiceTest {
         assertEquals(REVIEWER_ID, suggestion.getReviewedBy());
         assertNotNull(suggestion.getReviewedAt());
         verify(auditService).record("SUGGESTION_REJECTED", REVIEWER_ID, USER_ID);
+        verify(eventPublisher).publishEvent(new SuggestionReviewedEvent(
+                SUGGESTION_ID, USER_ID, false, "Togg", "T10X", null, "Katalogda var"));
+    }
+
+    @Test
+    void suggestionOfDeletedAccountPublishesNoEvent() {
+        VehicleSuggestion suggestion = suggestion("pending");
+        suggestion.setUserId(null);
+        when(suggestionRepository.findByIdForUpdate(SUGGESTION_ID)).thenReturn(Optional.of(suggestion));
+
+        service.reject(REVIEWER_ID, SUGGESTION_ID, new RejectSuggestionRequestDto("Katalogda var"));
+
+        verifyNoInteractions(eventPublisher);
     }
 
     @Test
@@ -132,7 +148,7 @@ class VehicleSuggestionServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> service.approve(REVIEWER_ID, SUGGESTION_ID, approveRequest("electric")));
         assertEquals("pending", suggestion.getStatus());
-        verifyNoInteractions(brandRepository, carModelRepository, trimRepository, auditService);
+        verifyNoInteractions(brandRepository, carModelRepository, trimRepository, auditService, eventPublisher);
     }
 
     @Test
@@ -154,6 +170,8 @@ class VehicleSuggestionServiceTest {
         VehicleSuggestion suggestion = new VehicleSuggestion();
         suggestion.setId(SUGGESTION_ID);
         suggestion.setUserId(USER_ID);
+        suggestion.setBrandName("Togg");
+        suggestion.setModelName("T10X");
         suggestion.setStatus(status);
         return suggestion;
     }

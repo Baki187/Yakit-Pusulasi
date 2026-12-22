@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/widgets/auth_form.dart';
+import '../../notification/widgets/notification_bell.dart';
 import '../models/geo_point.dart';
 import '../models/trip_form.dart';
 import '../providers/calculation_provider.dart';
@@ -147,11 +148,22 @@ class _CalculateScreenState extends ConsumerState<CalculateScreen> {
     final calculation = ref.watch(calculationProvider);
     final wide = MediaQuery.sizeOf(context).width >= _wideBreakpoint;
 
-    final map = RouteMap(
-      key: _mapKey,
-      trip: trip,
-      legs: calculation.result?.legs ?? const [],
-      onLongPress: _onMapLongPress,
+    final map = Stack(
+      children: [
+        Positioned.fill(
+          child: RouteMap(
+            key: _mapKey,
+            trip: trip,
+            legs: calculation.result?.legs ?? const [],
+            onLongPress: _onMapLongPress,
+          ),
+        ),
+        const Positioned(
+          top: 8,
+          right: 8,
+          child: NotificationBell(onMap: true),
+        ),
+      ],
     );
     final form = KeyedSubtree(key: _formKey, child: _formPanel(l10n));
     return Scaffold(

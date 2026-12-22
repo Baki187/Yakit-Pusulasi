@@ -21,6 +21,7 @@ public interface TrimRepository extends JpaRepository<Trim, Long> {
             FROM Trim t JOIN t.model m JOIN m.brand b
             WHERE LOWER(b.name) LIKE LOWER(CONCAT('%', :q, '%')) ESCAPE '!'
                OR LOWER(m.name) LIKE LOWER(CONCAT('%', :q, '%')) ESCAPE '!'
+               OR LOWER(CONCAT(b.name, ' ', m.name)) LIKE LOWER(CONCAT('%', :q, '%')) ESCAPE '!'
                OR LOWER(t.trimName) LIKE LOWER(CONCAT('%', :q, '%')) ESCAPE '!'
             ORDER BY b.name, m.name, t.year DESC, t.trimName, t.id
             """)

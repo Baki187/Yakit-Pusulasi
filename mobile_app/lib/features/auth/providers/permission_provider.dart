@@ -11,6 +11,7 @@ class AppPermission {
   static const String vehicleOwnManage = 'VEHICLE_OWN_MANAGE';
   static const String routeOwnManage = 'ROUTE_OWN_MANAGE';
   static const String fuelLogOwnManage = 'FUEL_LOG_OWN_MANAGE';
+  static const String notificationOwnRead = 'NOTIFICATION_OWN_READ';
   static const String suggestionCreate = 'SUGGESTION_CREATE';
   static const String suggestionReview = 'SUGGESTION_REVIEW';
   static const String catalogManage = 'CATALOG_MANAGE';
