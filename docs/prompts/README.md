@@ -130,6 +130,6 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P11 | Yakıt fiyatı modülü (V11, S11, S27, misafir özel fiyat, zaman aşımı, harita kaynak gösterimi) | Yakıt fiyatı (backend ve mobil) | P09, P10 | FR-FUEL-01..04, FR-FUEL-06 | Doğrulandı (v1, K1–K11 geçti; 267 birim + 141 entegrasyon + 212 mobil test) |
 | P12 | Backend kayıtlı rotalar, yakıt defteri ve bakım görevi (V12) | Rotalar ve yakıt defteri (backend) | P11 | FR-ROUTE-01..05, FR-LOG-01..05 | Doğrulandı (v2, K1–K8 geçti; 307 birim + 169 entegrasyon testi) |
 | P13 | Mobil kayıtlı rotalar ve yakıt defteri (S12–S15) | Rotalar ve yakıt defteri (mobil) | P12 | FR-ROUTE-01..05, FR-LOG-01..05 | Doğrulandı (v2, K1–K9 geçti; 282 test) |
-| P14 | Backend geçiş ücretleri (V13) | Geçiş ücretleri (backend) | P12 | FR-TOLL-01..04, FR-CALC-05 | Taslak |
-| P15 | Mobil geçiş ücretleri (S06 dökümü, S28) | Geçiş ücretleri (mobil) | P13, P14 | FR-TOLL-01..04, FR-CALC-05 | Planlandı |
+| P14 | Backend geçiş ücretleri (V13) | Geçiş ücretleri (backend) | P12 | FR-TOLL-01..04, FR-CALC-05 | Doğrulandı (v2, K1–K8 geçti; 330 birim + 178 entegrasyon testi) |
+| P15 | Mobil geçiş ücretleri (S06 dökümü, S28) | Geçiş ücretleri (mobil) | P13, P14 | FR-TOLL-01..04, FR-CALC-05 | Taslak |
 

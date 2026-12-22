@@ -164,7 +164,7 @@ Eski `/api/users/{userId}/vehicles` yolu kaldırılır; kullanıcı kimliği art
 | `GET /api/admin/suggestions`, `PUT /api/admin/suggestions/{id}/approve`, `/reject` | `SUGGESTION_REVIEW` |
 | `POST/PUT/DELETE /api/admin/catalog/**` (marka, model, donanım) | `CATALOG_MANAGE` |
 | `PUT /api/admin/fuel/prices`, `POST /api/admin/fuel/prices/sync` | `FUEL_PRICE_UPDATE` |
-| `POST/PUT/DELETE /api/admin/tolls/**` | `TOLL_EDIT` |
+| `GET /api/admin/tolls`, `POST/PUT/DELETE /api/admin/tolls/**` | `TOLL_EDIT` |
 | `GET /api/admin/users`, `GET /api/admin/users/{id}` | `USER_VIEW` |
 | `PUT /api/admin/users/{id}/block`, `/unblock` | `USER_BLOCK` |
 | `GET /api/admin/stats` | `STATS_VIEW` |

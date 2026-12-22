@@ -9,5 +9,11 @@ public record RoutingResult(
     List<Step> steps,
     List<double[]> geometry
 ) {
-    public record Step(double distanceMeters, double durationSeconds) {}
+    /**
+     * @param name     yol adı; olmayabilir
+     * @param ref      yol kodları, ör. {@code O-4;E80}; olmayabilir
+     * @param geometry adımın çizgisi; yanıtta yoksa null
+     */
+    public record Step(double distanceMeters, double durationSeconds, String name, String ref,
+                       List<double[]> geometry) {}
 }

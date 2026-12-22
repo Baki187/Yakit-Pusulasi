@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yolhesaplayici.security.JwtService;
 import com.yolhesaplayici.security.PermissionCache;
 import com.yolhesaplayici.service.ExternalCallThrottle;
+import com.yolhesaplayici.service.TollTariffCache;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -85,6 +86,8 @@ abstract class AbstractIntegrationTest {
     @Autowired
     CacheManager cacheManager;
     @Autowired
+    TollTariffCache tollTariffCache;
+    @Autowired
     FuelPriceEventRecorder fuelPriceEvents;
 
     @Value("${jwt.secret}")
@@ -128,6 +131,7 @@ abstract class AbstractIntegrationTest {
         fuelPriceEvents.clear();
         jdbcTemplate.update("DELETE FROM brands WHERE name LIKE ?", TEST_BRAND_PREFIX + "%");
         permissionCache.evictAll();
+        tollTariffCache.evict(); // users ile birlikte geçiş tarifeleri de boşalır
     }
 
     @BeforeEach

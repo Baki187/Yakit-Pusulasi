@@ -225,6 +225,14 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void tollNameExistsReturns409() throws Exception {
+        mockMvc.perform(get("/toll-name-exists"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("TOLL_NAME_EXISTS"))
+                .andExpect(jsonPath("$.message").value("Bu adla bir tarife zaten var."));
+    }
+
+    @Test
     void routeNameExistsReturns409() throws Exception {
         mockMvc.perform(get("/route-name-exists"))
                 .andExpect(status().isConflict())
@@ -435,6 +443,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/catalog-in-use")
         void catalogInUse() {
             throw new CatalogInUseException();
+        }
+
+        @GetMapping("/toll-name-exists")
+        void tollNameExists() {
+            throw new TollNameExistsException();
         }
 
         @GetMapping("/route-name-exists")

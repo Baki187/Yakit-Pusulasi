@@ -61,7 +61,7 @@ Diğer isteğe bağlı değişkenler (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_
    [Convert]::ToBase64String($b)
    ```
 
-4. Çalıştır. Flyway `V1`–`V12` migration'larını sırayla uygular.
+4. Çalıştır. Flyway `V1`–`V13` migration'larını sırayla uygular.
 
 > Anahtarı değiştirirsen eski erişim token'ları geçersiz olur.
 >

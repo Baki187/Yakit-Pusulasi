@@ -51,7 +51,7 @@ public class RoutingService {
 
     private record OsrmLeg(List<OsrmStep> steps) {}
 
-    private record OsrmStep(double distance, double duration) {}
+    private record OsrmStep(double distance, double duration, String name, String ref, OsrmGeometry geometry) {}
 
     /** Noktalardan verilen sırayla geçen tek rota. */
     public RoutingResult route(List<GeoPointDto> points) {
@@ -66,7 +66,8 @@ public class RoutingService {
         List<RoutingResult.Step> steps = route.legs().stream()
                 .filter(leg -> leg.steps() != null)
                 .flatMap(leg -> leg.steps().stream())
-                .map(step -> new RoutingResult.Step(step.distance(), step.duration()))
+                .map(step -> new RoutingResult.Step(step.distance(), step.duration(), step.name(), step.ref(),
+                        step.geometry() == null ? null : step.geometry().coordinates()))
                 .toList();
         return new RoutingResult(route.distance(), route.duration(), steps, route.geometry().coordinates());
     }

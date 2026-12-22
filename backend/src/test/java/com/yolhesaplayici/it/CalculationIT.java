@@ -49,7 +49,7 @@ class CalculationIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.durationMin").value(78.0))
                 .andExpect(jsonPath("$.tolls.length()").value(0))
                 .andExpect(jsonPath("$.tollCostTl").value(0.0))
-                .andExpect(jsonPath("$.tollsIncluded").value(false))
+                .andExpect(jsonPath("$.tollsIncluded").value(true))
                 .andExpect(jsonPath("$.passengerCount").value(1))
                 .andExpect(jsonPath("$.fuel.unit").value("L"))
                 .andExpect(jsonPath("$.fuel.priceSource").value("national"))

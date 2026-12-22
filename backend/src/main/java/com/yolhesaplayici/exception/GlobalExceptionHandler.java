@@ -60,6 +60,11 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "CATALOG_IN_USE", ex.getMessage());
     }
 
+    @ExceptionHandler(TollNameExistsException.class)
+    public ResponseEntity<ApiErrorDto> handleTollNameExists(TollNameExistsException ex) {
+        return error(HttpStatus.CONFLICT, "TOLL_NAME_EXISTS", ex.getMessage());
+    }
+
     @ExceptionHandler(RouteNameExistsException.class)
     public ResponseEntity<ApiErrorDto> handleRouteNameExists(RouteNameExistsException ex) {
         return error(HttpStatus.CONFLICT, "ROUTE_NAME_EXISTS", ex.getMessage());

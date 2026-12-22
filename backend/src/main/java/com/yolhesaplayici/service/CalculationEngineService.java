@@ -6,6 +6,7 @@ import com.yolhesaplayici.dto.RouteCostRequestDto;
 import com.yolhesaplayici.dto.RouteCostResponseDto;
 import com.yolhesaplayici.dto.RouteLegDto;
 import com.yolhesaplayici.dto.RouteVehicleSummaryDto;
+import com.yolhesaplayici.dto.TollItemDto;
 import com.yolhesaplayici.dto.VehicleInputDto;
 import com.yolhesaplayici.entity.FuelPrice;
 import com.yolhesaplayici.entity.RouteCalculation;
@@ -21,6 +22,7 @@ import com.yolhesaplayici.service.FuelCostCalculator.FuelPlan;
 import com.yolhesaplayici.service.FuelCostCalculator.LegFuel;
 import com.yolhesaplayici.service.FuelCostCalculator.PhevElectric;
 import com.yolhesaplayici.service.RoadSplitter.RoadSplit;
+import com.yolhesaplayici.service.TollCalculator.LegTolls;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
@@ -32,7 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-/** Rota maliyeti hesaplamasını yürütür: doğrulama → araç → fiyat → rota → bacaklar → toplamlar → istatistik. */
+/** Rota maliyeti hesaplamasını yürütür: doğrulama → araç → fiyat → rota → bacaklar → geçiş ücretleri → toplamlar → istatistik. */
 @Service
 @RequiredArgsConstructor
 public class CalculationEngineService {
@@ -41,13 +43,10 @@ public class CalculationEngineService {
 
     private static final int SCALE = 2;
     private static final double MIN_POINT_DISTANCE_METERS = 50;
-    private static final double EARTH_RADIUS_METERS = 6_371_000;
     private static final String VEHICLE_OWN_MANAGE = "VEHICLE_OWN_MANAGE";
     private static final String ELECTRIC = "electric";
     private static final String PETROL = "petrol";
     private static final String PHEV = "phev";
-    /** Geçiş ücreti modülü gelene kadar 0 ve "dahil değil" */
-    private static final BigDecimal NO_TOLL = BigDecimal.ZERO.setScale(SCALE);
 
     private final TrimRepository trimRepository;
     private final FuelPriceRepository fuelPriceRepository;
@@ -59,6 +58,7 @@ public class CalculationEngineService {
     private final RoadSplitter roadSplitter;
     private final FuelCostCalculator fuelCostCalculator;
     private final Co2Estimator co2Estimator;
+    private final TollCalculator tollCalculator;
     private final CalculationStatsService calculationStatsService;
 
     /** Hesaplamaya giren araç; {@code userVehicleId} donanımla hesaplamada null. */
@@ -92,11 +92,14 @@ public class CalculationEngineService {
         List<RoadSplit> splits = routes.stream().map(route -> roadSplitter.split(route.steps())).toList();
         List<LegFuel> fuels = fuelCostCalculator.calculate(toFuelPlan(vehicle, prices), splits);
         List<RouteLegDto> legs = new ArrayList<>();
+        List<LegTolls> tolls = new ArrayList<>();
         for (int i = 0; i < routes.size(); i++) {
-            legs.add(toLeg(i == 0 ? "OUTBOUND" : "RETURN", routes.get(i), splits.get(i), fuels.get(i)));
+            String direction = i == 0 ? "OUTBOUND" : "RETURN";
+            legs.add(toLeg(direction, routes.get(i), splits.get(i), fuels.get(i)));
+            tolls.add(tollCalculator.calculate(direction, routes.get(i)));
         }
 
-        RouteCostResponseDto response = toResponse(request, vehicle, prices, legs);
+        RouteCostResponseDto response = toResponse(request, vehicle, prices, legs, tolls);
         calculationStatsService.record(toStats(request, response, user));
         return response;
     }
@@ -113,20 +116,12 @@ public class CalculationEngineService {
 
     private static void requireDistinctPoints(List<GeoPointDto> points) {
         for (int i = 1; i < points.size(); i++) {
-            if (distanceMeters(points.get(i - 1), points.get(i)) < MIN_POINT_DISTANCE_METERS) {
+            GeoPointDto a = points.get(i - 1);
+            GeoPointDto b = points.get(i);
+            if (GeoMath.distanceMeters(a.lat(), a.lon(), b.lat(), b.lon()) < MIN_POINT_DISTANCE_METERS) {
                 throw new IllegalArgumentException("Art arda gelen iki nokta aynı olamaz");
             }
         }
-    }
-
-    /** Kuş uçuşu uzaklık (haversine) */
-    private static double distanceMeters(GeoPointDto a, GeoPointDto b) {
-        double latA = Math.toRadians(a.lat());
-        double latB = Math.toRadians(b.lat());
-        double sinLat = Math.sin((latB - latA) / 2);
-        double sinLon = Math.sin(Math.toRadians(b.lon() - a.lon()) / 2);
-        double h = sinLat * sinLat + Math.cos(latA) * Math.cos(latB) * sinLon * sinLon;
-        return 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(h)));
     }
 
     // ---- araç ve fiyat ----
@@ -195,12 +190,14 @@ public class CalculationEngineService {
 
     /** Toplamlar yuvarlanmış bacak değerlerinden alınır; ekranda satırların toplamı genel toplamı verir. */
     private RouteCostResponseDto toResponse(RouteCostRequestDto request, TripVehicle vehicle, TripPrices prices,
-                                            List<RouteLegDto> legs) {
+                                            List<RouteLegDto> legs, List<LegTolls> legTolls) {
         boolean phevElectric = vehicle.isPhevElectric();
         BigDecimal amount = sum(legs, RouteLegDto::fuelAmount);
         BigDecimal petrolL = phevElectric ? sum(legs, RouteLegDto::petrolL) : null;
         BigDecimal fuelCost = sum(legs, RouteLegDto::fuelCostTl);
-        BigDecimal totalCost = fuelCost.add(NO_TOLL);
+        List<TollItemDto> tolls = legTolls.stream().flatMap(leg -> leg.items().stream()).toList();
+        BigDecimal tollCost = round(sum(tolls, TollItemDto::amountTl)); // geçiş yoksa 0.00
+        BigDecimal totalCost = fuelCost.add(tollCost);
         boolean electric = ELECTRIC.equals(vehicle.activeFuelType());
 
         FuelUsageDto fuel = new FuelUsageDto(vehicle.activeFuelType(), amount, electric ? "kWh" : "L",
@@ -216,7 +213,7 @@ public class CalculationEngineService {
                 sum(legs, RouteLegDto::cityKm),
                 sum(legs, RouteLegDto::highwayKm),
                 sum(legs, RouteLegDto::durationMin),
-                fuel, fuelCost, List.of(), NO_TOLL, false, totalCost,
+                fuel, fuelCost, tolls, tollCost, true, legTolls.stream().anyMatch(LegTolls::partial), totalCost,
                 request.passengerCount(),
                 totalCost.divide(BigDecimal.valueOf(request.passengerCount()), SCALE, RoundingMode.HALF_UP),
                 phevElectric ? co2Estimator.estimateKg(PETROL, petrolL)
@@ -257,8 +254,8 @@ public class CalculationEngineService {
         return sampled;
     }
 
-    private static BigDecimal sum(List<RouteLegDto> legs, Function<RouteLegDto, BigDecimal> field) {
-        return legs.stream().map(field).reduce(BigDecimal.ZERO, BigDecimal::add);
+    private static <T> BigDecimal sum(List<T> items, Function<T, BigDecimal> field) {
+        return items.stream().map(field).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private static BigDecimal round(BigDecimal value) {

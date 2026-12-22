@@ -3,11 +3,13 @@ package com.yolhesaplayici.service;
 import com.yolhesaplayici.dto.GeoPointDto;
 import com.yolhesaplayici.dto.RouteCostRequestDto;
 import com.yolhesaplayici.dto.RouteCostResponseDto;
+import com.yolhesaplayici.dto.TollItemDto;
 import com.yolhesaplayici.dto.VehicleInputDto;
 import com.yolhesaplayici.entity.Brand;
 import com.yolhesaplayici.entity.CarModel;
 import com.yolhesaplayici.entity.FuelPrice;
 import com.yolhesaplayici.entity.RouteCalculation;
+import com.yolhesaplayici.entity.TollPoint;
 import com.yolhesaplayici.entity.Trim;
 import com.yolhesaplayici.entity.UserVehicle;
 import com.yolhesaplayici.exception.FuelPriceMissingException;
@@ -54,13 +56,16 @@ class CalculationEngineServiceTest {
     private final FuelPriceService fuelPriceService = mock(FuelPriceService.class);
     private final UserVehicleService userVehicleService = mock(UserVehicleService.class);
     private final RoutingService routingService = mock(RoutingService.class);
+    private final TollTariffCache tollTariffCache = mock(TollTariffCache.class);
     private final CalculationStatsService statsService = mock(CalculationStatsService.class);
     private final CalculationEngineService service = new CalculationEngineService(trimRepository, fuelPriceRepository,
             fuelPriceService, userVehicleService, new ConsumptionResolver(), new FuelTypeValidator(), routingService,
-            new RoadSplitter(), new FuelCostCalculator(), new Co2Estimator(), statsService);
+            new RoadSplitter(), new FuelCostCalculator(), new Co2Estimator(), new TollCalculator(tollTariffCache),
+            statsService);
 
     @BeforeEach
     void setUp() {
+        when(tollTariffCache.get()).thenReturn(new TollTariffCache.Tariffs(List.of(), List.of()));
         givenPrice("petrol", "42.000");
         givenPrice("electric", "5.500");
         givenPrice("lpg", "18.500");
@@ -93,7 +98,7 @@ class CalculationEngineServiceTest {
     }
 
     @Test
-    void gecisUcretiHenuzDahilDegil() {
+    void gecissizRotadaGecisUcretiSifirdir() {
         givenTrim(trim("petrol", "6", "4", null, null));
         givenRoute(200);
 
@@ -101,7 +106,42 @@ class CalculationEngineServiceTest {
 
         assertEquals(List.of(), r.tolls());
         assertMoney("0.00", r.tollCostTl());
-        assertFalse(r.tollsIncluded());
+        assertTrue(r.tollsIncluded());
+        assertFalse(r.tollsPartial());
+    }
+
+    @Test
+    void gecisUcretiHerYonIcinToplamaEklenir() {
+        TollPoint bridge = new TollPoint();
+        bridge.setName("Köprü");
+        bridge.setType("bridge");
+        bridge.setLatitude(new BigDecimal("0.5"));
+        bridge.setLongitude(new BigDecimal("0.5"));
+        bridge.setDetectionRadiusM(300);
+        bridge.setPriceTl(new BigDecimal("59"));
+        when(tollTariffCache.get()).thenReturn(new TollTariffCache.Tariffs(List.of(bridge), List.of()));
+        givenTrim(trim("petrol", "6", "4", null, null));
+        givenRoute(200); // geometri (0, 0) → (1, 1): köprü iki nokta arasında
+
+        RouteCostResponseDto r = calculate("petrol", true, 4);
+
+        assertEquals(List.of("OUTBOUND", "RETURN"), r.tolls().stream().map(TollItemDto::direction).toList());
+        assertMoney("118.00", r.tollCostTl());
+        assertMoney("840.00", r.fuelCostTl());
+        assertMoney("958.00", r.totalCostTl());
+        assertMoney("239.50", r.perPersonTl());
+        RouteCalculation stats = recordedStats();
+        assertMoney("118.00", stats.getTollCostTl());
+        assertMoney("958.00", stats.getTotalCostTl());
+    }
+
+    @Test
+    void adimGeometrisiYoksaGecisUcretleriEksikIsaretlenir() {
+        givenTrim(trim("petrol", "6", "4", null, null));
+        when(routingService.route(any())).thenReturn(new RoutingResult(1000, 60,
+                List.of(new RoutingResult.Step(1000, 60, null, null, null)), points(2)));
+
+        assertTrue(calculate("petrol", false, 1).tollsPartial());
     }
 
     @Test
@@ -323,7 +363,8 @@ class CalculationEngineServiceTest {
     private void givenRoute(double km) {
         double half = km * 500;
         List<RoutingResult.Step> steps =
-                List.of(new RoutingResult.Step(half, half / 10), new RoutingResult.Step(half, half * 0.036));
+                List.of(new RoutingResult.Step(half, half / 10, null, null, points(2)),
+                        new RoutingResult.Step(half, half * 0.036, null, null, points(2)));
         when(routingService.route(any())).thenReturn(new RoutingResult(km * 1000, 3600, steps, points(2)));
     }
 

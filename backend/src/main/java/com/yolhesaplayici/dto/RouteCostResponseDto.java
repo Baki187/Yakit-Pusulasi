@@ -15,6 +15,8 @@ public record RouteCostResponseDto(
     List<TollItemDto> tolls,
     BigDecimal tollCostTl,
     boolean tollsIncluded,
+    /** Rota verisi eksik olduğu için otoyol ücretleri hesaplanamadıysa true */
+    boolean tollsPartial,
     BigDecimal totalCostTl,
     int passengerCount,
     BigDecimal perPersonTl,

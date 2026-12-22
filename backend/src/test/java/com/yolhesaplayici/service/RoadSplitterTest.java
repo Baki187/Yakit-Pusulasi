@@ -15,19 +15,23 @@ class RoadSplitterTest {
     @Test
     void stepAtThresholdIsHighwayAndBelowIsCity() {
         // 1000 m / 45 sn = 80 km/sa; 1000 m / 45,1 sn ≈ 79,8 km/sa
-        assertSplit(0, 1, splitter.split(List.of(new Step(1000, 45))));
-        assertSplit(1, 0, splitter.split(List.of(new Step(1000, 45.1))));
+        assertSplit(0, 1, splitter.split(List.of(step(1000, 45))));
+        assertSplit(1, 0, splitter.split(List.of(step(1000, 45.1))));
     }
 
     @Test
     void stepsAreSummedByRoadType() {
         assertSplit(3.5, 30, splitter.split(List.of(
-                new Step(1500, 200), new Step(10_000, 360), new Step(20_000, 700), new Step(2000, 180))));
+                step(1500, 200), step(10_000, 360), step(20_000, 700), step(2000, 180))));
     }
 
     @Test
     void stepWithoutDurationIsCity() {
-        assertSplit(0.5, 0, splitter.split(List.of(new Step(500, 0), new Step(0, 0))));
+        assertSplit(0.5, 0, splitter.split(List.of(step(500, 0), step(0, 0))));
+    }
+
+    private static Step step(double meters, double seconds) {
+        return new Step(meters, seconds, null, null, null);
     }
 
     private static void assertSplit(double cityKm, double highwayKm, RoadSplit split) {

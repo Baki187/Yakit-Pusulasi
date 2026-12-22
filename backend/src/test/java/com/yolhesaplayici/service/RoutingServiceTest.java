@@ -59,7 +59,8 @@ class RoutingServiceTest {
                 .andRespond(withSuccess("""
                         {"code":"Ok","waypoints":[],"routes":[{"distance":3500.5,"duration":240,"weight":1,
                           "geometry":{"type":"LineString","coordinates":[[29.0,41.0],[32.8,39.9]]},
-                          "legs":[{"steps":[{"distance":1000,"duration":100,"name":"x"}]},
+                          "legs":[{"steps":[{"distance":1000,"duration":100,"name":"Otoyol","ref":"O-4;E80",
+                                     "geometry":{"type":"LineString","coordinates":[[29.0,41.0],[29.1,41.0]]}}]},
                                   {"steps":[{"distance":2500.5,"duration":140}]}]}]}""", MediaType.APPLICATION_JSON));
 
         RoutingResult result = service.route(POINTS);
@@ -67,7 +68,14 @@ class RoutingServiceTest {
         server.verify();
         assertEquals(3500.5, result.distanceMeters());
         assertEquals(240, result.durationSeconds());
-        assertEquals(List.of(new RoutingResult.Step(1000, 100), new RoutingResult.Step(2500.5, 140)), result.steps());
+        assertEquals(2, result.steps().size());
+        RoutingResult.Step first = result.steps().get(0);
+        assertEquals(1000, first.distanceMeters());
+        assertEquals(100, first.durationSeconds());
+        assertEquals("Otoyol", first.name());
+        assertEquals("O-4;E80", first.ref());
+        assertArrayEquals(new double[]{29.1, 41.0}, first.geometry().get(1));
+        assertEquals(new RoutingResult.Step(2500.5, 140, null, null, null), result.steps().get(1));
         assertArrayEquals(new double[]{32.8, 39.9}, result.geometry().get(1));
     }
 

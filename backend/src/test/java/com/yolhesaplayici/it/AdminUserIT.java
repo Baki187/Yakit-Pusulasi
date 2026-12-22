@@ -45,6 +45,13 @@ class AdminUserIT extends AbstractIntegrationTest {
             "GET /api/admin/fuel/prices",
             "PUT /api/admin/fuel/prices",
             "POST /api/admin/fuel/prices/sync",
+            "GET /api/admin/tolls",
+            "POST /api/admin/tolls/points",
+            "PUT /api/admin/tolls/points/{id}",
+            "DELETE /api/admin/tolls/points/{id}",
+            "POST /api/admin/tolls/roads",
+            "PUT /api/admin/tolls/roads/{id}",
+            "DELETE /api/admin/tolls/roads/{id}",
             "GET /api/admin/users",
             "GET /api/admin/users/{id}",
             "PUT /api/admin/users/{id}/block",
@@ -95,6 +102,12 @@ class AdminUserIT extends AbstractIntegrationTest {
                         "{\"name\":\"X\"}";
                 case "/api/admin/catalog/models/{modelId}/trims", "/api/admin/catalog/trims/{id}" ->
                         "{\"engineFuelType\":\"petrol\"}";
+                case "/api/admin/tolls/points", "/api/admin/tolls/points/{id}" ->
+                        "{\"name\":\"Deneme\",\"type\":\"bridge\",\"latitude\":41,\"longitude\":29,"
+                                + "\"detectionRadiusM\":300,\"priceTl\":1,\"tariffDate\":\"2026-01-01\",\"active\":true}";
+                case "/api/admin/tolls/roads", "/api/admin/tolls/roads/{id}" ->
+                        "{\"name\":\"Deneme\",\"roadRef\":\"O-1\",\"fullPriceTl\":1,\"lengthKm\":10,"
+                                + "\"tariffDate\":\"2026-01-01\",\"active\":true}";
                 case "/api/admin/fuel/prices" -> "{\"items\":[{\"fuelType\":\"petrol\",\"priceTl\":50}]}";
                 case "/api/admin/users/{id}/role" -> "{\"role\":\"ADMIN\"}";
                 default -> "{}";
