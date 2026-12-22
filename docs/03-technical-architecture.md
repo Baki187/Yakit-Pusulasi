@@ -88,10 +88,10 @@ Gidiş-dönüş iki ayrı OSRM sorgusudur; her yönün geçiş ücreti ayrı hes
 
 ### 2.4 Geçiş ücreti tespiti
 
-1. **Köprü / tünel (`toll_points`):** OSRM rota geometrisi (`overview=full`) alınır. Rota çizgisinin noktaya en yakın mesafesi `detection_radius_m` içindeyse ücret eklenir. Geçiş yönüne bağlı ücret kuralı `modules/toll.md` içinde tanımlanır.
-2. **Ücretli otoyol (`toll_roads`):** OSRM adımlarındaki yol kodu (`ref`) veya adı (`name`) kayıttaki `road_ref` / `name_pattern` ile eşleşirse hat için sabit ücret eklenir; her hat bir rotada en fazla bir kez sayılır.
+1. **Köprü / tünel (`toll_points`):** OSRM rota geometrisi (`overview=full`) alınır. Rota çizgisinin noktaya en yakın mesafesi `detection_radius_m` içindeyse ücret eklenir. Köprüler iki yönde ücretlidir; gidiş ve dönüş ayrı sayılır (`modules/toll.md`).
+2. **Ücretli otoyol (`toll_roads`):** OSRM adımlarındaki yol kodu (`ref`) veya adı (`name`) kayıttaki `road_ref` / `name_pattern` ile eşleşirse, hattın tam parkur ücretinin rotada kullanılan mesafeye düşen payı eklenir.
 3. Pasif (`active = false`) kayıtlar yok sayılır. Tarifeler Caffeine önbelleğinde tutulur ve admin güncellemesinde temizlenir.
-4. Sonuçta her kalem adı, tutarı ve tarife tarihiyle döner; otoyol kalemleri `estimated: true` işaretlidir, mobil bunu "tahmini" olarak etiketler (FR-TOLL-04).
+4. Sonuçta her kalem adı, tutarı ve tarife tarihiyle döner; tüm kalemler `estimated: true` işaretlidir, mobil bunu "tahmini" olarak etiketler (FR-TOLL-04).
 5. OSRM'den adım bilgisi gelmezse otoyol ücreti eklenmez ve yanıtta `tollsPartial: true` döner; mobil "geçiş ücretleri eksik olabilir" uyarısı gösterir.
 
 ### 2.5 Dış servisler

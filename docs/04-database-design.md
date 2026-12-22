@@ -344,9 +344,12 @@ Koordinat veya adres saklanmaz. İndeksler: `idx_route_calculations_created_at`,
 |---|---|---|---|
 | id | BIGSERIAL | PK | |
 | name | VARCHAR(100) | NOT NULL, UNIQUE | Örn. Kuzey Marmara Otoyolu |
-| road_ref | VARCHAR(30) | | Yol kodu (ör. `O-4`); rota adımlarıyla eşleme |
+| road_ref | VARCHAR(30) | | Yol kodu (ör. `O-4`; birden fazlaysa virgülle `O-21,O-51`); rota adımlarıyla eşleme |
 | name_pattern | VARCHAR(100) | | Yol kodu yoksa adım adıyla eşleme |
-| fixed_price_tl | NUMERIC(8,2) | NOT NULL, CHECK (>= 0) | **Tahmini** sabit ücret (hat başına tek tutar), otomobil |
+| full_price_tl | NUMERIC(8,2) | NOT NULL, CHECK (>= 0) | Köprü hariç tam parkur ücreti, otomobil |
+| length_km | NUMERIC(6,1) | NOT NULL, CHECK (>= 2) | Tam parkur uzunluğu; ücret kullanılan mesafeyle orantılanır |
+| min_lat, max_lat | NUMERIC(9,6) | alt < üst | Aynı yol kodunu paylaşan hatları ayıran sınır; boş = sınırsız |
+| min_lng, max_lng | NUMERIC(9,6) | alt < üst | Aynı |
 | tariff_date | DATE | NOT NULL | |
 | active | BOOLEAN | NOT NULL DEFAULT TRUE | |
 | updated_at | TIMESTAMP | DEFAULT NOW() | |

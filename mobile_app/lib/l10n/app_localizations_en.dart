@@ -987,4 +987,255 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareVehicle(String name, String fuel) {
     return 'Vehicle: $name ($fuel)';
   }
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get tabRoutes => 'Routes';
+
+  @override
+  String get tabFuelLog => 'Fuel log';
+
+  @override
+  String get view => 'View';
+
+  @override
+  String get errorRouteNameExists =>
+      'You already have a saved route with this name.';
+
+  @override
+  String get errorRouteLimit => 'You can save up to 50 routes.';
+
+  @override
+  String get errorRouteVehicleMissing =>
+      'The vehicle of this route was deleted; choose a vehicle to calculate.';
+
+  @override
+  String get errorRealConsumptionUnavailable =>
+      'There are not enough \'full tank\' entries for real consumption.';
+
+  @override
+  String get vehiclesNeeded => 'Add a vehicle first';
+
+  @override
+  String get routesTitle => 'Saved routes';
+
+  @override
+  String get routesSearchHint => 'Search by route name';
+
+  @override
+  String get routesEmpty => 'No saved routes; calculate a route and save it';
+
+  @override
+  String get routesSearchEmpty => 'No routes match your search';
+
+  @override
+  String routesRetention(String period) {
+    return 'Routes not used for $period are deleted';
+  }
+
+  @override
+  String routeExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Will be deleted in $days days',
+      one: 'Will be deleted in 1 day',
+      zero: 'Will be deleted today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routeStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stops',
+      one: '1 stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routeLastUsed(String date) {
+    return 'Last used: $date';
+  }
+
+  @override
+  String get routeNoVehicle => 'No vehicle selected';
+
+  @override
+  String get routeSaveTitle => 'Save route';
+
+  @override
+  String get routeLoginMessage => 'Sign in to save your routes.';
+
+  @override
+  String get routeName => 'Route name';
+
+  @override
+  String get routeDays => 'Days per week';
+
+  @override
+  String get routeVehicleNotSaved =>
+      'This vehicle is not saved to your account; the route will be saved without a vehicle';
+
+  @override
+  String get routeDetailTitle => 'Route details';
+
+  @override
+  String get routeRename => 'Rename';
+
+  @override
+  String get routeDelete => 'Delete route';
+
+  @override
+  String get routeDeleted => 'Route deleted';
+
+  @override
+  String get routeVehicleMissing =>
+      'This route has no vehicle; choose one to calculate.';
+
+  @override
+  String get routeRecalculate => 'Calculate with current price';
+
+  @override
+  String get routeOpenInCalculate => 'Open in Calculate';
+
+  @override
+  String get monthlyCostTitle => 'Monthly cost';
+
+  @override
+  String get monthlyCostPickDays => 'Choose how many days a week you use it';
+
+  @override
+  String get monthlyCostCalculate =>
+      'Calculate with the current price to see the monthly cost';
+
+  @override
+  String monthlyCostBasis(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days a week, based on the last calculation',
+      one: '1 day a week, based on the last calculation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fuelLogTitle => 'Fuel log';
+
+  @override
+  String get fuelLogEmpty => 'Add your first fill-up';
+
+  @override
+  String get fuelLogAdd => 'Add entry';
+
+  @override
+  String get fuelLogEdit => 'Edit entry';
+
+  @override
+  String get fuelLogDelete => 'Delete entry';
+
+  @override
+  String get fuelLogDeleteConfirm => 'Delete this fuel entry?';
+
+  @override
+  String get fuelLogDeleted => 'Entry deleted';
+
+  @override
+  String get fuelLogDate => 'Date';
+
+  @override
+  String get fuelLogAmount => 'Amount';
+
+  @override
+  String get fuelLogCost => 'Total cost';
+
+  @override
+  String get fuelLogUnitPrice => 'Unit price';
+
+  @override
+  String get fuelLogOdometer => 'Odometer';
+
+  @override
+  String fuelLogLastOdometer(String distance) {
+    return 'Last entry: $distance';
+  }
+
+  @override
+  String get fuelLogOdometerConflict =>
+      'The odometer does not match the previous and next entries';
+
+  @override
+  String get fuelLogFullTank => 'Full tank';
+
+  @override
+  String get fuelLogFullTankHint =>
+      'Real consumption is calculated between \'full tank\' entries.';
+
+  @override
+  String get realConsumptionTitle => 'Real consumption';
+
+  @override
+  String get realConsumptionInsufficient =>
+      'Real consumption needs at least two \'full tank\' entries';
+
+  @override
+  String get realConsumptionPhevElectric =>
+      'Real consumption is not calculated in electric mode';
+
+  @override
+  String realConsumptionBasis(int count, String distance) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intervals · $distance',
+      one: '1 interval · $distance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String realConsumptionMore(String percent) {
+    return '$percent% above the vehicle\'s effective consumption';
+  }
+
+  @override
+  String realConsumptionLess(String percent) {
+    return '$percent% below the vehicle\'s effective consumption';
+  }
+
+  @override
+  String get realConsumptionSame =>
+      'Same as the vehicle\'s effective consumption';
+
+  @override
+  String get realConsumptionApply => 'Use this value';
+
+  @override
+  String realConsumptionApplyMessage(String oldValue, String newValue) {
+    return 'The vehicle\'s average consumption will change from $oldValue to $newValue. Future calculations will use this value.';
+  }
+
+  @override
+  String get realConsumptionApplied => 'Vehicle consumption updated';
+
+  @override
+  String get realConsumptionOutOfRange =>
+      'Real consumption is too far from the factory value; check your entries.';
+
+  @override
+  String get monthlySpendTitle => 'Monthly fuel spending';
+
+  @override
+  String monthlySpendBar(String month, String amount) {
+    return '$month: $amount';
+  }
 }

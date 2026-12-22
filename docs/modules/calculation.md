@@ -10,8 +10,8 @@ olarak ayırır, aracın etkin tüketimi ve yakıt fiyatıyla yakıt maliyetini,
 salınımını hesaplar. Adres arama, haritadan seçim, koordinattan adres bulma ve başka uygulamadan paylaşılan
 konum bağlantısını çözme de bu modüldedir. Her hesaplama, kişisel veri içermeden istatistik için kaydedilir.
 
-Geçiş ücretleri geçiş ücreti modülü gelene kadar `0` ve "dahil değil" olarak döner; yanıt biçimi şimdiden
-geçiş ücretlerini taşıyacak şekildedir. Rota kaydetme kayıtlı rotalar modülündedir.
+Köprü, tünel ve otoyol ücretleri geçiş ücretleri modülünden (`toll.md`) alınır ve toplama eklenir. Rota kaydetme
+kayıtlı rotalar modülündedir.
 
 ## 2. Veri modelleri
 
@@ -50,7 +50,7 @@ Koordinat, adres veya etiket saklanmaz.
 |---|---|---|---|
 | S04 Hesapla | `calculate_screen.dart` | G | Üstte harita (seçilen noktalar işaretli, son hesaplanan rota çizili), altta form kartı: Başlangıç ("Konumum" kısayolu), ara duraklar (en çok 8; ekle, sil, sürükleyerek sırala), Varış; araç özeti satırı (seçili araç, etkin tüketim; dokununca S07, girişli kullanıcıda Araçlarım'a geçiş); gidiş-dönüş anahtarı; kişi sayısı (1–9, artı/eksi); "Hesapla" düğmesi (başlangıç, varış ve araç seçili olmadan devre dışı). Haritaya uzun basınca "Başlangıç / Durak / Varış olarak ekle" menüsü. Geniş ekranda form solda, harita sağda |
 | S05 Adres arama | `address_search_screen.dart` | G | Arama alanı (en az 2 karakter, 500 ms gecikme), sonuç listesi (ad + kısa adres), "Konumum", "Haritadan seç" (harita ortasındaki işaretle onay), son 10 arama (cihazda). Boş: "Sonuç bulunamadı" |
-| S06 Sonuç | `result_screen.dart` | G | Büyük toplam tutar; döküm kartı: yakıt, geçiş ücretleri ("tahmini" rozeti veya "henüz dahil değil" notu), kişi başı; mesafe (toplam, şehir içi, otoyol çubuğu), süre, yakıt miktarı (L veya kWh; PHEV'de ikisi), CO₂ (tahmini); kullanılan fiyat ve tarihi, eskime uyarısı; gidiş ve dönüş ayrı satırlar; rota haritası; eylemler: Paylaş (metin), Google Maps'te aç, Yandex Haritalar'da aç, Kaydet (rota modülü gelene kadar gösterilmez) |
+| S06 Sonuç | `result_screen.dart` | G | Büyük toplam tutar; döküm kartı: yakıt, geçiş ücretleri ("tahmini" rozeti; `tollsIncluded` `false` ise "henüz dahil değil" notu), kişi başı; mesafe (toplam, şehir içi, otoyol çubuğu), süre, yakıt miktarı (L veya kWh; PHEV'de ikisi), CO₂ (tahmini); kullanılan fiyat ve tarihi, eskime uyarısı; gidiş ve dönüş ayrı satırlar; rota haritası; eylemler: Paylaş (metin), Google Maps'te aç, Yandex Haritalar'da aç, Kaydet (rota modülü gelene kadar gösterilmez) |
 
 Paylaşılan konum (FR-SHARE-03): başka uygulamadan gelen bağlantı `resolve-shared-link` ile çözülür ve varış
 noktası olarak S04'e yazılır; çözülemezse "Konum okunamadı" snackbar. Durumlar `05` Bölüm 4'e göre; hesaplama
@@ -118,11 +118,11 @@ DTO alanları:
 - `RouteCostRequestDto`: `origin` (`GeoPointDto`), `stops` (`GeoPointDto[]`, 0–8), `destination`, `vehicle` (`VehicleInputDto`), `roundTrip` (varsayılan `false`), `passengerCount` (1–9, varsayılan 1).
 - `GeoPointDto`: `lat`, `lon`, `label?` (≤ 200; yalnızca yanıtta geri döner, saklanmaz).
 - `VehicleInputDto`: `userVehicleId?` **veya** `trimId?` + `activeFuelType?` + `customFuelPrice?` (> 0, ≤ 1000).
-- `RouteCostResponseDto`: `legs` (`RouteLegDto[]`: gidiş, varsa dönüş), `totalDistanceKm`, `cityKm`, `highwayKm`, `durationMin`, `fuel` (`FuelUsageDto`), `fuelCostTl`, `tolls` (`TollItemDto[]`, şimdilik boş), `tollCostTl`, `tollsIncluded` (şimdilik `false`), `totalCostTl`, `passengerCount`, `perPersonTl`, `co2Kg`, `co2Note?`, `vehicle` (`RouteVehicleSummaryDto`).
+- `RouteCostResponseDto`: `legs` (`RouteLegDto[]`: gidiş, varsa dönüş), `totalDistanceKm`, `cityKm`, `highwayKm`, `durationMin`, `fuel` (`FuelUsageDto`), `fuelCostTl`, `tolls` (`TollItemDto[]`), `tollCostTl`, `tollsIncluded` (geçiş ücretleri modülüyle `true`), `tollsPartial`, `totalCostTl`, `passengerCount`, `perPersonTl`, `co2Kg`, `co2Note?`, `vehicle` (`RouteVehicleSummaryDto`).
 - `RouteLegDto`: `direction` (`OUTBOUND`/`RETURN`), `distanceKm`, `cityKm`, `highwayKm`, `durationMin`, `fuelAmount`, `fuelCostTl`, `electricKwh?`, `petrolL?`, `geometry` (`[[lon, lat], …]`, en çok 500 nokta; fazlası sadeleştirilir).
 - `FuelUsageDto`: `activeFuelType`, `amount`, `unit` (`L`/`kWh`), `electricKwh?`, `petrolL?`, `priceUsed`, `priceSource` (`custom`/`national`), `priceUpdatedAt?`, `priceStale`, `petrolPriceUsed?`.
 - `RouteVehicleSummaryDto`: `userVehicleId?`, `trimId`, `displayName`, `engineFuelType`, `activeFuelType`, `consumptionCity`, `consumptionHighway` (kullanılan etkin değerler).
-- `TollItemDto` (geçiş modülü doldurur): `name`, `type` (`BRIDGE`/`HIGHWAY`), `amountTl`, `estimated`.
+- `TollItemDto`: `name`, `type` (`BRIDGE`/`TUNNEL`/`HIGHWAY`), `amountTl`, `estimated`, `direction` (`OUTBOUND`/`RETURN`), `distanceKm?`, `tariffDate`; geçiş ücretleri modülü üretir (`toll.md`).
 - `GeocodeResultDto`: `lat`, `lon`, `name`, `displayAddress`, `city?`, `country?`.
 
 ## 7. Authentication ve Authorization

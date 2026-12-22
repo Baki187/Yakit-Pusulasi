@@ -116,11 +116,16 @@ class _CalculateScreenState extends ConsumerState<CalculateScreen> {
     final result = await ref.read(calculationProvider.notifier).calculate();
     if (!mounted) return;
     if (result != null) {
+      // Açık kalan sonuç, formun sonraki değişikliklerinden etkilenmez.
+      final trip = ref.read(tripFormProvider);
       Navigator.push(
         context,
         MaterialPageRoute<void>(
-          builder: (_) =>
-              ResultScreen(trip: ref.read(tripFormProvider), result: result),
+          builder: (_) => ResultScreen(
+            trip: trip,
+            result: result,
+            canSave: true,
+          ),
         ),
       );
       return;

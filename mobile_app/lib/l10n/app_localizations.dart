@@ -1846,6 +1846,390 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Araç: {name} ({fuel})'**
   String shareVehicle(String name, String fuel);
+
+  /// No description provided for @yes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evet'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hayır'**
+  String get no;
+
+  /// No description provided for @tabRoutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rotalar'**
+  String get tabRoutes;
+
+  /// No description provided for @tabFuelLog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Defter'**
+  String get tabFuelLog;
+
+  /// No description provided for @view.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntüle'**
+  String get view;
+
+  /// No description provided for @errorRouteNameExists.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adla kayıtlı bir rotan var.'**
+  String get errorRouteNameExists;
+
+  /// No description provided for @errorRouteLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 50 rota kaydedebilirsin.'**
+  String get errorRouteLimit;
+
+  /// No description provided for @errorRouteVehicleMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu rotanın aracı silinmiş; hesaplamak için bir araç seç.'**
+  String get errorRouteVehicleMissing;
+
+  /// No description provided for @errorRealConsumptionUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek tüketim için yeterli \'depo doldu\' kaydı yok.'**
+  String get errorRealConsumptionUnavailable;
+
+  /// No description provided for @vehiclesNeeded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce bir araç ekle'**
+  String get vehiclesNeeded;
+
+  /// No description provided for @routesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı rotalar'**
+  String get routesTitle;
+
+  /// No description provided for @routesSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota adı ara'**
+  String get routesSearchHint;
+
+  /// No description provided for @routesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı rota yok; bir rota hesaplayıp kaydet'**
+  String get routesEmpty;
+
+  /// No description provided for @routesSearchEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramanla eşleşen rota yok'**
+  String get routesSearchEmpty;
+
+  /// No description provided for @routesRetention.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rotaların {period} kullanılmazsa silinir'**
+  String routesRetention(String period);
+
+  /// No description provided for @routeExpiresIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days, plural, =0{Bugün silinecek} other{{days} gün sonra silinecek}}'**
+  String routeExpiresIn(int days);
+
+  /// No description provided for @routeStopCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} durak}}'**
+  String routeStopCount(int count);
+
+  /// No description provided for @routeLastUsed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son kullanım: {date}'**
+  String routeLastUsed(String date);
+
+  /// No description provided for @routeNoVehicle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç seçilmemiş'**
+  String get routeNoVehicle;
+
+  /// No description provided for @routeSaveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rotayı kaydet'**
+  String get routeSaveTitle;
+
+  /// No description provided for @routeLoginMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rotalarını kaydetmek için giriş yap.'**
+  String get routeLoginMessage;
+
+  /// No description provided for @routeName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota adı'**
+  String get routeName;
+
+  /// No description provided for @routeDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada kaç gün'**
+  String get routeDays;
+
+  /// No description provided for @routeVehicleNotSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu araç hesabına kayıtlı değil; rota araçsız kaydedilecek'**
+  String get routeVehicleNotSaved;
+
+  /// No description provided for @routeDetailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota detayı'**
+  String get routeDetailTitle;
+
+  /// No description provided for @routeRename.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden adlandır'**
+  String get routeRename;
+
+  /// No description provided for @routeDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rotayı sil'**
+  String get routeDelete;
+
+  /// No description provided for @routeDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota silindi'**
+  String get routeDeleted;
+
+  /// No description provided for @routeVehicleMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu rotanın aracı yok; hesaplamak için bir araç seç.'**
+  String get routeVehicleMissing;
+
+  /// No description provided for @routeRecalculate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel fiyatla hesapla'**
+  String get routeRecalculate;
+
+  /// No description provided for @routeOpenInCalculate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesapla ekranında aç'**
+  String get routeOpenInCalculate;
+
+  /// No description provided for @monthlyCostTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık maliyet'**
+  String get monthlyCostTitle;
+
+  /// No description provided for @monthlyCostPickDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftada kaç gün kullandığını seç'**
+  String get monthlyCostPickDays;
+
+  /// No description provided for @monthlyCostCalculate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık tutarı görmek için güncel fiyatla hesapla'**
+  String get monthlyCostCalculate;
+
+  /// No description provided for @monthlyCostBasis.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days, plural, other{Haftada {days} gün, son hesaplanan tutara göre}}'**
+  String monthlyCostBasis(int days);
+
+  /// No description provided for @fuelLogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakıt defteri'**
+  String get fuelLogTitle;
+
+  /// No description provided for @fuelLogEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk yakıt alımını ekle'**
+  String get fuelLogEmpty;
+
+  /// No description provided for @fuelLogAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt ekle'**
+  String get fuelLogAdd;
+
+  /// No description provided for @fuelLogEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı düzenle'**
+  String get fuelLogEdit;
+
+  /// No description provided for @fuelLogDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı sil'**
+  String get fuelLogDelete;
+
+  /// No description provided for @fuelLogDeleteConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yakıt kaydı silinsin mi?'**
+  String get fuelLogDeleteConfirm;
+
+  /// No description provided for @fuelLogDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt silindi'**
+  String get fuelLogDeleted;
+
+  /// No description provided for @fuelLogDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih'**
+  String get fuelLogDate;
+
+  /// No description provided for @fuelLogAmount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Miktar'**
+  String get fuelLogAmount;
+
+  /// No description provided for @fuelLogCost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tutar'**
+  String get fuelLogCost;
+
+  /// No description provided for @fuelLogUnitPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birim fiyat'**
+  String get fuelLogUnitPrice;
+
+  /// No description provided for @fuelLogOdometer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilometre sayacı'**
+  String get fuelLogOdometer;
+
+  /// No description provided for @fuelLogLastOdometer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son kayıt: {distance}'**
+  String fuelLogLastOdometer(String distance);
+
+  /// No description provided for @fuelLogOdometerConflict.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilometre, önceki ve sonraki kayıtlarla uyumlu değil'**
+  String get fuelLogOdometerConflict;
+
+  /// No description provided for @fuelLogFullTank.
+  ///
+  /// In tr, this message translates to:
+  /// **'Depo doldu'**
+  String get fuelLogFullTank;
+
+  /// No description provided for @fuelLogFullTankHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek tüketim, \'depo doldu\' kayıtları arasında hesaplanır.'**
+  String get fuelLogFullTankHint;
+
+  /// No description provided for @realConsumptionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek tüketim'**
+  String get realConsumptionTitle;
+
+  /// No description provided for @realConsumptionInsufficient.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek tüketim için en az iki \'depo doldu\' kaydı gerekir'**
+  String get realConsumptionInsufficient;
+
+  /// No description provided for @realConsumptionPhevElectric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elektrik modunda gerçek tüketim hesaplanmaz'**
+  String get realConsumptionPhevElectric;
+
+  /// No description provided for @realConsumptionBasis.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{{count} aralık · {distance}}}'**
+  String realConsumptionBasis(int count, String distance);
+
+  /// No description provided for @realConsumptionMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aracın etkin tüketiminden %{percent} fazla'**
+  String realConsumptionMore(String percent);
+
+  /// No description provided for @realConsumptionLess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aracın etkin tüketiminden %{percent} az'**
+  String realConsumptionLess(String percent);
+
+  /// No description provided for @realConsumptionSame.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aracın etkin tüketimiyle aynı'**
+  String get realConsumptionSame;
+
+  /// No description provided for @realConsumptionApply.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu değeri kullan'**
+  String get realConsumptionApply;
+
+  /// No description provided for @realConsumptionApplyMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aracın ortalama tüketimi {oldValue} yerine {newValue} olacak. Sonraki hesaplamalarda bu değer kullanılır.'**
+  String realConsumptionApplyMessage(String oldValue, String newValue);
+
+  /// No description provided for @realConsumptionApplied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aracın tüketimi güncellendi'**
+  String get realConsumptionApplied;
+
+  /// No description provided for @realConsumptionOutOfRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek tüketim fabrika değerinden çok farklı; kayıtlarını kontrol et.'**
+  String get realConsumptionOutOfRange;
+
+  /// No description provided for @monthlySpendTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık yakıt harcaması'**
+  String get monthlySpendTitle;
+
+  /// No description provided for @monthlySpendBar.
+  ///
+  /// In tr, this message translates to:
+  /// **'{month}: {amount}'**
+  String monthlySpendBar(String month, String amount);
 }
 
 class _AppLocalizationsDelegate

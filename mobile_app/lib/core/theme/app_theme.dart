@@ -53,6 +53,8 @@ class AppTheme {
       onPrimaryContainer: colors.onAccentSurface,
       secondary: colors.chart2,
       onSecondary: onSecondary,
+      secondaryContainer: colors.accentSurface,
+      onSecondaryContainer: colors.onAccentSurface,
       error: error,
       onError: onError,
       surface: surface,
@@ -66,6 +68,9 @@ class AppTheme {
     final buttonShape =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
     final inputRadius = BorderRadius.circular(12);
+    final selectedNavIcon =
+        IconThemeData(size: 24, color: scheme.onPrimaryContainer);
+    final navIcon = IconThemeData(size: 24, color: colors.mutedText);
 
     return ThemeData(
       useMaterial3: true,
@@ -131,6 +136,8 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         indicatorColor: scheme.primaryContainer,
         indicatorShape: const StadiumBorder(),
+        iconTheme: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected) ? selectedNavIcon : navIcon),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
@@ -144,6 +151,8 @@ class AppTheme {
         backgroundColor: surface,
         indicatorColor: scheme.primaryContainer,
         indicatorShape: const StadiumBorder(),
+        selectedIconTheme: selectedNavIcon,
+        unselectedIconTheme: navIcon,
         selectedLabelTextStyle: TextStyle(
           fontSize: 12,
           color: text,

@@ -527,5 +527,155 @@
         "type": "String"
       }
     }
+  },
+  "yes": "Evet",
+  "no": "Hayır",
+  "tabRoutes": "Rotalar",
+  "tabFuelLog": "Defter",
+  "view": "Görüntüle",
+  "errorRouteNameExists": "Bu adla kayıtlı bir rotan var.",
+  "errorRouteLimit": "En fazla 50 rota kaydedebilirsin.",
+  "errorRouteVehicleMissing": "Bu rotanın aracı silinmiş; hesaplamak için bir araç seç.",
+  "errorRealConsumptionUnavailable": "Gerçek tüketim için yeterli 'depo doldu' kaydı yok.",
+  "vehiclesNeeded": "Önce bir araç ekle",
+  "routesTitle": "Kayıtlı rotalar",
+  "routesSearchHint": "Rota adı ara",
+  "routesEmpty": "Kayıtlı rota yok; bir rota hesaplayıp kaydet",
+  "routesSearchEmpty": "Aramanla eşleşen rota yok",
+  "routesRetention": "Rotaların {period} kullanılmazsa silinir",
+  "@routesRetention": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "routeExpiresIn": "{days, plural, =0{Bugün silinecek} other{{days} gün sonra silinecek}}",
+  "@routeExpiresIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "routeStopCount": "{count, plural, other{{count} durak}}",
+  "@routeStopCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeLastUsed": "Son kullanım: {date}",
+  "@routeLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "routeNoVehicle": "Araç seçilmemiş",
+  "routeSaveTitle": "Rotayı kaydet",
+  "routeLoginMessage": "Rotalarını kaydetmek için giriş yap.",
+  "routeName": "Rota adı",
+  "routeDays": "Haftada kaç gün",
+  "routeVehicleNotSaved": "Bu araç hesabına kayıtlı değil; rota araçsız kaydedilecek",
+  "routeDetailTitle": "Rota detayı",
+  "routeRename": "Yeniden adlandır",
+  "routeDelete": "Rotayı sil",
+  "routeDeleted": "Rota silindi",
+  "routeVehicleMissing": "Bu rotanın aracı yok; hesaplamak için bir araç seç.",
+  "routeRecalculate": "Güncel fiyatla hesapla",
+  "routeOpenInCalculate": "Hesapla ekranında aç",
+  "monthlyCostTitle": "Aylık maliyet",
+  "monthlyCostPickDays": "Haftada kaç gün kullandığını seç",
+  "monthlyCostCalculate": "Aylık tutarı görmek için güncel fiyatla hesapla",
+  "monthlyCostBasis": "{days, plural, other{Haftada {days} gün, son hesaplanan tutara göre}}",
+  "@monthlyCostBasis": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "fuelLogTitle": "Yakıt defteri",
+  "fuelLogEmpty": "İlk yakıt alımını ekle",
+  "fuelLogAdd": "Kayıt ekle",
+  "fuelLogEdit": "Kaydı düzenle",
+  "fuelLogDelete": "Kaydı sil",
+  "fuelLogDeleteConfirm": "Bu yakıt kaydı silinsin mi?",
+  "fuelLogDeleted": "Kayıt silindi",
+  "fuelLogDate": "Tarih",
+  "fuelLogAmount": "Miktar",
+  "fuelLogCost": "Tutar",
+  "fuelLogUnitPrice": "Birim fiyat",
+  "fuelLogOdometer": "Kilometre sayacı",
+  "fuelLogLastOdometer": "Son kayıt: {distance}",
+  "@fuelLogLastOdometer": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "fuelLogOdometerConflict": "Kilometre, önceki ve sonraki kayıtlarla uyumlu değil",
+  "fuelLogFullTank": "Depo doldu",
+  "fuelLogFullTankHint": "Gerçek tüketim, 'depo doldu' kayıtları arasında hesaplanır.",
+  "realConsumptionTitle": "Gerçek tüketim",
+  "realConsumptionInsufficient": "Gerçek tüketim için en az iki 'depo doldu' kaydı gerekir",
+  "realConsumptionPhevElectric": "Elektrik modunda gerçek tüketim hesaplanmaz",
+  "realConsumptionBasis": "{count, plural, other{{count} aralık · {distance}}}",
+  "@realConsumptionBasis": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "realConsumptionMore": "Aracın etkin tüketiminden %{percent} fazla",
+  "@realConsumptionMore": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "realConsumptionLess": "Aracın etkin tüketiminden %{percent} az",
+  "@realConsumptionLess": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "realConsumptionSame": "Aracın etkin tüketimiyle aynı",
+  "realConsumptionApply": "Bu değeri kullan",
+  "realConsumptionApplyMessage": "Aracın ortalama tüketimi {oldValue} yerine {newValue} olacak. Sonraki hesaplamalarda bu değer kullanılır.",
+  "@realConsumptionApplyMessage": {
+    "placeholders": {
+      "oldValue": {
+        "type": "String"
+      },
+      "newValue": {
+        "type": "String"
+      }
+    }
+  },
+  "realConsumptionApplied": "Aracın tüketimi güncellendi",
+  "realConsumptionOutOfRange": "Gerçek tüketim fabrika değerinden çok farklı; kayıtlarını kontrol et.",
+  "monthlySpendTitle": "Aylık yakıt harcaması",
+  "monthlySpendBar": "{month}: {amount}",
+  "@monthlySpendBar": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

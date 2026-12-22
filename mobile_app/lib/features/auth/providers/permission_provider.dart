@@ -9,6 +9,8 @@ class AppPermission {
   static const String calcRun = 'CALC_RUN';
   static const String profileOwnManage = 'PROFILE_OWN_MANAGE';
   static const String vehicleOwnManage = 'VEHICLE_OWN_MANAGE';
+  static const String routeOwnManage = 'ROUTE_OWN_MANAGE';
+  static const String fuelLogOwnManage = 'FUEL_LOG_OWN_MANAGE';
   static const String suggestionCreate = 'SUGGESTION_CREATE';
   static const String suggestionReview = 'SUGGESTION_REVIEW';
   static const String catalogManage = 'CATALOG_MANAGE';

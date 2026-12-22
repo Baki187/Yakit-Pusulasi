@@ -972,4 +972,249 @@ class AppLocalizationsTr extends AppLocalizations {
   String shareVehicle(String name, String fuel) {
     return 'Araç: $name ($fuel)';
   }
+
+  @override
+  String get yes => 'Evet';
+
+  @override
+  String get no => 'Hayır';
+
+  @override
+  String get tabRoutes => 'Rotalar';
+
+  @override
+  String get tabFuelLog => 'Defter';
+
+  @override
+  String get view => 'Görüntüle';
+
+  @override
+  String get errorRouteNameExists => 'Bu adla kayıtlı bir rotan var.';
+
+  @override
+  String get errorRouteLimit => 'En fazla 50 rota kaydedebilirsin.';
+
+  @override
+  String get errorRouteVehicleMissing =>
+      'Bu rotanın aracı silinmiş; hesaplamak için bir araç seç.';
+
+  @override
+  String get errorRealConsumptionUnavailable =>
+      'Gerçek tüketim için yeterli \'depo doldu\' kaydı yok.';
+
+  @override
+  String get vehiclesNeeded => 'Önce bir araç ekle';
+
+  @override
+  String get routesTitle => 'Kayıtlı rotalar';
+
+  @override
+  String get routesSearchHint => 'Rota adı ara';
+
+  @override
+  String get routesEmpty => 'Kayıtlı rota yok; bir rota hesaplayıp kaydet';
+
+  @override
+  String get routesSearchEmpty => 'Aramanla eşleşen rota yok';
+
+  @override
+  String routesRetention(String period) {
+    return 'Rotaların $period kullanılmazsa silinir';
+  }
+
+  @override
+  String routeExpiresIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün sonra silinecek',
+      zero: 'Bugün silinecek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routeStopCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count durak',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routeLastUsed(String date) {
+    return 'Son kullanım: $date';
+  }
+
+  @override
+  String get routeNoVehicle => 'Araç seçilmemiş';
+
+  @override
+  String get routeSaveTitle => 'Rotayı kaydet';
+
+  @override
+  String get routeLoginMessage => 'Rotalarını kaydetmek için giriş yap.';
+
+  @override
+  String get routeName => 'Rota adı';
+
+  @override
+  String get routeDays => 'Haftada kaç gün';
+
+  @override
+  String get routeVehicleNotSaved =>
+      'Bu araç hesabına kayıtlı değil; rota araçsız kaydedilecek';
+
+  @override
+  String get routeDetailTitle => 'Rota detayı';
+
+  @override
+  String get routeRename => 'Yeniden adlandır';
+
+  @override
+  String get routeDelete => 'Rotayı sil';
+
+  @override
+  String get routeDeleted => 'Rota silindi';
+
+  @override
+  String get routeVehicleMissing =>
+      'Bu rotanın aracı yok; hesaplamak için bir araç seç.';
+
+  @override
+  String get routeRecalculate => 'Güncel fiyatla hesapla';
+
+  @override
+  String get routeOpenInCalculate => 'Hesapla ekranında aç';
+
+  @override
+  String get monthlyCostTitle => 'Aylık maliyet';
+
+  @override
+  String get monthlyCostPickDays => 'Haftada kaç gün kullandığını seç';
+
+  @override
+  String get monthlyCostCalculate =>
+      'Aylık tutarı görmek için güncel fiyatla hesapla';
+
+  @override
+  String monthlyCostBasis(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Haftada $days gün, son hesaplanan tutara göre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fuelLogTitle => 'Yakıt defteri';
+
+  @override
+  String get fuelLogEmpty => 'İlk yakıt alımını ekle';
+
+  @override
+  String get fuelLogAdd => 'Kayıt ekle';
+
+  @override
+  String get fuelLogEdit => 'Kaydı düzenle';
+
+  @override
+  String get fuelLogDelete => 'Kaydı sil';
+
+  @override
+  String get fuelLogDeleteConfirm => 'Bu yakıt kaydı silinsin mi?';
+
+  @override
+  String get fuelLogDeleted => 'Kayıt silindi';
+
+  @override
+  String get fuelLogDate => 'Tarih';
+
+  @override
+  String get fuelLogAmount => 'Miktar';
+
+  @override
+  String get fuelLogCost => 'Tutar';
+
+  @override
+  String get fuelLogUnitPrice => 'Birim fiyat';
+
+  @override
+  String get fuelLogOdometer => 'Kilometre sayacı';
+
+  @override
+  String fuelLogLastOdometer(String distance) {
+    return 'Son kayıt: $distance';
+  }
+
+  @override
+  String get fuelLogOdometerConflict =>
+      'Kilometre, önceki ve sonraki kayıtlarla uyumlu değil';
+
+  @override
+  String get fuelLogFullTank => 'Depo doldu';
+
+  @override
+  String get fuelLogFullTankHint =>
+      'Gerçek tüketim, \'depo doldu\' kayıtları arasında hesaplanır.';
+
+  @override
+  String get realConsumptionTitle => 'Gerçek tüketim';
+
+  @override
+  String get realConsumptionInsufficient =>
+      'Gerçek tüketim için en az iki \'depo doldu\' kaydı gerekir';
+
+  @override
+  String get realConsumptionPhevElectric =>
+      'Elektrik modunda gerçek tüketim hesaplanmaz';
+
+  @override
+  String realConsumptionBasis(int count, String distance) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aralık · $distance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String realConsumptionMore(String percent) {
+    return 'Aracın etkin tüketiminden %$percent fazla';
+  }
+
+  @override
+  String realConsumptionLess(String percent) {
+    return 'Aracın etkin tüketiminden %$percent az';
+  }
+
+  @override
+  String get realConsumptionSame => 'Aracın etkin tüketimiyle aynı';
+
+  @override
+  String get realConsumptionApply => 'Bu değeri kullan';
+
+  @override
+  String realConsumptionApplyMessage(String oldValue, String newValue) {
+    return 'Aracın ortalama tüketimi $oldValue yerine $newValue olacak. Sonraki hesaplamalarda bu değer kullanılır.';
+  }
+
+  @override
+  String get realConsumptionApplied => 'Aracın tüketimi güncellendi';
+
+  @override
+  String get realConsumptionOutOfRange =>
+      'Gerçek tüketim fabrika değerinden çok farklı; kayıtlarını kontrol et.';
+
+  @override
+  String get monthlySpendTitle => 'Aylık yakıt harcaması';
+
+  @override
+  String monthlySpendBar(String month, String amount) {
+    return '$month: $amount';
+  }
 }

@@ -8,6 +8,8 @@ import '../../features/auth/screens/guest_account_screen.dart';
 import '../../features/auth/screens/profile_screen.dart';
 import '../../features/calculation/screens/calculate_screen.dart';
 import '../../features/fuel/screens/fuel_prices_screen.dart';
+import '../../features/fuel_log/screens/fuel_log_screen.dart';
+import '../../features/route/screens/saved_routes_screen.dart';
 import '../../features/vehicle/screens/my_vehicles_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'home_tab.dart';
@@ -22,6 +24,9 @@ class _TabDefinition {
   final String? permission;
   final bool guestOnly;
 
+  /// Ekran, sekme ilk açıldığında oluşur; verisi o zaman istenir.
+  final bool lazy;
+
   const _TabDefinition({
     required this.tab,
     required this.icon,
@@ -29,6 +34,7 @@ class _TabDefinition {
     required this.label,
     this.permission,
     this.guestOnly = false,
+    this.lazy = false,
   });
 
   bool isVisible({required bool isGuest, required Set<String> permissions}) {
@@ -51,6 +57,22 @@ final List<_TabDefinition> _definitions = [
     selectedIcon: Icons.local_gas_station,
     label: (l10n) => l10n.tabPrices,
     guestOnly: true,
+  ),
+  _TabDefinition(
+    tab: HomeTab.routes,
+    icon: Icons.route_outlined,
+    selectedIcon: Icons.route,
+    label: (l10n) => l10n.tabRoutes,
+    permission: AppPermission.routeOwnManage,
+    lazy: true,
+  ),
+  _TabDefinition(
+    tab: HomeTab.fuelLog,
+    icon: Icons.menu_book_outlined,
+    selectedIcon: Icons.menu_book,
+    label: (l10n) => l10n.tabFuelLog,
+    permission: AppPermission.fuelLogOwnManage,
+    lazy: true,
   ),
   _TabDefinition(
     tab: HomeTab.vehicles,
@@ -89,6 +111,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   DateTime? _lastBackPress;
 
+  /// En az bir kez açılan sekmeler.
+  final Set<HomeTab> _opened = {};
+
   void _selectTab(HomeTab tab) =>
       ref.read(homeTabProvider.notifier).state = tab;
 
@@ -111,6 +136,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget _screen(HomeTab tab) => switch (tab) {
         HomeTab.calculate => const CalculateScreen(),
         HomeTab.prices => const FuelPricesScreen(),
+        HomeTab.routes => const SavedRoutesScreen(),
+        HomeTab.fuelLog => FuelLogScreen(
+            onOpenVehicles: () => _selectTab(HomeTab.vehicles),
+          ),
         HomeTab.vehicles => MyVehiclesScreen(
             onVehicleSelected: () => _selectTab(HomeTab.calculate),
           ),
@@ -133,6 +162,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     // Seçili sekme artık görünmüyorsa ilk sekmeye düşülür.
     final found = tabs.indexWhere((t) => t.tab == selected);
     final index = found < 0 ? 0 : found;
+    if (tabs.isNotEmpty) _opened.add(tabs[index].tab);
     void select(int i) => _selectTab(tabs[i].tab);
 
     // Gezinme bileşenleri en az iki sekme ister.
@@ -172,7 +202,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 index: index,
                 children: [
                   for (final t in tabs)
-                    KeyedSubtree(key: ValueKey(t.tab), child: _screen(t.tab)),
+                    KeyedSubtree(
+                      key: ValueKey(t.tab),
+                      child: t.lazy && !_opened.contains(t.tab)
+                          ? const SizedBox.shrink()
+                          : _screen(t.tab),
+                    ),
                 ],
               ),
             ),

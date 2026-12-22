@@ -23,6 +23,8 @@ const userPermissions = [
   'PROFILE_OWN_MANAGE',
   'VEHICLE_OWN_MANAGE',
   'SUGGESTION_CREATE',
+  'ROUTE_OWN_MANAGE',
+  'FUEL_LOG_OWN_MANAGE',
 ];
 
 Map<String, Object> authJson(String access, String refresh) =>

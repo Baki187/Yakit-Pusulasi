@@ -25,6 +25,10 @@ String apiErrorText(AppLocalizations l10n, Object error) {
     'GEOCODING_UNAVAILABLE' => l10n.errorGeocodingUnavailable,
     'FUEL_PRICE_MISSING' => l10n.errorFuelPriceMissing,
     'FUEL_SYNC_UNAVAILABLE' => l10n.errorFuelSyncUnavailable,
+    'ROUTE_NAME_EXISTS' => l10n.errorRouteNameExists,
+    'ROUTE_LIMIT_REACHED' => l10n.errorRouteLimit,
+    'ROUTE_VEHICLE_MISSING' => l10n.errorRouteVehicleMissing,
+    'REAL_CONSUMPTION_UNAVAILABLE' => l10n.errorRealConsumptionUnavailable,
     'INTERNAL_ERROR' => l10n.errorGeneric,
     _ => l10n.errorGeneric,
   };

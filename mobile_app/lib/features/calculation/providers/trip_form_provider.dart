@@ -38,6 +38,12 @@ class TripFormNotifier extends Notifier<TripForm> {
     return const TripForm();
   }
 
+  /// Kayıtlı yolculuğu tek adımda yükler; özel fiyat seçili araca ait kalır.
+  void load(TripForm trip) => state = trip.copyWith(
+        stops: [for (final stop in trip.stops) _unique(stop)],
+        customFuelPriceText: state.customFuelPriceText,
+      );
+
   void setOrigin(GeoPoint point) =>
       state = state.withEnds(point, state.destination);
 

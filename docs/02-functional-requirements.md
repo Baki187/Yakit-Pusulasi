@@ -68,7 +68,7 @@ aynen anılır; izlenebilirlik bu kodlarla kurulur.
 | Kod | Gereksinim | Öncelik | Durum |
 |---|---|---|---|
 | FR-TOLL-01 | Köprü ve tüneller (sabit ücretli geçişler) için tarife tablosu tutulur; rota bir geçişin yakınından geçiyorsa ücret maliyete eklenir. Yalnızca otomobil sınıfı. | S | Yeni |
-| FR-TOLL-02 | Ücretli otoyollar için hat bazında tek **tahmini** sabit ücret tutulur; rota o hattı kullanıyorsa bu tutar maliyete eklenir. Hatlar rota adım adı veya yol kodu ile eşlenir. | S | Yeni |
+| FR-TOLL-02 | Ücretli otoyollar için hat bazında tam parkur ücreti ve uzunluk tutulur; rotanın o hatta gittiği mesafeyle orantılı **tahmini** ücret maliyete eklenir. Hatlar yol kodu veya rota adım adı ile eşlenir. | S | Yeni |
 | FR-TOLL-03 | `ADMIN` geçiş tarifelerini (ücret, geçerlilik tarihi) bir ekrandan günceller. | S | Yeni |
 | FR-TOLL-04 | Sonuç ekranı geçiş ücretlerini **"tahmini"** olarak etiketler ve tarifenin son güncelleme tarihini gösterir. Ücretler kesin tutar gibi sunulmaz. | S | Yeni |
 

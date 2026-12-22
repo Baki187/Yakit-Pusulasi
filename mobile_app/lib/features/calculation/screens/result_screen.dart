@@ -4,7 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/providers/auth_controller.dart';
+import '../../auth/providers/permission_provider.dart';
+import '../../auth/widgets/login_required_sheet.dart';
 import '../../fuel/screens/fuel_prices_screen.dart';
+import '../../route/screens/route_detail_screen.dart';
+import '../../route/widgets/save_route_sheet.dart';
 import '../../vehicle/utils/fuel_type_rules.dart';
 import '../../vehicle/utils/vehicle_format.dart';
 import '../models/route_cost_result.dart';
@@ -22,7 +27,15 @@ class ResultScreen extends ConsumerWidget {
   final TripForm trip;
   final RouteCostResult result;
 
-  const ResultScreen({super.key, required this.trip, required this.result});
+  /// Kayıtlı rotadan açılan sonuçta `false`: rota zaten kayıtlıdır.
+  final bool canSave;
+
+  const ResultScreen({
+    super.key,
+    required this.trip,
+    required this.result,
+    this.canSave = false,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,6 +73,7 @@ class ResultScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 16),
+                        if (canSave) _SaveButton(trip: trip, result: result),
                         _Actions(trip: trip, result: result),
                       ],
                     ),
@@ -278,6 +292,70 @@ class _ResultCard extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Misafirde de görünür; dokununca önce giriş istenir.
+class _SaveButton extends ConsumerStatefulWidget {
+  final TripForm trip;
+  final RouteCostResult result;
+
+  const _SaveButton({required this.trip, required this.result});
+
+  @override
+  ConsumerState<_SaveButton> createState() => _SaveButtonState();
+}
+
+class _SaveButtonState extends ConsumerState<_SaveButton> {
+  bool _saved = false;
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final signedIn =
+        await requireSignIn(context, ref, message: l10n.routeLoginMessage);
+    if (!signedIn || !mounted) return;
+    if (!ref.read(permissionProvider).contains(AppPermission.routeOwnManage)) {
+      return;
+    }
+    final route = await showSaveRouteSheet(
+      context,
+      ref,
+      trip: widget.trip,
+      result: widget.result,
+    );
+    if (route == null || !mounted) return;
+    setState(() => _saved = true);
+    final navigator = Navigator.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(l10n.saved),
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.view,
+          onPressed: () => navigator.push(MaterialPageRoute<void>(
+            builder: (_) => RouteDetailScreen(routeId: route.id),
+          )),
+        ),
+      ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isGuest =
+        ref.watch(authControllerProvider.select((s) => s is AuthGuest));
+    if (!isGuest && !hasPermission(ref, AppPermission.routeOwnManage)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: FilledButton.icon(
+        onPressed: _saved ? null : _save,
+        icon: Icon(_saved ? Icons.check : Icons.bookmark_add_outlined),
+        label: Text(_saved ? l10n.saved : l10n.save),
+      ),
+    );
+  }
 }
 
 class _Actions extends ConsumerWidget {

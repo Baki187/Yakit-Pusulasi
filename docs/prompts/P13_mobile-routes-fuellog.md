@@ -54,9 +54,9 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 | Kaydedilen rota | S06'ya verilen `TripForm` ve hesaplamada kullanılan araçtan oluşturulur (S04'teki formun o anki hâlinden değil). Etiketi olmayan nokta için koordinat metni (`GeoPoint.displayName`) etiket olur |
 | Kaydedilmemiş araçla kaydetme | Hesaplama misafirin kaydedilmemiş aracıyla yapıldıysa rota araçsız kaydedilir; alt sayfada "Bu araç hesabına kayıtlı değil; rota araçsız kaydedilecek" notu görünür |
 | S06 "Kaydet" | S04'ten açılan S06'da görünür; S13'ten açılan S06'da görünmez. Başarıda düğme "Kaydedildi" hâline gelir (tekrar kaydedilemez) ve snackbar'daki "Görüntüle" S13'ü açar |
-| Aylık maliyet kartı (S13) | Gün seçilmemişse "Haftada kaç gün kullandığını seç". Gün var ama bu oturumda hesaplama yoksa "Aylık tutarı görmek için güncel fiyatla hesapla". Hesaplama sonrası yanıttaki `monthlyCostTl`; gün sonradan değişirse son toplamdan `route.md` kural 5 formülüyle güncellenir (`utils/monthly_cost.dart`, yalnızca gösterim) |
+| Aylık maliyet kartı (S13) | Gün seçilmemişse "Haftada kaç gün kullandığını seç". Gün var ama bu oturumda hesaplama yoksa "Aylık tutarı görmek için güncel fiyatla hesapla". S06'dan kaydedilen rotada kaydedilen sonucun toplamı bu oturumdaki hesaplama sayılır, aylık tutar S13 ilk açıldığında görünür. Hesaplama sonrası yanıttaki `monthlyCostTl`; araç değişirse tutar silinir ve yeniden hesaplama istenir; gün sonradan değişirse son toplamdan `route.md` kural 5 formülüyle güncellenir (`utils/monthly_cost.dart`, yalnızca gösterim) |
 | S13'te değişiklikler | Ad, haftalık gün ve araç değişikliği `PUT` ile kaydedilir (tam gövde: diğer alanlar rotadaki değerleriyle gönderilir). Hata olursa önceki değere döner ve snackbar |
-| Araçsız rota | S13'te uyarı ve "Araç seç" (kullanıcının araçları); seçim `PUT` ile rotaya kalıcı yazılır, ardından hesaplama açılır |
+| Araçsız rota | S13'te uyarı ve "Araç seç" (kullanıcının araçları); seçim `PUT` ile rotaya kalıcı yazılır ve "Güncel fiyatla hesapla" düğmesi etkinleşir (hesaplama kendiliğinden başlamaz) |
 | "Hesapla ekranında aç" | Noktalar, gidiş-dönüş ve kişi sayısı S04 formuna yüklenir (`trip_form_provider`'a tek adımda yükleme metodu); rotanın aracı kullanıcının araçlarındaysa seçili araç olur; Hesapla sekmesine geçilir |
 | Saklama süresi bilgisi (S12) | Profildeki `routeRetention`; `unlimited` ise gösterilmez. Kartta `expiresAt` 7 günden yakınsa "X gün sonra silinecek" uyarısı |
 | Verinin yenilenmesi | Rota kaydı, düzenleme, silme veya yeniden hesaplama sonrası S12 listesi; yakıt kaydı ekleme, düzenleme, silme sonrası S14 listesi ve istatistik; öneri uygulanınca ayrıca `userVehiclesProvider` yenilenir. Oturum değişince iki modülün tüm verisi temizlenir |
@@ -106,7 +106,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
     - Yeni ekranların 360 dp genişlikte ve 1,3 metin ölçeğinde taşma vermediği yerleşim testi (P06–P08'deki yerleşim testlerinin kalıbıyla).
     - Mevcut testler geçmeye devam eder.
 
-11. **[AJAN] Doğrulama**: Bölüm 5'teki komutları sırayla çalıştır, gerçek çıktıyı rapora işle.
+11. **[AJAN] Gezinme renkleri ve doğrulama**: `app_theme.dart`'ta `secondaryContainer` = Vurgu yüzeyi, `onSecondaryContainer` = Vurgu; alt gezinme ve yan rayda seçili simge `onPrimaryContainer`, diğerleri soluk metin rengi; `theme_test.dart`'a iki temada seçili simge / gösterge kontrastı ≥ 4,5 testi. Ardından doğrulama: Bölüm 5'teki komutları sırayla çalıştır, gerçek çıktıyı rapora işle.
 
 12. **[İNSAN] Emülatör denemesi** (backend IntelliJ'de çalışırken, `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080`):
     1. Misafir: bir rota hesapla, S06'da Kaydet → giriş istemi; giriş yap → aynı sonuçta kaydetme sayfası açılır, kaydet.
@@ -140,3 +140,4 @@ Bir komut çalıştırılamazsa "çalıştırılmadı" yaz ve nedenini belirt.
 ## Sürüm notları
 
 - v1 (2026-12-22): ilk yazım.
+- v2 (2026-12-22): S06'dan kaydedilen rotanın aylık tutarı S13'te hemen görünür; araçsız rotada araç seçimi yalnızca hesapla düğmesini etkinleştirir; araç değişince aylık tutar silinir. Gezinme simgesi renkleri ve kontrast testi eklendi.

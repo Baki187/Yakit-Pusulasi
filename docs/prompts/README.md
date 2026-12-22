@@ -119,7 +119,7 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P00 | Temizlik ve Android derleme (bakım) | Altyapı | yok | — | Doğrulandı (K8: paylaşım alındı, konum çözümleme P02 sonrası backend ile denenecek) |
 | P01 | Ortam kurulumu ve doğrulama | Altyapı | yok | — | Doğrulandı |
 | P02 | Backend iskeleti | Altyapı (backend) | P01 | — | Doğrulandı (v2, K1–K10 geçti; 29 test) |
-| P03 | Mobil iskelet (Flutter) | Altyapı (mobil) | P01 | — | Doğrulandı (v2, K1–K9 geçti; 34 test) |
+| P03 | Mobil iskelet (Flutter) | Altyapı (mobil) | P01 | — | Doğrulandı (v3, K1–K9 geçti; v3 renk eklemesi P13 ile uygulandı) |
 | P04 | Backend kimlik altyapısı ve giriş (V7, V8, güvenlik) | Kimlik ve yetki (backend 1/3) | P02 | FR-AUTH-01..06, FR-ROLE-01..03 | Doğrulandı (v2, K1–K16 geçti; 76 test) |
 | P05 | Backend kullanıcı yönetimi, ilk yönetici ve entegrasyon testleri | Kimlik ve yetki (backend 2/3) | P04 | FR-AUTH-07, FR-AUTH-08, FR-ROLE-05..07 | Doğrulandı (v2, K1–K11 geçti; 96 birim + 64 entegrasyon testi) |
 | P06 | Mobil kimlik (giriş, kayıt, profil, yetkiye göre menü) | Kimlik ve yetki (mobil 3/3) | P03, P05 | FR-AUTH-01..04, FR-AUTH-06..08, FR-ROLE-04 | Doğrulandı (v1, K1–K11 geçti; 95 test) |
@@ -129,5 +129,7 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P10 | Mobil hesaplama ve adres (S04, S05, S06) | Hesaplama (mobil) | P08, P09 | FR-CALC-01..10, FR-SHARE-01..03 | Doğrulandı (v1, K1–K10 geçti; 190 test) |
 | P11 | Yakıt fiyatı modülü (V11, S11, S27, misafir özel fiyat, zaman aşımı, harita kaynak gösterimi) | Yakıt fiyatı (backend ve mobil) | P09, P10 | FR-FUEL-01..04, FR-FUEL-06 | Doğrulandı (v1, K1–K11 geçti; 267 birim + 141 entegrasyon + 212 mobil test) |
 | P12 | Backend kayıtlı rotalar, yakıt defteri ve bakım görevi (V12) | Rotalar ve yakıt defteri (backend) | P11 | FR-ROUTE-01..05, FR-LOG-01..05 | Doğrulandı (v2, K1–K8 geçti; 307 birim + 169 entegrasyon testi) |
-| P13 | Mobil kayıtlı rotalar ve yakıt defteri (S12–S15) | Rotalar ve yakıt defteri (mobil) | P12 | FR-ROUTE-01..05, FR-LOG-01..05 | Taslak |
+| P13 | Mobil kayıtlı rotalar ve yakıt defteri (S12–S15) | Rotalar ve yakıt defteri (mobil) | P12 | FR-ROUTE-01..05, FR-LOG-01..05 | Doğrulandı (v2, K1–K9 geçti; 282 test) |
+| P14 | Backend geçiş ücretleri (V13) | Geçiş ücretleri (backend) | P12 | FR-TOLL-01..04, FR-CALC-05 | Taslak |
+| P15 | Mobil geçiş ücretleri (S06 dökümü, S28) | Geçiş ücretleri (mobil) | P13, P14 | FR-TOLL-01..04, FR-CALC-05 | Planlandı |
 

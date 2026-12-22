@@ -1,10 +1,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/core/navigation/home_shell.dart';
 import 'package:mobile_app/features/calculation/widgets/route_map.dart';
 import 'helpers/auth_test_kit.dart';
 import 'helpers/fake_http_adapter.dart';
+import 'helpers/route_fuel_log_test_kit.dart';
+import 'helpers/vehicle_test_kit.dart';
 
 List<String> _barLabels(WidgetTester tester) => tester
     .widgetList<NavigationDestination>(find.byType(NavigationDestination))
@@ -18,6 +21,8 @@ Future<void> _settle(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+const _userTabs = ['Hesapla', 'Rotalar', 'Defter', 'Araçlarım', 'Hesabım'];
 
 Future<AuthTestKit> _signedIn(
   WidgetTester tester, {
@@ -49,8 +54,62 @@ void main() {
     final kit = await _signedIn(tester);
     await kit.pump(tester, const HomeShell());
     await _settle(tester);
-    expect(_barLabels(tester), ['Hesapla', 'Araçlarım', 'Hesabım']);
+    expect(_barLabels(tester), _userTabs);
   });
+
+  testWidgets('Rotalar ve Defter verisi sekme ilk açılınca istenir',
+      (tester) async {
+    final kit = await signedInKit(
+      tester,
+      (o) => switch (o.path) {
+        '/api/me/vehicles' => jsonResponse(200, [vehicleJson(1, primary: true)]),
+        '/api/me/fuel-logs' => fuelLogPage([]),
+        '/api/me/vehicles/1/fuel-stats' => jsonResponse(200, fuelStatsJson()),
+        _ => null,
+      },
+    );
+    await kit.pump(tester, const HomeShell());
+    await _settle(tester);
+    expect(kit.server.count('GET /api/me/routes'), 0);
+    expect(kit.server.count('GET /api/me/fuel-logs'), 0);
+    expect(kit.server.count('GET /api/me/vehicles/1/fuel-stats'), 0);
+
+    await tester.tap(find.text('Rotalar'));
+    await _settle(tester);
+    expect(kit.server.count('GET /api/me/routes'), 1);
+    expect(kit.server.count('GET /api/me/fuel-logs'), 0);
+
+    await tester.tap(find.text('Defter'));
+    await _settle(tester);
+    expect(kit.server.count('GET /api/me/fuel-logs'), 1);
+    expect(kit.server.count('GET /api/me/vehicles/1/fuel-stats'), 1);
+
+    // Sekmeye dönünce veri yeniden istenmez.
+    await tester.tap(find.text('Rotalar'));
+    await _settle(tester);
+    expect(kit.server.count('GET /api/me/routes'), 1);
+  });
+
+  for (final lang in ['tr', 'en']) {
+    testWidgets('360 dp genişlikte beş etiket tek satırda sığar ($lang)',
+        (tester) async {
+      await loadRoboto(tester);
+      final kit = await _signedIn(tester);
+      await kit.pump(tester, const HomeShell(), lang: lang);
+      await _settle(tester);
+      expect(_barLabels(tester), hasLength(5));
+      for (final label in _barLabels(tester)) {
+        final text = find.descendant(
+            of: find.byType(NavigationBar), matching: find.text(label));
+        final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(of: text, matching: find.byType(RichText)).first);
+        final width = paragraph.getMaxIntrinsicWidth(double.infinity);
+        expect(width, lessThanOrEqualTo(paragraph.size.width + 0.01),
+            reason: '$label satıra sığmıyor');
+        expect(width, lessThanOrEqualTo(360 / 5), reason: label);
+      }
+    });
+  }
 
   testWidgets('sekmeyi rol adı değil yetki belirler', (tester) async {
     final kit = await _signedIn(
@@ -91,7 +150,7 @@ void main() {
     await tester.runAsync(
         () => kit.auth.login(email: 'a@b.co', password: 'parola123'));
     await _settle(tester);
-    expect(_barLabels(tester), ['Hesapla', 'Araçlarım', 'Hesabım']);
+    expect(_barLabels(tester), _userTabs);
     expect(tester.state(find.byType(RouteMap)), same(map));
   });
 

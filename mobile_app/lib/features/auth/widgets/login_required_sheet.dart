@@ -9,15 +9,19 @@ import '../screens/register_screen.dart';
 /// Kayıt gerektiren eylemden önce çağrılır.
 ///
 /// Kullanıcı girişliyse hemen `true` döner; değilse alt sayfayı açar ve
-/// giriş veya kayıt tamamlanırsa `true` döner.
-Future<bool> requireSignIn(BuildContext context, WidgetRef ref) async {
+/// giriş veya kayıt tamamlanırsa `true` döner. [message] girişin nedenidir.
+Future<bool> requireSignIn(
+  BuildContext context,
+  WidgetRef ref, {
+  String? message,
+}) async {
   if (ref.read(authControllerProvider) is AuthSignedIn) return true;
 
   final screen = await showModalBottomSheet<Widget>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => const LoginRequiredSheet(),
+    builder: (_) => LoginRequiredSheet(message: message),
   );
   if (screen == null || !context.mounted) return false;
 
@@ -30,7 +34,9 @@ Future<bool> requireSignIn(BuildContext context, WidgetRef ref) async {
 
 /// Seçilen ekranla (giriş veya kayıt) kapanır; vazgeçilirse `null` döner.
 class LoginRequiredSheet extends StatelessWidget {
-  const LoginRequiredSheet({super.key});
+  final String? message;
+
+  const LoginRequiredSheet({super.key, this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +55,10 @@ class LoginRequiredSheet extends StatelessWidget {
               style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
-            Text(l10n.loginRequiredMessage, textAlign: TextAlign.center),
+            Text(
+              message ?? l10n.loginRequiredMessage,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () =>
