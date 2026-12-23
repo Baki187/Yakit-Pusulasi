@@ -1,10 +1,10 @@
 # 04 — Veritabanı Tasarımı
 
-Taslak v1 — 19 Aralık 2026. Veritabanı: PostgreSQL (geliştirmede 14.x). Şema yönetimi:
+Sürüm 1.0 — 19 Aralık 2026. Veritabanı: PostgreSQL (geliştirmede 14.x). Şema yönetimi:
 Flyway migration'ları; Hibernate `ddl-auto=validate`. Adlandırma kuralları:
 `07-coding-standards.md` Bölüm 4.
 
-Gösterim: **[Mevcut]** kodda var, **[Değişecek]** var ama değişecek, **[Yeni]** yok.
+Gösterim: **[C]** işaretli tablolar sonraki sürümdedir; diğerleri kuruludur.
 Öncelik sütunu `02-functional-requirements.md` ile aynıdır (M / S / C).
 
 ## 1. Özet
@@ -71,7 +71,7 @@ yalnızca son güncelleyen kullanıcıya (`updated_by`) referans verir.
 
 ### 4.1 Araç kataloğu
 
-**`brands` [Mevcut]** — FR-VEH-01, FR-VEH-06
+**`brands`** — FR-VEH-01, FR-VEH-06
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -80,7 +80,7 @@ yalnızca son güncelleyen kullanıcıya (`updated_by`) referans verir.
 | country | VARCHAR(50) | | Menşe ülke |
 | created_at | TIMESTAMP | DEFAULT NOW() | |
 
-**`models` [Mevcut]** — FR-VEH-01, FR-VEH-06
+**`models`** — FR-VEH-01, FR-VEH-06
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -91,7 +91,7 @@ yalnızca son güncelleyen kullanıcıya (`updated_by`) referans verir.
 | end_year | INTEGER | | NULL = hâlâ üretimde |
 | | | UNIQUE (brand_id, name) | |
 
-**`trims` [Mevcut]** — FR-VEH-01, FR-VEH-06. Donanım / motor seçeneği ve fabrika tüketimi.
+**`trims`** — FR-VEH-01, FR-VEH-06. Donanım / motor seçeneği ve fabrika tüketimi.
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -115,7 +115,7 @@ yalnızca son güncelleyen kullanıcıya (`updated_by`) referans verir.
 
 ### 4.2 Kullanıcı araçları ve öneriler
 
-**`user_vehicles` [Değişecek]** — FR-VEH-02, FR-VEH-03, FR-VEH-07
+**`user_vehicles`** — FR-VEH-02, FR-VEH-03, FR-VEH-07
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -139,7 +139,7 @@ Kısıtlar ve indeksler:
 
 Tüketim önceliği (iş kuralı): doğrudan değer doluysa o kullanılır; yoksa yüzde fark doluysa fabrika × (1 + yüzde/100); ikisi de boşsa fabrika değeri.
 
-**`vehicle_suggestions` [Değişecek]** — FR-VEH-04, FR-VEH-05
+**`vehicle_suggestions`** — FR-VEH-04, FR-VEH-05
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -162,7 +162,7 @@ Tüketim önceliği (iş kuralı): doğrudan değer doluysa o kullanılır; yoks
 
 ### 4.3 Yakıt fiyatı
 
-**`fuel_prices` [Değişecek]** — FR-FUEL-01, FR-FUEL-02, FR-FUEL-04, FR-NOTIF-04
+**`fuel_prices`** — FR-FUEL-01, FR-FUEL-02, FR-FUEL-04, FR-NOTIF-04
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -176,7 +176,7 @@ Fiyat geçmişi tutulmaz. Zam bildirimi, güncelleme anında eski değer ile yen
 
 ### 4.4 Kimlik ve yetki
 
-**`users` [Yeni]** — FR-AUTH-01..08, FR-ROLE-07
+**`users`** — FR-AUTH-01..08, FR-ROLE-07
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -193,7 +193,7 @@ Fiyat geçmişi tutulmaz. Zam bildirimi, güncelleme anında eski değer ile yen
 
 Kısıt: `uq_users_email_lower` — `UNIQUE (LOWER(email))`.
 
-**`roles` [Yeni]** — FR-ROLE-01, FR-ROLE-02
+**`roles`** — FR-ROLE-01, FR-ROLE-02
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -204,7 +204,7 @@ Kısıt: `uq_users_email_lower` — `UNIQUE (LOWER(email))`.
 
 `GUEST` rolü, hesapsız isteklere uygulanan yetkileri tanımlamak için vardır; hiçbir `users` kaydına atanmaz.
 
-**`permissions` [Yeni]** — FR-ROLE-02
+**`permissions`** — FR-ROLE-02
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -214,7 +214,7 @@ Kısıt: `uq_users_email_lower` — `UNIQUE (LOWER(email))`.
 
 Başlangıç yetki kodları: `CATALOG_READ`, `CALC_RUN`, `VEHICLE_OWN_MANAGE`, `ROUTE_OWN_MANAGE`, `FUEL_LOG_OWN_MANAGE`, `NOTIFICATION_OWN_READ`, `SUGGESTION_CREATE`, `PROFILE_OWN_MANAGE`, `FUEL_PRICE_UPDATE`, `CATALOG_MANAGE`, `SUGGESTION_REVIEW`, `TOLL_EDIT`, `USER_VIEW`, `USER_BLOCK`, `STATS_VIEW`, `ROLE_ASSIGN`, `AUDIT_VIEW`, `SETTINGS_EDIT`. Hangi rolün hangi yetkiye sahip olduğu matrisi `06-authentication-authorization.md` içinde.
 
-**`role_permissions` [Yeni]**
+**`role_permissions`**
 
 | Sütun | Tip | Kısıt |
 |---|---|---|
@@ -222,7 +222,7 @@ Başlangıç yetki kodları: `CATALOG_READ`, `CALC_RUN`, `VEHICLE_OWN_MANAGE`, `
 | permission_id | BIGINT | FK → permissions, ON DELETE CASCADE |
 | | | PK (role_id, permission_id) |
 
-**`user_roles` [Yeni]** — FR-ROLE-05
+**`user_roles`** — FR-ROLE-05
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -232,7 +232,7 @@ Başlangıç yetki kodları: `CATALOG_READ`, `CALC_RUN`, `VEHICLE_OWN_MANAGE`, `
 | assigned_at | TIMESTAMP | DEFAULT NOW() | |
 | | | PK (user_id, role_id) | |
 
-**`refresh_tokens` [Yeni]** — FR-AUTH-03, FR-AUTH-04
+**`refresh_tokens`** — FR-AUTH-03, FR-AUTH-04
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -247,7 +247,7 @@ Başlangıç yetki kodları: `CATALOG_READ`, `CALC_RUN`, `VEHICLE_OWN_MANAGE`, `
 
 ### 4.5 Kayıtlı rotalar ve yakıt defteri
 
-**`saved_routes` [Yeni]** — FR-ROUTE-01..05
+**`saved_routes`** — FR-ROUTE-01..05
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -273,7 +273,7 @@ Başlangıç yetki kodları: `CATALOG_READ`, `CALC_RUN`, `VEHICLE_OWN_MANAGE`, `
 
 Süre dolumu: günlük temizlik görevi, sahibinin `users.route_retention` değerine göre `last_used_at` tarihi süreyi aşan rotaları siler (`unlimited` olanlara dokunmaz). Görev, zamanlanmış dış çağrıyla tetiklenir (Render uyku modu nedeniyle).
 
-**`saved_route_stops` [Yeni]** — FR-CALC-02, FR-ROUTE-01
+**`saved_route_stops`** — FR-CALC-02, FR-ROUTE-01
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -287,7 +287,7 @@ Süre dolumu: günlük temizlik görevi, sahibinin `users.route_retention` değe
 
 Durak sayısı üst sınırı servis katmanında `app_settings.max_route_stops` (varsayılan 8) ile uygulanır.
 
-**`fuel_logs` [Yeni]** — FR-LOG-01..05
+**`fuel_logs`** — FR-LOG-01..05
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -304,7 +304,7 @@ Durak sayısı üst sınırı servis katmanında `app_settings.max_route_stops` 
 
 İndeks: `idx_fuel_logs_vehicle_date` (`user_vehicle_id`, `fueled_at`).
 
-**`route_calculations` [Yeni]** — FR-CALC-10, FR-ADMIN-03
+**`route_calculations`** — FR-CALC-10, FR-ADMIN-03
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -323,7 +323,7 @@ Koordinat veya adres saklanmaz. İndeksler: `idx_route_calculations_created_at`,
 
 ### 4.6 Geçiş ücretleri
 
-**`toll_points` [Yeni]** — FR-TOLL-01, FR-TOLL-03, FR-TOLL-04. Köprü ve tüneller.
+**`toll_points`** — FR-TOLL-01, FR-TOLL-03, FR-TOLL-04. Köprü ve tüneller.
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -339,7 +339,7 @@ Koordinat veya adres saklanmaz. İndeksler: `idx_route_calculations_created_at`,
 | updated_at | TIMESTAMP | DEFAULT NOW() | |
 | updated_by | BIGINT | FK → users, ON DELETE SET NULL | |
 
-**`toll_roads` [Yeni]** — FR-TOLL-02, FR-TOLL-03, FR-TOLL-04. Ücretli otoyol hatları.
+**`toll_roads`** — FR-TOLL-02, FR-TOLL-03, FR-TOLL-04. Ücretli otoyol hatları.
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -360,7 +360,7 @@ Kısıt: `road_ref` ve `name_pattern`'den en az biri dolu olmalı (`CHECK`).
 
 ### 4.7 Bildirim
 
-**`notifications` [Yeni]** — FR-NOTIF-01, FR-NOTIF-04
+**`notifications`** — FR-NOTIF-01, FR-NOTIF-04
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -385,7 +385,7 @@ Kısıt: `road_ref` ve `name_pattern`'den en az biri dolu olmalı (`CHECK`).
 | created_at | TIMESTAMP | DEFAULT NOW() | |
 | last_seen_at | TIMESTAMP | DEFAULT NOW() | |
 
-**`notification_preferences` [Yeni]** — FR-NOTIF-05
+**`notification_preferences`** — FR-NOTIF-05
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -395,7 +395,7 @@ Kısıt: `road_ref` ve `name_pattern`'den en az biri dolu olmalı (`CHECK`).
 
 ### 4.8 Yönetim
 
-**`audit_logs` [Yeni]** — FR-ADMIN-04
+**`audit_logs`** — FR-ADMIN-04
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|
@@ -409,7 +409,7 @@ Kısıt: `road_ref` ve `name_pattern`'den en az biri dolu olmalı (`CHECK`).
 
 İndeksler: `idx_audit_logs_created_at`, `idx_audit_logs_actor`. Salt okunur; güncelleme/silme uç noktası yoktur. 12 aydan eski kayıtları günlük bakım görevi siler.
 
-**`app_settings` [Yeni]** — FR-ADMIN-05
+**`app_settings`** — FR-ADMIN-05
 
 | Sütun | Tip | Kısıt | Açıklama |
 |---|---|---|---|

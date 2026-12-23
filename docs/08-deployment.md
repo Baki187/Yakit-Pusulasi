@@ -1,6 +1,6 @@
 # 08 — Yayın ve İşletim
 
-Durum: Taslak v1 — 23 Aralık 2026. Mimari karar: `03-technical-architecture.md` Bölüm 4. Bu doküman canlı ortamın nasıl
+Sürüm 1.0 — 23 Aralık 2026. Mimari karar: `03-technical-architecture.md` Bölüm 4. Bu doküman canlı ortamın nasıl
 kurulduğunu, doğrulandığını ve işletildiğini tanımlar.
 
 ## 1. Canlı ortam

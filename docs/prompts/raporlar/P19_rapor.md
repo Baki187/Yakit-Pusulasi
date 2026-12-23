@@ -1,7 +1,7 @@
 # P19 Raporu
 Tarih: 2026-12-23
 
-Durum: **Adım 12 bekliyor [İNSAN].** K1–K10 geçti; v2 yayınlandıktan sonra Y3, Y6 ve Y7 canlıda yeniden çalıştırıldı ve geçti. Yalnızca K11 (telefonda deneme) kaldı.
+Durum: **TAMAMLANDI.** K1–K11 geçti.
 
 Canlı adres: https://yakit-pusulasi.onrender.com
 
@@ -20,7 +20,7 @@ Canlı adres: https://yakit-pusulasi.onrender.com
 | 9 Kurulum | geçti | [İNSAN] Kullanıcı beyanı: Neon ve Render kuruldu, servis Live, imza anahtarı hazır |
 | 10 Canlı doğrulama | geçti | Y1–Y8; Y3, Y6, Y7 v2 yayınından sonra ikinci denemede geçti |
 | 11 İmzalı APK | geçti | Sürüm imzası, 57,5 MB |
-| 12 Telefonda deneme | bekliyor | [İNSAN] |
+| 12 Telefonda deneme | geçti | [İNSAN] |
 
 ## Kabul kriterleri
 
@@ -36,7 +36,7 @@ Canlı adres: https://yakit-pusulasi.onrender.com
 | K8 | `git status --short`; `git grep` | Gizli dosya ve değer yok | Gizli dosya yok; değer sızmamış, not aşağıda | GEÇTİ |
 | K9 | `08` Bölüm 5 Y1–Y8 | Beklenen gibi | Tümü geçti; tablo aşağıda | GEÇTİ |
 | K10 | `flutter build apk --release --dart-define=API_BASE_URL=https://yakit-pusulasi.onrender.com` | APK oluşur; hata ayıklama imzası değil | Oluştu, 60.274.493 bayt (57,5 MB); imzalayan `CN=Yakit Pusulasi` (hata ayıklama APK'sı: `CN=Android Debug`) | GEÇTİ |
-| K11 | Telefonda deneme (İNSAN) | — | Çalıştırılmadı | BEKLİYOR |
+| K11 | Telefonda deneme (İNSAN) | Adım 12'deki akışlar | Beklenen gibi | GEÇTİ |
 
 - **K2 (v2):** `postgres:16` imajıyla, rastgele parolalı tek kullanımlık bir test veritabanında çalıştı ve veritabanı silindi; DB parolası gerekmedi.
 - **K3–K8** v2 değişikliğinden sonra yeniden çalıştırılmadı.

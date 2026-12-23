@@ -1,6 +1,6 @@
 # 05 — Arayüz ve Kullanıcı Deneyimi
 
-Taslak v1 — 19 Aralık 2026. İlgili gereksinimler: FR-UX-01..04, FR-CALC, FR-ROUTE,
+Sürüm 1.0 — 19 Aralık 2026. İlgili gereksinimler: FR-UX-01..04, FR-CALC, FR-ROUTE,
 FR-LOG, FR-NOTIF, FR-ADMIN, FR-I18N. Yetkiler: `06-authentication-authorization.md`.
 Mobil yapı: `03-technical-architecture.md` Bölüm 3.
 

@@ -1,6 +1,6 @@
 # Modül: Geçiş Ücretleri (`toll`)
 
-Taslak v1 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-TOLL-01..04, FR-CALC-05. Tablolar:
+Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-TOLL-01..04, FR-CALC-05. Tablolar:
 `04-database-design.md` Bölüm 4.6. Tespit yöntemi: `03-technical-architecture.md` Bölüm 2.4.
 
 ## 1. Amaç ve kapsam

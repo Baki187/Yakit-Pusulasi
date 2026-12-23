@@ -1,6 +1,6 @@
 # Modül: Kimlik ve Yetki (`auth`)
 
-Taslak v1 — 19 Aralık 2026. Kapsadığı gereksinimler: FR-AUTH-01..08, FR-ROLE-01..07, NFR-01..03.
+Sürüm 1.0 — 19 Aralık 2026. Kapsadığı gereksinimler: FR-AUTH-01..08, FR-ROLE-01..07, NFR-01..03.
 Ayrıntılı kurallar `06-authentication-authorization.md` içindedir; bu doküman modülü tek yerde
 toplar ve uygulamada kullanılacak dosya, sınıf ve uç nokta adlarını sabitler.
 

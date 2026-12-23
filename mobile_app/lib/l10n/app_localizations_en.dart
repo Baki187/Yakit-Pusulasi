@@ -46,9 +46,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server is waking up, this may take a few minutes…';
 
   @override
-  String get offlineBanner => 'You are offline';
-
-  @override
   String get themeSystem => 'System';
 
   @override
@@ -1850,4 +1847,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminFuelNotifyInfo =>
       'Users of a fuel are notified when its price changes.';
+
+  @override
+  String get privacyTitle => 'Privacy policy';
+
+  @override
+  String privacyUpdated(String date) {
+    return 'Updated: $date';
+  }
+
+  @override
+  String get privacyDataTitle => 'What we store';
+
+  @override
+  String get privacyDataBody =>
+      'Your name, your email and an irreversible hash of your password; the vehicles you add; the routes you save (with their location points); your fuel logs; your vehicle suggestions; your notifications.';
+
+  @override
+  String get privacyLocationTitle => 'Your location';
+
+  @override
+  String get privacyLocationBody =>
+      'Your device location is read only when you ask for it and is used to calculate the route. No location history is kept. A location is stored only if you save the route.';
+
+  @override
+  String get privacyRecordsTitle => 'Statistics and security records';
+
+  @override
+  String get privacyRecordsBody =>
+      'Calculation statistics (vehicle, distance, cost; no location) are kept at most for the period set in the app settings. Sign-in and administration events are kept for 12 months, notifications for 90 days.';
+
+  @override
+  String get privacySharingTitle => 'Who receives data';
+
+  @override
+  String get privacySharingBody =>
+      'Route points are sent to the OSRM routing service, address search text to Nominatim and map image requests to OpenStreetMap. These requests do not contain your account details.\n\nData is stored on Render and Neon servers in Frankfurt. There are no ads or tracking tools, and data is not sold.';
+
+  @override
+  String get privacyDeletionTitle => 'Deleting your data';
+
+  @override
+  String get privacyDeletionBody =>
+      'Settings → Delete account: your account, vehicles, routes, fuel logs and notifications are deleted immediately. Your vehicle suggestions, statistics and security records are unlinked from your account.';
+
+  @override
+  String get privacyGuestTitle => 'Using the app as a guest';
+
+  @override
+  String get privacyGuestBody =>
+      'You can calculate without an account; your vehicle choice stays only on your device.';
+
+  @override
+  String get privacyContactTitle => 'Contact';
+
+  @override
+  String get openEmailFailed => 'The email app could not be opened.';
+
+  @override
+  String get signUpPrivacyNotice =>
+      'By signing up you confirm that you have read the privacy policy.';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutSources => 'Data sources';
+
+  @override
+  String get aboutSourceMap => 'Map: OpenStreetMap contributors (ODbL)';
+
+  @override
+  String get aboutSourceRouting => 'Routing: OSRM (FOSSGIS server)';
+
+  @override
+  String get aboutSourceGeocoding => 'Address search: Nominatim';
+
+  @override
+  String get aboutFixMap => 'Fix the map';
+
+  @override
+  String get aboutLicenses => 'Open source licenses';
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../app_info/screens/privacy_policy_screen.dart';
 import '../providers/auth_controller.dart';
 import '../widgets/auth_form.dart';
 
@@ -156,6 +157,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ),
           const SizedBox(height: 24),
           SubmitButton(label: l10n.signUp, busy: _busy, onPressed: _submit),
+          const SizedBox(height: 16),
+          Text(
+            l10n.signUpPrivacyNotice,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          TextButton(
+            // Kayıt sürerken açılırsa başarıda bu ekran yerine o kapanırdı.
+            onPressed: _busy ? null : () => PrivacyPolicyScreen.open(context),
+            child: Text(l10n.privacyTitle),
+          ),
         ],
       ),
     );

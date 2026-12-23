@@ -6,6 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/providers/theme_mode_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../app_info/widgets/about_section.dart';
 import '../../auth/providers/auth_controller.dart';
 import '../../auth/providers/permission_provider.dart';
 import '../../auth/screens/delete_account_screen.dart';
@@ -102,6 +103,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onChanged: _setRetention,
             ),
           ],
+          const SizedBox(height: 16),
+          const AboutSection(),
           if (hasPermission(ref, AppPermission.profileOwnManage)) ...[
             const SizedBox(height: 16),
             Card(

@@ -7,7 +7,7 @@
 | Backend | Spring Boot 3.3.1 (Java 17) REST API |
 | Veritabanı | PostgreSQL (geliştirmede 14.x) |
 | İlk sürüm hedefi | 4 Ocak 2027 |
-| Doküman durumu | Taslak v1 — 19 Aralık 2026 |
+| Doküman sürümü | 1.0 — 19 Aralık 2026 |
 
 ## 1. Amaç
 
@@ -75,7 +75,7 @@ Ayrıntı: `03-technical-architecture.md`.
 
 | Hedef | Karşılığı |
 |---|---|
-| Veri modeli | ~23 çekirdek tablo (`04-database-design.md`) |
+| Veri modeli | 22 tablo (`04-database-design.md`) |
 | Ekranlar | 30 ekran (21 kullanıcı, 9 yönetim) (`05-ui-ux-guidelines.md`) |
 | Online backend | Spring Boot + Neon, tüm veri merkezi |
 | Kimlik doğrulama, oturum | E-posta + parola, JWT (erişim + yenileme) |
@@ -84,27 +84,29 @@ Ayrıntı: `03-technical-architecture.md`.
 | Responsive tasarım | Küçük/büyük ekran ve yatay mod |
 | Dokümantasyon | `docs/` yapısı, `docs/prompts/` indeksi, gereksinimden koda izlenebilirlik |
 
-## 8. Mevcut durum ve hedef
+## 8. İlk sürümün kapsamı
 
-| Konu | Bugün (kod) | Hedef |
-|---|---|---|
-| Kimlik | Anonim UUID (`X-User-ID`), tek yönetici anahtarı (`X-Admin-Key`) | Gerçek hesap, JWT, 4 rol (anonim UUID kalkar) |
-| Tablolar | 6 | ~23 |
-| Ekranlar | 5 | 30 |
-| Hesap motoru | Rota maliyeti, gidiş-dönüş, LPG, PHEV | + ara duraklar, geçiş ücretleri, kişisel tüketim |
-| Yayın | Yerel | Render + Neon |
-| Testler | 13 backend, 1 yer tutucu Flutter | Her modül için backend ve widget testleri |
+| Konu | Durum |
+|---|---|
+| Kimlik | E-posta ve parola, JWT, 4 rol, 18 yetki |
+| Veri modeli | 22 tablo, 15 Flyway migration (V1–V15) |
+| Ekranlar | 30 ekran (`05-ui-ux-guidelines.md` Bölüm 2) |
+| Hesap motoru | Ara duraklar, gidiş-dönüş, LPG, PHEV, geçiş ücretleri, kişisel tüketim |
+| Yayın | Render, Neon ve imzalı APK (`08-deployment.md`) |
+| Testler | 385 birim, 217 entegrasyon, 466 mobil test |
+| Sonraki sürüm | İl bazlı fiyat, push bildirim, topluluk, çevrimdışı kullanım, rota ve araç karşılaştırması |
 
 ## 9. Doküman haritası
 
-| Dosya | Durum |
+| Dosya | Konu |
 |---|---|
-| `01-project-overview.md` | Bu dosya |
-| `02-functional-requirements.md` | Taslak |
-| `03-technical-architecture.md` | Taslak |
-| `04-database-design.md` | Taslak |
-| `05-ui-ux-guidelines.md` | Taslak |
-| `06-authentication-authorization.md` | Taslak |
-| `07-coding-standards.md` | Yazıldı |
-| `modules/*.md` | Yazılacak |
-| `prompts/` | README, P00, P01 yazıldı |
+| `01-project-overview.md` | Amaç, kapsam, roller |
+| `02-functional-requirements.md` | İşlevsel gereksinimler |
+| `03-technical-architecture.md` | Teknik mimari |
+| `04-database-design.md` | Veritabanı tasarımı |
+| `05-ui-ux-guidelines.md` | Ekranlar ve görsel dil |
+| `06-authentication-authorization.md` | Kimlik doğrulama ve yetkiler |
+| `07-coding-standards.md` | Kodlama standartları |
+| `08-deployment.md` | Yayın ve işletim |
+| `modules/*.md` | Modül dokümanları |
+| `prompts/` | Prompt indeksi, ekler ve raporlar |

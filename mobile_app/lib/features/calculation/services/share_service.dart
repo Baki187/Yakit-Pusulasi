@@ -36,7 +36,7 @@ class DeviceExternalActions implements ExternalActions {
 }
 
 class ShareService {
-  static final Uri _mapCopyrightUri =
+  static final Uri mapCopyrightUri =
       Uri.parse('https://www.openstreetmap.org/copyright');
 
   final ExternalActions _actions;
@@ -51,14 +51,15 @@ class ShareService {
       _actions.shareText(tripText(l10n, trip, result));
 
   Future<bool> openGoogleMaps(TripForm trip) =>
-      _open(googleMapsUri(trip.points));
+      openLink(googleMapsUri(trip.points));
 
   Future<bool> openYandexMaps(TripForm trip) =>
-      _open(yandexMapsUri(trip.points));
+      openLink(yandexMapsUri(trip.points));
 
-  Future<bool> openMapCopyright() => _open(_mapCopyrightUri);
+  Future<bool> openMapCopyright() => openLink(mapCopyrightUri);
 
-  Future<bool> _open(Uri url) async {
+  /// Bağlantı açılamazsa `false`.
+  Future<bool> openLink(Uri url) async {
     try {
       return await _actions.openUrl(url);
     } catch (_) {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0E1B2E</color>
+    <!-- Açılış zemini: AppTheme.light zemin rengiyle aynı -->
+    <color name="launch_background">#F1F4F9</color>
+</resources>

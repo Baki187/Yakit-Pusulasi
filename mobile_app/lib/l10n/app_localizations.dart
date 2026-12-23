@@ -167,12 +167,6 @@ abstract class AppLocalizations {
   /// **'Sunucu uyanıyor, birkaç dakika sürebilir…'**
   String get serverWaking;
 
-  /// No description provided for @offlineBanner.
-  ///
-  /// In tr, this message translates to:
-  /// **'Çevrimdışısın'**
-  String get offlineBanner;
-
   /// No description provided for @themeSystem.
   ///
   /// In tr, this message translates to:
@@ -3244,6 +3238,156 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Fiyatı değişen yakıtı kullananlara bildirim gönderilir.'**
   String get adminFuelNotifyInfo;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik politikası'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyUpdated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme: {date}'**
+  String privacyUpdated(String date);
+
+  /// No description provided for @privacyDataTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi bilgileri tutuyoruz'**
+  String get privacyDataTitle;
+
+  /// No description provided for @privacyDataBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adın, e-postan ve parolanın geri çevrilemez özeti; eklediğin araçlar; kaydettiğin rotalar (konum noktalarıyla); yakıt kayıtların; araç önerilerin; bildirimlerin.'**
+  String get privacyDataBody;
+
+  /// No description provided for @privacyLocationTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumun'**
+  String get privacyLocationTitle;
+
+  /// No description provided for @privacyLocationBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazının konumu yalnızca sen istediğinde okunur ve rota hesabı için kullanılır. Konum geçmişi tutulmaz. Bir konum yalnızca sen rotayı kaydedersen saklanır.'**
+  String get privacyLocationBody;
+
+  /// No description provided for @privacyRecordsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstatistik ve güvenlik kayıtları'**
+  String get privacyRecordsTitle;
+
+  /// No description provided for @privacyRecordsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesaplama istatistiği (araç, mesafe, tutar; konum içermez) en çok uygulama ayarlarında belirlenen süre kadar tutulur. Giriş ve yönetim olayları 12 ay, bildirimler 90 gün saklanır.'**
+  String get privacyRecordsBody;
+
+  /// No description provided for @privacySharingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimlerle paylaşılıyor'**
+  String get privacySharingTitle;
+
+  /// No description provided for @privacySharingBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota için noktalar OSRM rota servisine, adres arama metni Nominatim\'e, harita görüntüsü isteği OpenStreetMap\'e gider. Bu istekler hesap bilgini içermez.\n\nVeriler Render ve Neon\'un Frankfurt\'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz.'**
+  String get privacySharingBody;
+
+  /// No description provided for @privacyDeletionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verilerini silme'**
+  String get privacyDeletionTitle;
+
+  /// No description provided for @privacyDeletionBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar → Hesabı sil: hesabın, araçların, rotaların, yakıt kayıtların ve bildirimlerin hemen silinir. Araç önerilerinin, istatistik ve güvenlik kayıtlarının hesabınla bağı kaldırılır.'**
+  String get privacyDeletionBody;
+
+  /// No description provided for @privacyGuestTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir kullanım'**
+  String get privacyGuestTitle;
+
+  /// No description provided for @privacyGuestBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap açmadan hesaplama yapabilirsin; araç seçimin yalnızca cihazında durur.'**
+  String get privacyGuestBody;
+
+  /// No description provided for @privacyContactTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İletişim'**
+  String get privacyContactTitle;
+
+  /// No description provided for @openEmailFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta uygulaması açılamadı.'**
+  String get openEmailFailed;
+
+  /// No description provided for @signUpPrivacyNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt olarak gizlilik politikasını okuduğunu belirtirsin.'**
+  String get signUpPrivacyNotice;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutSources.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri kaynakları'**
+  String get aboutSources;
+
+  /// No description provided for @aboutSourceMap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harita: OpenStreetMap katkıda bulunanlar (ODbL)'**
+  String get aboutSourceMap;
+
+  /// No description provided for @aboutSourceRouting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rota: OSRM (FOSSGIS sunucusu)'**
+  String get aboutSourceRouting;
+
+  /// No description provided for @aboutSourceGeocoding.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres arama: Nominatim'**
+  String get aboutSourceGeocoding;
+
+  /// No description provided for @aboutFixMap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritayı düzelt'**
+  String get aboutFixMap;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık kaynak lisansları'**
+  String get aboutLicenses;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,6 @@
 # Modül: Hesaplama ve Adres (`calculation`)
 
-Taslak v1 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-CALC-01..10, FR-SHARE-01..03, NFR-05, NFR-06.
+Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-CALC-01..10, FR-SHARE-01..03, NFR-05, NFR-06.
 FR-CALC-11 ve 12 (C katmanı) kapsam dışıdır. Tablo: `04-database-design.md` Bölüm 4.5 (`route_calculations`).
 
 ## 1. Amaç ve kapsam

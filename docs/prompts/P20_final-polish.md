@@ -111,4 +111,5 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 
 ## Sürüm notları
 
+- v2 (2026-12-23): gizlilik metninde araç önerilerinin durumu netleştirildi (`app-info.md` Bölüm 5 kural 1).
 - v1 (2026-12-23): ilk yazım.

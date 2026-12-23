@@ -1,6 +1,6 @@
 # 06 — Kimlik Doğrulama ve Yetkilendirme
 
-Taslak v1 — 19 Aralık 2026. İlgili gereksinimler: FR-AUTH-01..09, FR-ROLE-01..07,
+Sürüm 1.0 — 19 Aralık 2026. İlgili gereksinimler: FR-AUTH-01..09, FR-ROLE-01..07,
 FR-ADMIN-01, NFR-01..03. Tablolar: `04-database-design.md` Bölüm 4.4.
 
 ## 1. Roller

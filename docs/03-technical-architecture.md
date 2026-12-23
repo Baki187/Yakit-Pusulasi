@@ -1,6 +1,6 @@
 # 03 — Teknik Mimari
 
-Taslak v1 — 19 Aralık 2026. Sürümler ve kodlama kuralları: `07-coding-standards.md`.
+Sürüm 1.0 — 19 Aralık 2026. Sürümler ve kodlama kuralları: `07-coding-standards.md`.
 Tablolar: `04-database-design.md`. Kimlik ve yetki: `06-authentication-authorization.md`.
 
 ## 1. Genel yapı
@@ -276,17 +276,3 @@ Kurulum, doğrulama ve işletim adımları: `08-deployment.md`.
 1. Dış servisler (OSRM, Nominatim, FCM) testlerde taklit edilir; testler ağa çıkmaz.
 2. Testler ortam değişkeni olmadan çalışır; gerekli değerler `src/test/resources` altındaki test yapılandırmasından gelir.
 3. Her prompt'un kabul kriterleri çalıştırılabilir komuta bağlıdır (`prompts/README.md`).
-
-## 7. Mevcut koddan hedefe geçiş
-
-| Alan | Bugün | Hedef |
-|---|---|---|
-| Kimlik | `X-User-ID`, `X-Admin-Key` filtreleri | Spring Security + JWT (`06`) |
-| Kullanıcı yolları | `/api/users/{userId}/vehicles` | `/api/me/vehicles` |
-| Mobil API adresi | `ApiClient` içinde sabit yerel IP | `--dart-define=API_BASE_URL` |
-| Mobil kimlik | `UserIdentityService` (UUID) | Güvenli depoda token, `authProvider` |
-| Hesap motoru | Rota maliyeti, gidiş-dönüş, LPG, PHEV | + ara duraklar, geçiş ücretleri, kişisel tüketim |
-| Veritabanı | 6 tablo, V1–V6 | 22 tablo, V7–V15 (`04` Bölüm 7) |
-| Hata işleme | `OsrmServiceException` ve `RouteNotFoundException` için işleyici yok | Standart JSON'a çevrilir (`ROUTING_UNAVAILABLE`, `ROUTE_NOT_FOUND`, `GEOCODING_UNAVAILABLE`, `INTERNAL_ERROR`) |
-| Sağlık kontrolü | Yok | `GET /api/health` |
-| Yayın | Yerel | Render + Neon |

@@ -1,6 +1,6 @@
 # Modül: Yakıt Defteri (`fuel-log`)
 
-Taslak v1 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-LOG-01..05. Tablo: `04-database-design.md` Bölüm 4.5
+Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-LOG-01..05. Tablo: `04-database-design.md` Bölüm 4.5
 (`fuel_logs`).
 
 ## 1. Amaç ve kapsam

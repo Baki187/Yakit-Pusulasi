@@ -69,10 +69,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.local_gas_station,
-                        size: 88,
-                        color: theme.colorScheme.primary,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: Image.asset(
+                          'assets/app_icon.png',
+                          width: 104,
+                          height: 104,
+                          excludeFromSemantics: true,
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Text(

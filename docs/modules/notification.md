@@ -1,6 +1,6 @@
 # Modül: Bildirimler (`notification`)
 
-Taslak v1 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-NOTIF-01, 04, 05. Tablolar: `04-database-design.md`
+Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-NOTIF-01, 04, 05. Tablolar: `04-database-design.md`
 Bölüm 4.7. Push bildirim (FR-NOTIF-02, 03) bu sürümün kapsamı dışındadır.
 
 ## 1. Amaç ve kapsam

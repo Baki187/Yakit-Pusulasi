@@ -1,6 +1,6 @@
 # Modül: Yönetim (`admin`)
 
-Taslak v1 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-ADMIN-01..05, FR-ROLE-05, FR-ROLE-07 (ekranlar).
+Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-ADMIN-01..05, FR-ROLE-05, FR-ROLE-07 (ekranlar).
 Tablolar: `04-database-design.md` Bölüm 4.8. Yetkiler: `06-authentication-authorization.md` Bölüm 1.
 
 ## 1. Amaç ve kapsam

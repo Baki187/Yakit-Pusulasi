@@ -45,9 +45,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get serverWaking => 'Sunucu uyanıyor, birkaç dakika sürebilir…';
 
   @override
-  String get offlineBanner => 'Çevrimdışısın';
-
-  @override
   String get themeSystem => 'Sistem';
 
   @override
@@ -1802,4 +1799,91 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get adminFuelNotifyInfo =>
       'Fiyatı değişen yakıtı kullananlara bildirim gönderilir.';
+
+  @override
+  String get privacyTitle => 'Gizlilik politikası';
+
+  @override
+  String privacyUpdated(String date) {
+    return 'Güncelleme: $date';
+  }
+
+  @override
+  String get privacyDataTitle => 'Hangi bilgileri tutuyoruz';
+
+  @override
+  String get privacyDataBody =>
+      'Adın, e-postan ve parolanın geri çevrilemez özeti; eklediğin araçlar; kaydettiğin rotalar (konum noktalarıyla); yakıt kayıtların; araç önerilerin; bildirimlerin.';
+
+  @override
+  String get privacyLocationTitle => 'Konumun';
+
+  @override
+  String get privacyLocationBody =>
+      'Cihazının konumu yalnızca sen istediğinde okunur ve rota hesabı için kullanılır. Konum geçmişi tutulmaz. Bir konum yalnızca sen rotayı kaydedersen saklanır.';
+
+  @override
+  String get privacyRecordsTitle => 'İstatistik ve güvenlik kayıtları';
+
+  @override
+  String get privacyRecordsBody =>
+      'Hesaplama istatistiği (araç, mesafe, tutar; konum içermez) en çok uygulama ayarlarında belirlenen süre kadar tutulur. Giriş ve yönetim olayları 12 ay, bildirimler 90 gün saklanır.';
+
+  @override
+  String get privacySharingTitle => 'Kimlerle paylaşılıyor';
+
+  @override
+  String get privacySharingBody =>
+      'Rota için noktalar OSRM rota servisine, adres arama metni Nominatim\'e, harita görüntüsü isteği OpenStreetMap\'e gider. Bu istekler hesap bilgini içermez.\n\nVeriler Render ve Neon\'un Frankfurt\'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz.';
+
+  @override
+  String get privacyDeletionTitle => 'Verilerini silme';
+
+  @override
+  String get privacyDeletionBody =>
+      'Ayarlar → Hesabı sil: hesabın, araçların, rotaların, yakıt kayıtların ve bildirimlerin hemen silinir. Araç önerilerinin, istatistik ve güvenlik kayıtlarının hesabınla bağı kaldırılır.';
+
+  @override
+  String get privacyGuestTitle => 'Misafir kullanım';
+
+  @override
+  String get privacyGuestBody =>
+      'Hesap açmadan hesaplama yapabilirsin; araç seçimin yalnızca cihazında durur.';
+
+  @override
+  String get privacyContactTitle => 'İletişim';
+
+  @override
+  String get openEmailFailed => 'E-posta uygulaması açılamadı.';
+
+  @override
+  String get signUpPrivacyNotice =>
+      'Kayıt olarak gizlilik politikasını okuduğunu belirtirsin.';
+
+  @override
+  String get aboutTitle => 'Hakkında';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get aboutSources => 'Veri kaynakları';
+
+  @override
+  String get aboutSourceMap =>
+      'Harita: OpenStreetMap katkıda bulunanlar (ODbL)';
+
+  @override
+  String get aboutSourceRouting => 'Rota: OSRM (FOSSGIS sunucusu)';
+
+  @override
+  String get aboutSourceGeocoding => 'Adres arama: Nominatim';
+
+  @override
+  String get aboutFixMap => 'Haritayı düzelt';
+
+  @override
+  String get aboutLicenses => 'Açık kaynak lisansları';
 }

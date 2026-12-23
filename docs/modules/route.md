@@ -1,6 +1,6 @@
 # Modül: Kayıtlı Rotalar (`route`)
 
-Taslak v1 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-ROUTE-01..05. Tablolar: `04-database-design.md`
+Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-ROUTE-01..05. Tablolar: `04-database-design.md`
 Bölüm 4.5 (`saved_routes`, `saved_route_stops`). Bakım görevi: `03-technical-architecture.md`, `06` Bölüm 3.3.
 
 ## 1. Amaç ve kapsam

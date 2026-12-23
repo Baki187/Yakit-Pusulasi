@@ -1,7 +1,7 @@
 name: mobile_app
 description: "Yakıt Pusulası — Flutter Mobile App"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -49,6 +49,22 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
 
+  # Android simgelerini üretir (README "Uygulama simgesi")
+  flutter_launcher_icons: ^0.14.4
+
 flutter:
   generate: true
   uses-material-design: true
+  # Diğer simge dosyaları yalnızca simge üretimi içindir, pakete girmez.
+  assets:
+    - assets/app_icon.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/app_icon.png
+  adaptive_icon_background: '#0E1B2E'
+  adaptive_icon_foreground: assets/app_icon_foreground.png
+  adaptive_icon_monochrome: assets/app_icon_monochrome.png
+  # Kaynak görselin güvenli alan payı kendi içindedir.
+  adaptive_icon_foreground_inset: 0

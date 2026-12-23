@@ -1,6 +1,6 @@
 # Modül: Yakıt Fiyatı (`fuel`)
 
-Taslak v1 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-FUEL-01..04; FR-FUEL-06 isteğe bağlı otomatik
+Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-FUEL-01..04; FR-FUEL-06 isteğe bağlı otomatik
 kaynak olarak. FR-FUEL-05 (il bazlı fiyat, C katmanı) kapsam dışıdır. Tablo: `04-database-design.md` Bölüm 4.3.
 
 ## 1. Amaç ve kapsam

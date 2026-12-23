@@ -1,6 +1,6 @@
 # Modül: Araç (`vehicle`)
 
-Taslak v1 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-VEH-01..07. Tablolar: `04-database-design.md`
+Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-VEH-01..07. Tablolar: `04-database-design.md`
 Bölüm 4.1 ve 4.2. Yetkiler: `06-authentication-authorization.md` Bölüm 1.1 ve 3.
 
 ## 1. Amaç ve kapsam

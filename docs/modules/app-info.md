@@ -1,6 +1,6 @@
 # Modül: Uygulama kimliği ve bilgi (`app_info`)
 
-Taslak v1 — 23 Aralık 2026. Kapsadığı gereksinimler: FR-UX-03, FR-UX-04 (gizlilik, hakkında).
+Sürüm 1.0 — 23 Aralık 2026. Kapsadığı gereksinimler: FR-UX-03, FR-UX-04 (gizlilik, hakkında).
 
 ## 1. Amaç ve kapsam
 
@@ -45,7 +45,7 @@ yükseklik 600 dp'den azken gösterilmez. Cihazda "animasyonları kaldır" açı
    | Konumun | Cihaz konumu yalnızca sen istediğinde okunur ve rota hesabı için kullanılır. Konum geçmişi tutulmaz. Bir konum yalnızca sen rotayı kaydedersen saklanır |
    | İstatistik ve güvenlik kayıtları | Hesaplama istatistiği (araç, mesafe, tutar; konumsuz) en çok ayarlardaki süre kadar; giriş ve yönetim olayları 12 ay; bildirimler 90 gün |
    | Kimlerle paylaşılıyor | Rota için noktalar OSRM rota servisine, adres arama metni Nominatim'e, harita görüntüsü isteği OpenStreetMap'e gider. Bu istekler hesap bilgini içermez. Veriler Render ve Neon'un Frankfurt'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz |
-   | Verilerini silme | Ayarlar → Hesabı sil: hesap, araçlar, rotalar, yakıt kayıtları ve bildirimler hemen silinir. İstatistik ve güvenlik kayıtlarında hesapla bağ kaldırılır |
+   | Verilerini silme | Ayarlar → Hesabı sil: hesap, araçlar, rotalar, yakıt kayıtları ve bildirimler hemen silinir. Araç önerilerinde, istatistik ve güvenlik kayıtlarında hesapla bağ kaldırılır |
    | Misafir kullanım | Hesap açmadan hesaplama yapılabilir; araç seçimi yalnızca cihazda durur |
    | İletişim | E-posta adresi |
 

@@ -12,7 +12,6 @@
   "errorInvalidRequest": "Girdiğin bilgileri kontrol et.",
   "errorVehicleLimit": "Araç sınırına ulaştın.",
   "serverWaking": "Sunucu uyanıyor, birkaç dakika sürebilir…",
-  "offlineBanner": "Çevrimdışısın",
   "themeSystem": "Sistem",
   "themeLight": "Açık",
   "themeDark": "Koyu",
@@ -1034,5 +1033,44 @@
       }
     }
   },
-  "adminFuelNotifyInfo": "Fiyatı değişen yakıtı kullananlara bildirim gönderilir."
+  "adminFuelNotifyInfo": "Fiyatı değişen yakıtı kullananlara bildirim gönderilir.",
+  "privacyTitle": "Gizlilik politikası",
+  "privacyUpdated": "Güncelleme: {date}",
+  "@privacyUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyDataTitle": "Hangi bilgileri tutuyoruz",
+  "privacyDataBody": "Adın, e-postan ve parolanın geri çevrilemez özeti; eklediğin araçlar; kaydettiğin rotalar (konum noktalarıyla); yakıt kayıtların; araç önerilerin; bildirimlerin.",
+  "privacyLocationTitle": "Konumun",
+  "privacyLocationBody": "Cihazının konumu yalnızca sen istediğinde okunur ve rota hesabı için kullanılır. Konum geçmişi tutulmaz. Bir konum yalnızca sen rotayı kaydedersen saklanır.",
+  "privacyRecordsTitle": "İstatistik ve güvenlik kayıtları",
+  "privacyRecordsBody": "Hesaplama istatistiği (araç, mesafe, tutar; konum içermez) en çok uygulama ayarlarında belirlenen süre kadar tutulur. Giriş ve yönetim olayları 12 ay, bildirimler 90 gün saklanır.",
+  "privacySharingTitle": "Kimlerle paylaşılıyor",
+  "privacySharingBody": "Rota için noktalar OSRM rota servisine, adres arama metni Nominatim'e, harita görüntüsü isteği OpenStreetMap'e gider. Bu istekler hesap bilgini içermez.\n\nVeriler Render ve Neon'un Frankfurt'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz.",
+  "privacyDeletionTitle": "Verilerini silme",
+  "privacyDeletionBody": "Ayarlar → Hesabı sil: hesabın, araçların, rotaların, yakıt kayıtların ve bildirimlerin hemen silinir. Araç önerilerinin, istatistik ve güvenlik kayıtlarının hesabınla bağı kaldırılır.",
+  "privacyGuestTitle": "Misafir kullanım",
+  "privacyGuestBody": "Hesap açmadan hesaplama yapabilirsin; araç seçimin yalnızca cihazında durur.",
+  "privacyContactTitle": "İletişim",
+  "openEmailFailed": "E-posta uygulaması açılamadı.",
+  "signUpPrivacyNotice": "Kayıt olarak gizlilik politikasını okuduğunu belirtirsin.",
+  "aboutTitle": "Hakkında",
+  "aboutVersion": "Sürüm {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutSources": "Veri kaynakları",
+  "aboutSourceMap": "Harita: OpenStreetMap katkıda bulunanlar (ODbL)",
+  "aboutSourceRouting": "Rota: OSRM (FOSSGIS sunucusu)",
+  "aboutSourceGeocoding": "Adres arama: Nominatim",
+  "aboutFixMap": "Haritayı düzelt",
+  "aboutLicenses": "Açık kaynak lisansları"
 }

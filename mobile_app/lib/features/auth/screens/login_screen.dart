@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/status_banner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../app_info/widgets/road_scene.dart';
 import '../providers/auth_controller.dart';
 import '../widgets/auth_form.dart';
 import 'register_screen.dart';
@@ -92,6 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Expanded(
             child: AuthFormBody(
               children: [
+                const RoadScene(),
                 Text(
                   l10n.appTitle,
                   textAlign: TextAlign.center,
