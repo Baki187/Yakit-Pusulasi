@@ -1,7 +1,7 @@
 # P19 Raporu
 Tarih: 2026-12-23
 
-Durum: **Adım 10 kaldı (K9); düzeltmeler hazır, push ve yeniden doğrulama bekliyor.** v2 farkı (yedek rota sunucusu, ayrıntılı hata logu, `TRUSTED_PROXY_HOPS=1`) uygulandı, K1 ve K2 yeniden geçti. Y3 riski sürüyor: iki rota sunucusu aynı makinede (Açık sorular 1). K11 bekliyor.
+Durum: **Adım 12 bekliyor [İNSAN].** K1–K10 geçti; v2 yayınlandıktan sonra Y3, Y6 ve Y7 canlıda yeniden çalıştırıldı ve geçti. Yalnızca K11 (telefonda deneme) kaldı.
 
 Canlı adres: https://yakit-pusulasi.onrender.com
 
@@ -18,7 +18,7 @@ Canlı adres: https://yakit-pusulasi.onrender.com
 | 7 Testler ve README | geçti | +7 birim, +1 entegrasyon, +4 mobil test; v2: +6 birim test (rota sunucuları) |
 | 8 Yerel doğrulama | geçti | Aşağıdaki tablo |
 | 9 Kurulum | geçti | [İNSAN] Kullanıcı beyanı: Neon ve Render kuruldu, servis Live, imza anahtarı hazır |
-| 10 Canlı doğrulama | kaldı | Y1, Y2, Y4, Y5, Y8 geçti; Y3, Y6, Y7 kaldı |
+| 10 Canlı doğrulama | geçti | Y1–Y8; Y3, Y6, Y7 v2 yayınından sonra ikinci denemede geçti |
 | 11 İmzalı APK | geçti | Sürüm imzası, 57,5 MB |
 | 12 Telefonda deneme | bekliyor | [İNSAN] |
 
@@ -34,7 +34,7 @@ Canlı adres: https://yakit-pusulasi.onrender.com
 | K6 | `flutter analyze`, `flutter test` | `No issues found!`; başarısız 0 | `No issues found!`; `+446: All tests passed!` (P18: 442; yeni 4) | GEÇTİ |
 | K7 | `grep -rln "usesCleartextTraffic" android/app/src` | Yalnızca `debug` ve `profile` | Yalnızca `debug` ve `profile` | GEÇTİ |
 | K8 | `git status --short`; `git grep` | Gizli dosya ve değer yok | Gizli dosya yok; değer sızmamış, not aşağıda | GEÇTİ |
-| K9 | `08` Bölüm 5 Y1–Y8 | Beklenen gibi | Y3, Y6, Y7 kaldı; tablo aşağıda | KALDI |
+| K9 | `08` Bölüm 5 Y1–Y8 | Beklenen gibi | Tümü geçti; tablo aşağıda | GEÇTİ |
 | K10 | `flutter build apk --release --dart-define=API_BASE_URL=https://yakit-pusulasi.onrender.com` | APK oluşur; hata ayıklama imzası değil | Oluştu, 60.274.493 bayt (57,5 MB); imzalayan `CN=Yakit Pusulasi` (hata ayıklama APK'sı: `CN=Android Debug`) | GEÇTİ |
 | K11 | Telefonda deneme (İNSAN) | — | Çalıştırılmadı | BEKLİYOR |
 
@@ -76,19 +76,20 @@ Saatler Türkiye saatidir (23 Aralık 2026).
 |---|---|---|
 | Y1 | İkisi de 200 `{"status":"UP"}` (0,18 sn; veritabanlı uç 0,94 sn) | GEÇTİ |
 | Y2 | Üçü de 200, dolu: 12 marka, 4 yakıt fiyatı, araç ve durak sınırları | GEÇTİ |
-| Y3 | Taksim → Kızılay, 11:14:22, 11:14:49 ve 11:20:09: üçünde de 503 `ROUTING_UNAVAILABLE`, 0,2–0,9 sn içinde | **KALDI** |
+| Y3 | v2, 11:50:43: Taksim → Kızılay 200, 4,5 sn; 441,26 km, yakıt 947,87 TL, geçiş 943,71 TL (köprü ve iki otoyol), toplam 1.891,58 TL. v1'de üç denemede 503 | GEÇTİ |
 | Y4 | 401 `UNAUTHORIZED`, standart hata | GEÇTİ |
 | Y5 | 400 `INVALID_REQUEST`, standart hata, yığın izi yok | GEÇTİ |
-| Y6 | Ayrı bağlantılarla 34 istekte hiç 429 yok; tek bağlantıyla 45 istekte ilk 429 34. istekte, sonra bir 400 daha | **KALDI** |
-| Y7 | Logdaki öğe sayısı **1** (sahte başlıkla 2); canlıdaki `TRUSTED_PROXY_HOPS` 3 | **KALDI** |
+| Y6 | v2, 11:50:47: her istekte farklı sahte başlık, ayrı bağlantılar; 30.–36. istekler 429. Aynı penceredeki Y3 isteği de sayıldığı için sınır 30. istekte doldu | GEÇTİ |
+| Y7 | v2, 11:51:58: sahte başlıksız 31. istekten itibaren 429; logdaki öğe sayısı 1 = `TRUSTED_PROXY_HOPS` (sayıyı kullanıcı okudu) | GEÇTİ |
 | Y8 | Kullanıcı beyanı: elle çalıştırıldı, 19 saniyede başarılı. Silinen satır sayıları bildirilmedi | GEÇTİ |
 
-- **Y3 inceleme:** Render logunda neden olarak yalnızca `ResourceAccessException` var (kullanıcı okudu). Hata hızlı geldiği için 10 sn'lik zaman aşımı değil. Aynı servise bu bilgisayardan, hem `curl` hem `eclipse-temurin:17-jre` imajındaki Java ile bağlantı 200 döndü. Sorun Render ile `router.project-osrm.org` arasındaki bağlantıda; bağlantının neden koptuğu bilinmiyor.
-- **Y6 ve Y7 nedeni:** Başlıkta 3 öğe olmadığı için `ClientIpResolver` bağlantı adresine, yani Render'ın iç vekil adresine düşüyor. Bu adres istekten isteğe değişebiliyor ve farklı kullanıcılarda aynı olabilir: sınır bazen hiç işlemez, bazen de bir kullanıcının istekleri başkasını engeller. Sahte başlıktaki adres bu ayarla sayaç anahtarı olmadı.
+- **Y3, v1 hatası:** Render logunda neden olarak yalnızca `ResourceAccessException` vardı; hata 0,2–0,9 sn içinde geldi, yani zaman aşımı değildi. Aynı servis aynı anda bu bilgisayardan 200 dönüyordu.
+- **Y3, v2:** Başarılı istek sırasında logda `Rota servisi yanıt vermedi` satırı yok (kullanıcı baktı): yanıtı ilk sunucu (`router.project-osrm.org`) verdi, yedek devreye girmedi. Sorunu v2 kodunun giderdiği söylenemez; v1 hatasının nedeni bilinmiyor.
+- **Y6 ve Y7, v1 hatası:** `TRUSTED_PROXY_HOPS` 3 iken başlıkta 3 öğe olmadığı için bağlantı adresi (Render'ın iç vekili) sayılıyordu; ayrı bağlantılarla hiç 429 gelmiyordu.
 - **Y6 ve Y7 istekleri** `GET /api/geocode/search` (`q` parametresiz) idi: sayaca girer, 400 döner, dış servise gitmez, veri yazmaz.
-- **Düzeltme:** `render.yaml` içinde `TRUSTED_PROXY_HOPS` 3'ten 1'e alındı. Yayında değil; push veya panelden değiştirme sonrası Y6 ve Y7 yeniden çalıştırılmalı. Tek öğenin gerçekten istemci adresi olduğu da o zaman doğrulanacak.
+- **Düzeltme:** `TRUSTED_PROXY_HOPS` 1 yapıldı. Sayaç artık ayrı bağlantılarda tutarlı artıyor ve sahte başlıkla aşılamıyor. Farklı bir ağdan ikinci istemciyle deneme yapılmadı.
 
-Bu tablo v2 değişikliğinden önceki yayına aittir; push sonrası Y3, Y6 ve Y7 yeniden çalıştırılacak.
+Y1, Y2, Y4, Y5 ve Y8 v1 yayınında çalıştırıldı, v2 sonrası yinelenmedi (Y1'in `/api/health/live` kısmı yinelendi: 200).
 
 ### Yedek rota sunucusu (v2)
 
@@ -100,7 +101,7 @@ Bu tablo v2 değişikliğinden önceki yayına aittir; push sonrası Y3, Y6 ve Y
 
 - Dosya: `mobile_app/build/app/outputs/flutter-apk/app-release.apk`, sürüm 1.0.0 (1).
 - Üç işlemci mimarisinde de canlı adres gömülü, yerel `10.0.2.2` adresi yok; manifestte `usesCleartextTraffic` yok.
-- Rota hesabı sunucu tarafında çalışmadığı için Adım 12'deki rota akışları Y3 çözülmeden başarısız olur. Çözüm sunucudaysa APK yeniden derlenmez.
+- APK v2'den önce derlendi; v2 yalnızca sunucuyu değiştirdiği için yeniden derlenmesi gerekmez.
 
 ## Değişen ve oluşan dosyalar
 
@@ -130,8 +131,8 @@ Bu rapor sayılara dahil değildir. Yeni bağımlılık yok, migration dosyalar�
 
 ## Açık sorular ve sorunlar
 
-1. **Yedek sunucu Y3'ü çözmeyebilir.** DNS'te `router.project-osrm.org`, `routing.openstreetmap.de` adının takma adıdır; ikisi de `5.148.170.168` (IPv6 `2a02:418:39aa:8::7`) adresine gider. Render bu makineye ulaşamıyorsa yedeğe de ulaşamaz; yedek yalnızca sorun alan adına özgüyse işe yarar. Push sonrası Y3 yine 503 verirse logdaki kök neden sınıfı yazılmalı ve `OSRM_URL` başka bir makinedeki OSRM sunucusuna (ör. kendi barındırılan) çevrilmelidir; bunun için kod değişmez.
-2. **Misafir sınırı (Y6, Y7):** `TRUSTED_PROXY_HOPS=1` yayınlanınca yeniden denenmeli.
+1. **Rota servisi kesintisi yinelenebilir.** v1'deki bağlantı hatasının nedeni bilinmiyor. Yedek de aynı makinededir (`router.project-osrm.org`, `routing.openstreetmap.de` adının takma adıdır; ikisi de `5.148.170.168`), bu yüzden makineye ulaşılamazsa koruma sağlamaz. Yinelenirse logdaki sunucu adı ve kök neden okunmalı; gerekirse `OSRM_URL` başka bir makinedeki OSRM sunucusuna çevrilir, kod değişmez.
+2. **Yedek sunucuya geçiş canlıda görülmedi:** yalnızca sahte sunuculu birim testleriyle doğrulandı.
 3. **Render ayarı:** `OSRM_URL` Render panelinde tanımlıysa yeni varsayılanın yerine geçer; tanımsız kalmalıdır. Yerel `.env` içindeki tek adres de geçerlidir ama yedeği kapatır.
 4. **Adres araması canlıda denenmedi:** Nominatim'e giden gerçek arama `08` Bölüm 5'te yok. Aynı bağlantı sorunu onda da olabilir; Adım 12'de bakılmalı.
 5. **HTTPS güvencesi adrese bağlı:** `API_BASE_URL` unutulursa sürüm derlemesi hata vermeden `http://10.0.2.2:8080` adresine gider. Bu APK'da canlı adres doğrulandı; sonraki derlemelerde de verilmelidir.

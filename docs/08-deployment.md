@@ -70,7 +70,7 @@ kota tükenir. Aynı nedenle bağlantı havuzu boşta bağlantı tutmaz.
 1. **İmza anahtarı** bir kez üretilir, repo dışında saklanır ve yedeklenir. `mobile_app/android/key.properties` dosyası
    (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) git'e girmez. Dosya yoksa sürüm derlemesi hata ayıklama
    anahtarıyla imzalanır ve dağıtılmaz.
-2. Derleme: `flutter build apk --release --dart-define=API_BASE_URL=https://<servis>.onrender.com`
+2. Derleme: `flutter build apk --release --dart-define=API_BASE_URL=https://<servis>.onrender.com --dart-define=CONTACT_EMAIL=<e-posta>`
 3. Sürüm derlemesi yalnızca HTTPS kullanır; şifresiz trafik izni yalnızca hata ayıklama derlemesindedir.
 4. Her dağıtımda `pubspec.yaml` sürüm numarası artırılır.
 

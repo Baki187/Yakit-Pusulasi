@@ -105,7 +105,7 @@ Veri çeken her ekran dört durumu uygular; ortak widget'lar `core/widgets` alt�
 | Boş | Simge + tek cümle açıklama + (varsa) birincil eylem düğmesi | Boş durum hata gibi görünmez |
 | Dolu | Normal içerik; yenilemek için aşağı çekme | |
 
-1. **Sunucu uyanıyor:** İstek 5 sn'yi aşarsa ekran üstünde "Sunucu uyanıyor, birkaç saniye sürebilir…" şeridi çıkar; yanıt gelince kaybolur (NFR-05).
+1. **Sunucu uyanıyor:** İstek 5 sn'yi aşarsa ekran üstünde "Sunucu uyanıyor, birkaç dakika sürebilir…" şeridi çıkar; yanıt gelince kaybolur (NFR-05).
 2. **Çevrimdışı (C):** Bağlantı yoksa son önbellek gösterilir, "Çevrimdışısın" şeridi çıkar; yazma eylemleri devre dışı kalır.
 3. **Eskimiş fiyat:** Yakıt fiyatı ayarlanan günden eskiyse sonuç ve fiyat ekranında sarı uyarı şeridi gösterilir.
 
@@ -169,7 +169,7 @@ Backend `message` metni gösterilmez; mobil `error` kodunu `app_tr.arb` / `app_e
 | `TOKEN_EXPIRED` / `REFRESH_TOKEN_INVALID` | Oturumun sona erdi, tekrar giriş yap. | Sessiz yenileme; olmazsa giriş ekranı |
 | `FORBIDDEN` | Bu işlem için yetkin yok. | Snackbar |
 | `RESOURCE_NOT_FOUND` | Aradığın kayıt bulunamadı. | `ErrorView` |
-| `MAX_VEHICLE_LIMIT_REACHED` | En fazla 5 araç ekleyebilirsin. | Snackbar |
+| `MAX_VEHICLE_LIMIT_REACHED` | Araç sınırına ulaştın. | Snackbar |
 | `ROUTE_NOT_FOUND` | Bu noktalar arasında rota bulunamadı. | S04'te hata |
 | `ROUTING_UNAVAILABLE` | Rota servisine şu an ulaşılamıyor, birazdan tekrar dene. | Tekrar dene |
 | `FUEL_PRICE_MISSING` | Yakıt fiyatı bulunamadı; araç ayarlarından özel fiyat girebilirsin. | S04'te hata |
@@ -196,7 +196,7 @@ Metin tonu: kısa, doğrudan, suçlamayan ("sen" diliyle); teknik terim ve hata 
 
 1. **Malzeme (Material 3)** bileşenleri üzerine özel renk ve bileşen dili. İki tema vardır: **açık** ve **koyu**. Ayarlar'da seçenekler **Sistem / Açık / Koyu**'dur; varsayılan Sistem'dir. Seçim cihazda saklanır.
 2. Renkler `core/theme` altında tek yerde, iki `ColorScheme` olarak tanımlanır; ekranlarda sabit renk kodu yazılmaz.
-3. Kimlik: yol ve yakıt göstergesi çağrışımı. Açık temada koyu lacivert yazı ve yanık turuncu vurgu, koyu temada gece laciverti zemin ve kehribar sarısı vurgu kullanılır.
+3. Kimlik: yol ve yakıt göstergesi çağrışımı; simge ve giriş ekranı çizimi `modules/app-info.md`. Açık temada koyu lacivert yazı ve yanık turuncu vurgu, koyu temada gece laciverti zemin ve kehribar sarısı vurgu kullanılır.
 
 ### 7.1 Renk rolleri
 

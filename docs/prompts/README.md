@@ -140,4 +140,5 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P17 | Backend yönetim: istatistik, denetim kaydı, ayarlar (V15) | Yönetim (backend) | P05, P14, P16 | FR-ADMIN-01, FR-ADMIN-03..05 | Doğrulandı (K1–K8 geçti; 372 birim + 216 entegrasyon testi) |
 | P18 | Mobil yönetim paneli (S22, S23, S24, S29, S30) | Yönetim (mobil) | P16, P17 | FR-ADMIN-01..05, FR-ROLE-05, FR-ROLE-07 | Doğrulandı (K1–K8 geçti; 442 test) |
 | P19 | Yayın: Render, Neon ve imzalı APK | Yayın ve işletim | P12, P17, P18 | NFR-03, NFR-05 | Taslak |
+| P20 | Uygulama kimliği, gizlilik politikası ve son rötuşlar (S20, simge) | Uygulama kimliği ve bilgi (mobil) | P18, P19 | FR-UX-03, FR-UX-04 | Taslak |
 
