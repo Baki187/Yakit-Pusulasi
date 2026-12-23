@@ -32,7 +32,7 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 
 | Değişken | Açıklama | Varsayılan |
 |---|---|---|
-| `OSRM_URL` | Rota servisi adresi | `https://router.project-osrm.org` |
+| `OSRM_URL` | Rota sunucuları: virgülle ayrılmış, sırayla denenir (tek adres de geçerlidir). Yanıt vermeyen sunucu 10 dakika atlanır | `https://router.project-osrm.org,https://routing.openstreetmap.de/routed-car` |
 | `NOMINATIM_URL` | Adres arama servisi adresi | `https://nominatim.openstreetmap.org` |
 | `COLLECTAPI_URL` | Otomatik yakıt fiyatı kaynağının adresi; yalnızca `COLLECTAPI_KEY` tanımlıysa kullanılır | `https://api.collectapi.com` |
 | `TRUSTED_PROXY_HOPS` | Uygulamanın önündeki güvenilen vekil sayısı; misafir istek sınırı istemci IP'sini buna göre bulur | `0` (yerel); yayında vekil sayısı |

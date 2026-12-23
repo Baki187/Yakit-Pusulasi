@@ -15,7 +15,8 @@ Bu prompt projeyi `docs/08-deployment.md` ile birebir yayına hazırlar ve yayı
 1. Canlı profil, konteyner, `render.yaml` ve günlük bakım iş akışı.
 2. Veritabanını uyandırmayan sağlık ucu; sunucunun uyanmasını bekleyen mobil açılış.
 3. Yalnızca HTTPS kullanan, kendi anahtarıyla imzalanan sürüm derlemesi.
-4. Canlı ortamın doğrulanması.
+4. Rota hesabı için yedek sunucu: bazı barındırma ağlarından ilk OSRM sunucusuna ulaşılamaz.
+5. Canlı ortamın doğrulanması.
 
 **Bu prompt'ta yoktur:** mağaza yayını, özel alan adı, iOS derlemesi, push bildirim.
 
@@ -29,7 +30,7 @@ Canlı adres verilmediyse Adım 8'den sonra dur.
 
 1. `docs/08-deployment.md` (tüm bölümler)
 2. `docs/03-technical-architecture.md` Bölüm 2.6, 2.10, 3.2, 4, 5
-3. `docs/06-authentication-authorization.md` Bölüm 3.1 (misafir sınırı), 7
+3. `docs/06-authentication-authorization.md` Bölüm 3.1 (misafir sınırı), 7; `docs/modules/calculation.md` Bölüm 5 kural 12 (rota sunucuları)
 4. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 5. Kod: `application.properties`, `RequiredEnvironmentCheck`, `HealthController`, `SecurityConfig`, `CorsConfig`, `ClientIpResolver`, `GuestRateLimiter`; mobilde `splash_screen.dart`, `api_client.dart`, `app_config.dart`, `android/app/build.gradle.kts`, `AndroidManifest.xml` dosyaları
 
@@ -53,9 +54,11 @@ Canlı adres verilmediyse Adım 8'den sonra dur.
 | `application-prod.properties` | Bağlantı havuzu, SQL logu kapalı, hata yanıtında ayrıntı yok, yanıt sıkıştırma açık, düzgün kapanış (graceful shutdown), `CORS_ORIGINS` tanımsızsa hiçbir köken |
 | Zorunlu değişkenler | `prod` profilinde `MAINTENANCE_TOKEN` da zorunludur; eksikse uygulama adını söyleyerek durur |
 | Konteyner | İki aşamalı `backend/Dockerfile` ve `backend/.dockerignore`; testler derlemede çalışmaz; uygulama kök olmayan kullanıcıyla çalışır |
-| `render.yaml` | Kök dizinde; alanlar: `type: web`, `runtime: docker`, `plan: free`, `region: frankfurt`, `rootDir: backend`, `healthCheckPath: /api/health/live`, `autoDeployTrigger: commit`, `buildFilter` yalnızca `backend/**`. Gizli değerler `generateValue: true` veya `sync: false` |
+| `render.yaml` | Kök dizinde; alanlar: `type: web`, `runtime: docker`, `plan: free`, `region: frankfurt`, `rootDir: backend`, `healthCheckPath: /api/health/live`, `TRUSTED_PROXY_HOPS` = 1, `autoDeployTrigger: commit`, `buildFilter` yalnızca `backend/**`. Gizli değerler `generateValue: true` veya `sync: false` |
 | Sağlık ucu | `GET /api/health/live` veritabanına dokunmaz, herkese açıktır. `GET /api/health` davranışı değişmez |
 | Vekil zinciri logu | Misafir sınırı aşılınca `WARN` ile yalnızca `X-Forwarded-For` öğe sayısı yazılır; IP adresi yazılmaz. Aynı istemci için dakikada en çok bir kez |
+| Rota sunucuları | `calculation.md` Bölüm 5 kural 12. `OSRM_URL` varsayılanı: `https://router.project-osrm.org,https://routing.openstreetmap.de/routed-car`; tek adres de geçerlidir. Atlama süresi servis sabitidir, saat testte verilir |
+| Rota hata logu | `Rota servisi yanıt vermedi` satırına sunucu adı (yalnızca host) ve kök nedenin sınıf adı eklenir; istek adresi, koordinat ve istisna iletisi yazılmaz |
 | Bakım iş akışı | `schedule` (00:30 UTC) ve `workflow_dispatch`; önce `/api/health/live` ile uyandırır (en çok 5 dk), sonra bakım ucunu çağırır; 200 dışında başarısız olur. Token loga yazılmaz |
 | Mobil uyanma | Açılış ekranı oturum denetiminden önce `/api/health/live` çağırır. Zaman aşımı veya 5xx: süre dolana kadar yeniden dener, 5 sn sonra "Sunucu uyanıyor…" gösterir. Bağlantı hatası (internet yok): beklemeden mevcut akışa geçer. Süre dolarsa hata ve "Tekrar dene" |
 | Şifresiz trafik | `usesCleartextTraffic` ana manifestten kaldırılır; yalnızca `debug` ve `profile` manifestlerinde bulunur |
@@ -77,7 +80,7 @@ Canlı adres verilmediyse Adım 8'den sonra dur.
 
 1. **[AJAN] Canlı profil**: `application-prod.properties` ve zorunlu değişken denetimi (Bölüm 3.2).
 
-2. **[AJAN] Sağlık ucu ve vekil logu**: `/api/health/live`, güvenlik izni; sınır aşımında zincir uzunluğu logu.
+2. **[AJAN] Sağlık ucu, vekil logu ve yedek rota sunucusu**: `/api/health/live`, güvenlik izni; sınır aşımında zincir uzunluğu logu; `RoutingService` sunucu listesi ve hata logu (Bölüm 3.2).
 
 3. **[AJAN] Konteyner ve Render**: `backend/Dockerfile`, `backend/.dockerignore`, `render.yaml` (`08` Bölüm 2).
 
@@ -87,7 +90,7 @@ Canlı adres verilmediyse Adım 8'den sonra dur.
 
 6. **[AJAN] Android sürümü**: şifresiz trafik izninin taşınması ve imza yapılandırması.
 
-7. **[AJAN] Testler ve README**: `prod` değişken denetimi, `/api/health/live` (veritabanı çağrısı yok, tokensız 200), log koşulu; mobilde uyanma (gecikme, 503 sonrası başarı, internet yok, süre dolması). `backend/README.md` ve `mobile_app/README.md` yayın bölümü `08`'e bağlantı verir.
+7. **[AJAN] Testler ve README**: `prod` değişken denetimi, `/api/health/live` (veritabanı çağrısı yok, tokensız 200), log koşulu; rota sunucuları (ilki bağlanamaz veya 5xx → ikincisi, rota yok yanıtında ikincisi denenmez, ikisi de hatalı → 503, yanıt vermeyenin 10 dk atlanması, logda koordinat yok); mobilde uyanma (gecikme, 503 sonrası başarı, internet yok, süre dolması). `backend/README.md` ve `mobile_app/README.md` yayın bölümü `08`'e bağlantı verir.
 
 8. **[AJAN] Yerel doğrulama**: K1–K8. DB parolasını kullanıcıdan iste; hiçbir dosyaya, loga veya rapora yazma. Rapora "Adım 9 bekliyor" yaz ve dur.
 
@@ -125,4 +128,5 @@ Canlı adres verilmediyse Adım 8'den sonra dur.
 
 ## Sürüm notları
 
+- v2 (2026-12-23): yedek rota sunucusu ve ayrıntılı hata logu; vekil sayısı 1.
 - v1 (2026-12-23): ilk yazım.

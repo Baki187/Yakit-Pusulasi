@@ -18,7 +18,7 @@ kurulduğunu, doğrulandığını ve işletildiğini tanımlar.
 |---|---|---|
 | `SPRING_PROFILES_ACTIVE` | `prod` | `render.yaml` |
 | `TZ` | `Europe/Istanbul` | `render.yaml` |
-| `TRUSTED_PROXY_HOPS` | `3` (Bölüm 5 ile doğrulanır) | `render.yaml` |
+| `TRUSTED_PROXY_HOPS` | `1` (Bölüm 5 ile doğrulanır) | `render.yaml` |
 | `JWT_SECRET`, `MAINTENANCE_TOKEN` | Render'ın ürettiği rastgele değer | `render.yaml` (`generateValue`) |
 | `DB_URL` | `jdbc:postgresql://<sunucu>/<veritabanı>?sslmode=require` | Elle; Neon'un **doğrudan** (havuzsuz) adresi |
 | `DB_USERNAME`, `DB_PASSWORD` | Neon rolü ve parolası | Elle |
@@ -84,5 +84,6 @@ kota tükenir. Aynı nedenle bağlantı havuzu boşta bağlantı tutmaz.
 4. **Yedek:** Neon'un geçmişe dönme özelliği kısa süreyi kapsar; önemli değişiklikten önce `pg_dump` alınır.
 5. **Anahtar değişimi:** `JWT_SECRET` değişince açık oturumların erişim token'ları geçersiz olur, uygulama kendiliğinden
    yeniler. `MAINTENANCE_TOKEN` Render ve GitHub'da birlikte değiştirilir.
-6. **Dış servisler:** OSRM ve Nominatim genel sunucuları garanti vermez; canlı kullanım büyürse kendi barındırılan örneğe
-   `OSRM_URL` ve `NOMINATIM_URL` ile geçilir.
+6. **Dış servisler:** OSRM ve Nominatim genel sunucuları garanti vermez. Rota için sırayla iki sunucu denenir
+   (`router.project-osrm.org`, `routing.openstreetmap.de/routed-car`); logdaki `Rota servisi yanıt vermedi` satırı sunucu
+   adını ve hatanın türünü verir. Canlı kullanım büyürse `OSRM_URL` ve `NOMINATIM_URL` ile kendi barındırılan örneğe geçilir.

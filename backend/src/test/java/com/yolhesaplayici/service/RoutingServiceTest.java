@@ -6,23 +6,35 @@ import com.yolhesaplayici.exception.RouteNotFoundException;
 import com.yolhesaplayici.exception.RoutingUnavailableException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.client.ResponseCreator;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.IOException;
+import java.net.ConnectException;
 import java.net.SocketTimeoutException;
+import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.anything;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
@@ -31,23 +43,31 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+@ExtendWith(OutputCaptureExtension.class)
 class RoutingServiceTest {
 
     private static final List<GeoPointDto> POINTS = List.of(
             new GeoPointDto(41.0, 29.0, null), new GeoPointDto(40.5, 30.25, null), new GeoPointDto(39.9, 32.8, null));
 
+    private static final String FIRST = "http://osrm.test";
+    private static final String SECOND = "http://yedek.test/routed-car";
+    private static final String ROUTE = """
+            {"code":"Ok","routes":[{"distance":100,"duration":10,
+              "geometry":{"coordinates":[[29.0,41.0],[32.8,39.9]]},"legs":[]}]}""";
+
+    private final AtomicLong nanos = new AtomicLong();
+    private RestTemplate restTemplate;
     private ExternalCallThrottle throttle;
     private MockRestServiceServer server;
     private RoutingService service;
 
     @BeforeEach
     void setUp() {
-        RestTemplate restTemplate = new RestTemplate();
+        restTemplate = new RestTemplate();
         server = MockRestServiceServer.bindTo(restTemplate).build();
         throttle = mock(ExternalCallThrottle.class);
         when(throttle.acquire(any())).thenReturn(true);
-        service = new RoutingService(restTemplate, new RestTemplateConfig().externalRequest(""),
-                throttle, "http://osrm.test");
+        service = service(FIRST);
     }
 
     @Test
@@ -112,9 +132,103 @@ class RoutingServiceTest {
 
     @Test
     void fullQueueMeansUnavailableAndSendsNothing() {
-        when(throttle.acquire("osrm")).thenReturn(false);
+        service = service(FIRST + "," + SECOND);
+        when(throttle.acquire(FIRST)).thenReturn(false);
         assertThrows(RoutingUnavailableException.class, () -> service.route(POINTS));
         server.verify();
+    }
+
+    @Test
+    void unreachableOrFailingServerFallsBackToNext() {
+        for (ResponseCreator failure : List.of(withException(new ConnectException("Connection refused")),
+                withException(new SocketTimeoutException("Read timed out")),
+                withStatus(HttpStatus.SERVICE_UNAVAILABLE), withStatus(HttpStatus.FORBIDDEN),
+                withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.TEXT_HTML).body("<html>hata</html>"))) {
+            service = service(FIRST + " , " + SECOND); // boşluk ayıklanır
+            server.reset();
+            expect(FIRST, failure);
+            expect(SECOND, withSuccess(ROUTE, MediaType.APPLICATION_JSON));
+
+            assertEquals(100, service.route(POINTS).distanceMeters());
+            server.verify();
+        }
+        verify(throttle, times(5)).acquire(FIRST); // sıra her sunucu için ayrıdır
+        verify(throttle, times(5)).acquire(SECOND);
+    }
+
+    @Test
+    void missingRouteDoesNotTryNextServer() {
+        service = service(FIRST + "," + SECOND);
+        for (int i = 0; i < 2; i++) { // sunucu yanıt verdi: ikinci istekte de atlanmaz
+            server.reset();
+            expect(FIRST, withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"code\":\"NoRoute\"}"));
+            assertThrows(RouteNotFoundException.class, () -> service.route(POINTS));
+            server.verify();
+        }
+    }
+
+    @Test
+    void allServersFailingMeansUnavailableAndAllAreTriedAgain() {
+        service = service(FIRST + "," + SECOND);
+        for (int i = 0; i < 2; i++) { // ikinci istekte ikisi de atlanmış durumdadır
+            server.reset();
+            expect(FIRST, withException(new ConnectException()));
+            expect(SECOND, withStatus(HttpStatus.BAD_GATEWAY));
+            assertThrows(RoutingUnavailableException.class, () -> service.route(POINTS));
+            server.verify();
+        }
+    }
+
+    @Test
+    void failedServerIsSkippedForTenMinutes() {
+        service = service(FIRST + "," + SECOND);
+        expect(FIRST, withException(new ConnectException()));
+        expect(SECOND, withSuccess(ROUTE, MediaType.APPLICATION_JSON));
+        service.route(POINTS);
+        server.verify();
+
+        nanos.addAndGet(Duration.ofMinutes(10).toNanos() - 1);
+        server.reset();
+        expect(SECOND, withSuccess(ROUTE, MediaType.APPLICATION_JSON));
+        service.route(POINTS);
+        server.verify();
+
+        nanos.incrementAndGet();
+        server.reset();
+        expect(FIRST, withSuccess(ROUTE, MediaType.APPLICATION_JSON));
+        service.route(POINTS);
+        server.verify();
+    }
+
+    @Test
+    void logNamesHostAndRootCauseWithoutCoordinates(CapturedOutput output) {
+        service = service(FIRST + "," + SECOND);
+        expect(FIRST, withException(new IOException("gizli-ileti", new ConnectException("gizli-kök"))));
+        expect(SECOND, withStatus(HttpStatus.BAD_GATEWAY));
+        assertThrows(RoutingUnavailableException.class, () -> service.route(POINTS));
+
+        String log = output.getAll();
+        assertTrue(log.contains("Rota servisi yanıt vermedi (osrm.test): "
+                + "ResourceAccessException, kök neden ConnectException"), log);
+        assertTrue(log.contains("Rota servisi yanıt vermedi (yedek.test): HTTP 502"), log);
+        for (String secret : List.of("41.0", "29.0", "/route/v1", "routed-car", "gizli")) {
+            assertFalse(log.contains(secret), secret);
+        }
+    }
+
+    @Test
+    void emptyServerListIsRejected() {
+        assertThrows(IllegalStateException.class, () -> service(" , "));
+    }
+
+    private RoutingService service(String baseUrls) {
+        return new RoutingService(restTemplate, new RestTemplateConfig().externalRequest(""),
+                throttle, baseUrls, nanos::get);
+    }
+
+    private void expect(String baseUrl, ResponseCreator response) {
+        server.expect(requestTo(startsWith(baseUrl + "/route/v1/driving/"))).andRespond(response);
     }
 
     private void respond(ResponseCreator response) {

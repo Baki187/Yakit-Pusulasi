@@ -97,7 +97,10 @@ sırasında düğmede gösterge, 5 sn aşılırsa "Sunucu uyanıyor…" şeridi.
 12. **Dış servis koruması** (`ExternalCallThrottle`): OSRM ve Nominatim'e uygulama genelinde saniyede en çok 1
     istek; sıra 3 sn'den uzun beklerse ilgili `503`. Her isteğe `User-Agent: YakitPusulasi/1.0`; `app.contact` (`APP_CONTACT` ortam değişkeni, isteğe
     bağlı) doluysa sonuna ` (+<iletişim>)` eklenir. Yayında bir iletişim e-postası tanımlanır.
-    OSRM adresi `osrm.base-url` ayarından okunur.
+    OSRM adresleri `osrm.base-url` ayarından okunur: virgülle ayrılmış, sıralı liste. Bir sunucuya bağlanılamazsa,
+    zaman aşımı olursa veya 4xx/5xx (rota yok yanıtı hariç) dönerse aynı istek sıradaki sunucuya gönderilir; hiçbiri
+    yanıt vermezse `503 ROUTING_UNAVAILABLE`. Yanıt vermeyen sunucu 10 dakika atlanır; hepsi atlanmışsa yine denenir.
+    Saniyede 1 istek sınırı her sunucu için ayrıdır.
 13. **Misafir istek sınırı** (`GuestRateLimiter`, `06` Bölüm 3.1): kimliksiz isteklerde `/api/calculate/**` ve
     `/api/geocode/**` için IP başına dakikada 30 istek; aşılırsa `429 TOO_MANY_REQUESTS`. İstemci IP'si
     `ClientIpResolver` ile: `app.trusted-proxy-hops` = 0 ise bağlantı adresi; > 0 ise `X-Forwarded-For`
