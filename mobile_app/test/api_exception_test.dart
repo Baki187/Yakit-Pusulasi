@@ -112,7 +112,7 @@ void main() {
   test('zaman aşımları AppConfig değerleridir', () {
     final options = ApiClient.create().options;
     expect(options.connectTimeout, const Duration(seconds: 60));
-    expect(options.receiveTimeout, const Duration(seconds: 30));
+    expect(options.receiveTimeout, const Duration(seconds: 120));
   });
 
   test('aynı metni paylaşan kodlar', () {

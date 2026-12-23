@@ -65,7 +65,7 @@ Ayrıntı: `03-technical-architecture.md`.
 |---|---|---|
 | Backend barındırma | Render (ücretsiz web servisi) | 15 dk işlemsizlikte uyur; ilk istek ~1 dk sürebilir |
 | Veritabanı | Neon (ücretsiz Postgres, 1 GB) | Bağlantı SSL ister; boştayken uyur |
-| Uyandırma, zamanlanmış iş | cron-job.org veya GitHub Actions | Ücretsiz |
+| Zamanlanmış iş | GitHub Actions | Ücretsiz |
 | Push bildirim | Firebase Cloud Messaging | Yalnızca FCM kullanılır |
 | Rota ve adres | OSRM demo, Nominatim | Genel demo sunucuları; yalnızca geliştirme ve ön yayın. Üretimde kendi barındırılan örnek gerekir. Nominatim: 1 istek/sn sınırı |
 | Çoklu dil | Flutter `gen-l10n` | Yerleşik |

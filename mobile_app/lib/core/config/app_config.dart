@@ -14,5 +14,5 @@ class AppConfig {
   /// Zaman aşımları (docs/03 Bölüm 3.2): ücretsiz sunucunun uyanması uzun
   /// sürebilir.
   static const Duration connectTimeout = Duration(seconds: 60);
-  static const Duration receiveTimeout = Duration(seconds: 30);
+  static const Duration receiveTimeout = Duration(seconds: 120);
 }

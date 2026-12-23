@@ -138,5 +138,6 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P15 | Mobil geçiş ücretleri (S06 dökümü, S28) | Geçiş ücretleri (mobil) | P13, P14 | FR-TOLL-01..04, FR-CALC-05 | Doğrulandı (v2, K1–K9 geçti; 323 test) |
 | P16 | Bildirimler (V14, zil, S16, bildirim tercihi) | Bildirimler (backend ve mobil) | P11, P12, P15 | FR-NOTIF-01, FR-NOTIF-04, FR-NOTIF-05 | Doğrulandı (v2, K1–K10 geçti; 336 birim + 189 entegrasyon, 366 mobil test) |
 | P17 | Backend yönetim: istatistik, denetim kaydı, ayarlar (V15) | Yönetim (backend) | P05, P14, P16 | FR-ADMIN-01, FR-ADMIN-03..05 | Doğrulandı (K1–K8 geçti; 372 birim + 216 entegrasyon testi) |
-| P18 | Mobil yönetim paneli (S22, S23, S24, S29, S30) | Yönetim (mobil) | P16, P17 | FR-ADMIN-01..05, FR-ROLE-05, FR-ROLE-07 | Taslak |
+| P18 | Mobil yönetim paneli (S22, S23, S24, S29, S30) | Yönetim (mobil) | P16, P17 | FR-ADMIN-01..05, FR-ROLE-05, FR-ROLE-07 | Doğrulandı (K1–K8 geçti; 442 test) |
+| P19 | Yayın: Render, Neon ve imzalı APK | Yayın ve işletim | P12, P17, P18 | NFR-03, NFR-05 | Taslak |
 

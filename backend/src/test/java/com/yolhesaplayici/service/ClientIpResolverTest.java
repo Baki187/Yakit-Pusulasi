@@ -39,12 +39,25 @@ class ClientIpResolverTest {
         assertEquals(CONNECTION, resolve(1, "1.1.1.1, "));
     }
 
+    @Test
+    void forwardedCountIsChainLength() {
+        ClientIpResolver resolver = new ClientIpResolver(0);
+
+        assertEquals(0, resolver.forwardedCount(request()));
+        assertEquals(1, resolver.forwardedCount(request("203.0.113.7")));
+        assertEquals(3, resolver.forwardedCount(request("1.1.1.1, 2.2.2.2", "203.0.113.7")));
+    }
+
     private static String resolve(int hops, String... forwardedFor) {
+        return new ClientIpResolver(hops).resolve(request(forwardedFor));
+    }
+
+    private static MockHttpServletRequest request(String... forwardedFor) {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr(CONNECTION);
         for (String value : forwardedFor) {
             request.addHeader("X-Forwarded-For", value);
         }
-        return new ClientIpResolver(hops).resolve(request);
+        return request;
     }
 }

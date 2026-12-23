@@ -164,7 +164,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverWaking.
   ///
   /// In tr, this message translates to:
-  /// **'Sunucu uyanıyor, birkaç saniye sürebilir…'**
+  /// **'Sunucu uyanıyor, birkaç dakika sürebilir…'**
   String get serverWaking;
 
   /// No description provided for @offlineBanner.

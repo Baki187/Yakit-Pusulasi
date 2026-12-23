@@ -1,7 +1,7 @@
 # P18 Raporu
 Tarih: 2026-12-22
 
-Durum: Ajan adımları (1–8) tamamlandı. **K8 (emülatör denemesi, İNSAN) bekliyor.**
+Durum: **TAMAMLANDI.** K1–K8 geçti.
 
 ## Adım sonuçları
 
@@ -15,7 +15,7 @@ Durum: Ajan adımları (1–8) tamamlandı. **K8 (emülatör denemesi, İNSAN) b
 | 6 S30 ve S27 bilgisi | geçti | Yalnızca değişen ayarlar gönderilir |
 | 7 Testler | geçti | HTTP sahte, gerçek ağ yok |
 | 8 Doğrulama | geçti | Aşağıdaki tablo |
-| 9 Emülatör denemesi | bekliyor | [İNSAN] |
+| 9 Emülatör denemesi | geçti | [İNSAN] |
 
 ## Kabul kriterleri
 
@@ -28,7 +28,7 @@ Durum: Ajan adımları (1–8) tamamlandı. **K8 (emülatör denemesi, İNSAN) b
 | K5 | `grep` (sabit renk) ve `grep` (sabit metin) | Eşleşme yok | İkisinde de eşleşme yok | GEÇTİ |
 | K6 | `grep` (`profile.role` karşılaştırması) | Eşleşme yok | Eşleşme yok | GEÇTİ |
 | K7 | `git status --short backend` | Bu prompt'tan kaynaklanan değişiklik yok | Çıktı prompt öncesiyle aynı; `git diff backend` özeti (md5) de aynı | GEÇTİ |
-| K8 | Emülatör denemesi (İNSAN) | Adım 9'daki yedi madde | Yapılmadı | BEKLİYOR |
+| K8 | Emülatör denemesi (İNSAN) | Adım 9'daki yedi madde | Yedi maddenin tümü beklenen gibi | GEÇTİ |
 
 - **K2:** Paket, süreyi kısaltmak için `--total-shards 2` ile iki parça halinde aynı anda çalıştırıldı; iki parça birlikte tüm testleri kapsar.
 - **K5:** `Colors\.` kalıbı `context.appColors.` ifadesiyle de eşleştiği için ilk çalıştırmada tema rengi kullanan 7 satır çıktı. Renkler `final colors = context.appColors` üzerinden okunacak biçimde yazıldı; sabit renk zaten yoktu.

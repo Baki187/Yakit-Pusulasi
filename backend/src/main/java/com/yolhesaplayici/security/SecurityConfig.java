@@ -76,8 +76,10 @@ public class SecurityConfig {
                                                    ObjectMapper objectMapper) throws Exception {
         RequestMatcher authPaths = AntPathRequestMatcher.antMatcher("/api/auth/**");
         RequestMatcher healthCheck = AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/health");
+        RequestMatcher liveCheck = AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/health/live");
         JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(
-                jwtService, permissionCache, authenticationEntryPoint, objectMapper, authPaths, healthCheck);
+                jwtService, permissionCache, authenticationEntryPoint, objectMapper,
+                new OrRequestMatcher(authPaths, liveCheck), healthCheck);
         RequestMatcher guestLimitedPaths = new OrRequestMatcher(
                 AntPathRequestMatcher.antMatcher("/api/calculate/**"),
                 AntPathRequestMatcher.antMatcher("/api/geocode/**"));
@@ -100,7 +102,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
                                 "/api/auth/refresh", "/api/auth/logout").permitAll()
-                        .requestMatchers(healthCheck).permitAll()
+                        .requestMatchers(healthCheck, liveCheck).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/vehicles/**",
                                 "/api/fuel/prices", "/api/fuel/prices/{type}", "/api/tolls",
                                 "/api/app-config").hasAuthority("CATALOG_READ")

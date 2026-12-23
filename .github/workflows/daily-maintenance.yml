@@ -1,0 +1,57 @@
+# Sunucuyu uyandırır ve günlük temizliği çalıştırır (docs/08-deployment.md Bölüm 4 adım 4)
+name: Günlük bakım
+
+on:
+  schedule:
+    - cron: "30 0 * * *" # UTC; Türkiye saatiyle 03:30
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - name: Sunucuyu uyandır
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::error::API_URL değişkeni tanımlı değil"
+            exit 1
+          fi
+          deadline=$((SECONDS + 300))
+          while true; do
+            remaining=$((deadline - SECONDS))
+            if [ "$remaining" -le 0 ]; then
+              echo "::error::Sunucu 5 dakikada uyanmadı"
+              exit 1
+            fi
+            status=$(curl -s -o /dev/null -w '%{http_code}' \
+              --max-time $((remaining < 60 ? remaining : 60)) "$API_URL/api/health/live") || true
+            echo "Uyandırma: HTTP $status"
+            if [ "$status" = "200" ]; then
+              break
+            fi
+            sleep 5
+          done
+
+      - name: Temizliği çalıştır
+        env:
+          MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
+        run: |
+          if [ -z "$MAINTENANCE_TOKEN" ]; then
+            echo "::error::MAINTENANCE_TOKEN gizli değeri tanımlı değil"
+            exit 1
+          fi
+          body=$(mktemp)
+          status=$(curl -sS -o "$body" -w '%{http_code}' --max-time 120 -X POST \
+            -H "X-Maintenance-Token: $MAINTENANCE_TOKEN" "$API_URL/api/internal/maintenance/cleanup") || true
+          echo "Temizlik: HTTP $status"
+          cat "$body"
+          echo # hata satırı yeni satırda başlamalı
+          if [ "$status" != "200" ]; then
+            echo "::error::Bakım ucu 200 dönmedi"
+            exit 1
+          fi

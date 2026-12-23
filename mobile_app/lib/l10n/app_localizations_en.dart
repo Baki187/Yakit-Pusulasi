@@ -43,7 +43,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverWaking =>
-      'The server is waking up, this may take a few seconds…';
+      'The server is waking up, this may take a few minutes…';
 
   @override
   String get offlineBanner => 'You are offline';

@@ -42,7 +42,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorVehicleLimit => 'Araç sınırına ulaştın.';
 
   @override
-  String get serverWaking => 'Sunucu uyanıyor, birkaç saniye sürebilir…';
+  String get serverWaking => 'Sunucu uyanıyor, birkaç dakika sürebilir…';
 
   @override
   String get offlineBanner => 'Çevrimdışısın';

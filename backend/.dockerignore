@@ -1,0 +1,5 @@
+# İmaj yalnızca pom.xml ve src/main ile derlenir
+*
+!pom.xml
+!src
+src/test

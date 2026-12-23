@@ -37,7 +37,7 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 | `COLLECTAPI_URL` | Otomatik yakıt fiyatı kaynağının adresi; yalnızca `COLLECTAPI_KEY` tanımlıysa kullanılır | `https://api.collectapi.com` |
 | `TRUSTED_PROXY_HOPS` | Uygulamanın önündeki güvenilen vekil sayısı; misafir istek sınırı istemci IP'sini buna göre bulur | `0` (yerel); yayında vekil sayısı |
 | `APP_CONTACT` | Dış servislere `User-Agent` içinde bildirilen iletişim; yayında bir e-posta tanımlanır | boş (yalnızca `YakitPusulasi/1.0`) |
-| `MAINTENANCE_TOKEN` | Bakım ucunun gizli değeri; **yayında zorunlu** (aşağıdaki "Bakım görevi") | boş (uç kapalı, her istek 401) |
+| `MAINTENANCE_TOKEN` | Bakım ucunun gizli değeri; **`prod` profilinde zorunlu**, yoksa uygulama başlamaz (aşağıdaki "Bakım görevi") | boş (uç kapalı, her istek 401) |
 
 Diğer isteğe bağlı değişkenler (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `COLLECTAPI_KEY`,
 `CORS_ORIGINS`, `PORT`) için kök dizindeki
@@ -121,8 +121,21 @@ zamanlayıcıyla da günde bir kez tetiklenir; tekrar çalışması zararsızdı
 curl -X POST -H "X-Maintenance-Token: $MAINTENANCE_TOKEN" <sunucu>/api/internal/maintenance/cleanup
 ```
 
-`MAINTENANCE_TOKEN` uzun, rastgele bir değerdir ve sunucu ile zamanlayıcıda aynı olmalıdır. Uygulama bu
-değişken olmadan da başlar; o durumda uç nokta her isteği 401 ile reddeder.
+`MAINTENANCE_TOKEN` uzun, rastgele bir değerdir ve sunucu ile zamanlayıcıda aynı olmalıdır. Yerelde uygulama
+bu değişken olmadan da başlar; o durumda uç nokta her isteği 401 ile reddeder. `prod` profilinde değişken yoksa
+veya boşsa uygulama başlamaz.
+
+Yayında zamanlayıcı `.github/workflows/daily-maintenance.yml` iş akışıdır.
+
+## Yayın
+
+Backend Render'da konteyner olarak (`Dockerfile`, kök dizindeki `render.yaml`), veritabanı Neon'da çalışır. Kurulum,
+değişkenler, yayın doğrulaması ve işletim: [`docs/08-deployment.md`](../docs/08-deployment.md).
+
+- `SPRING_PROFILES_ACTIVE=prod` ile `application-prod.properties` devreye girer: küçük bağlantı havuzu, ayrıntısız hata
+  yanıtı, sıkıştırma ve düzgün kapanış. `CORS_ORIGINS` tanımsızsa hiçbir tarayıcı kökenine izin verilmez.
+- `GET /api/health/live` veritabanına dokunmaz (Render sağlık kontrolü ve mobil uyandırma); `GET /api/health`
+  veritabanını da yoklar.
 
 ## Testler
 

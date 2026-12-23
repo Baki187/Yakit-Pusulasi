@@ -20,7 +20,8 @@ final dioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
-/// Yalnızca token yenileme için; interceptor içermez (sonsuz döngü olmasın).
+/// Token yenileme ve sunucuyu uyandırma için; interceptor içermez (sonsuz döngü
+/// olmasın, istek token taşımasın).
 final refreshDioProvider = Provider<Dio>((ref) => ApiClient.create());
 
 /// Backend istemcilerinin ortak ayarları.

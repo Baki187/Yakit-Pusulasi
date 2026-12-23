@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/auth/providers/auth_controller.dart';
 import '../l10n/app_localizations.dart';
+import 'network/server_waker.dart';
 import 'widgets/error_view.dart';
 
-/// S01 Açılış: oturumu denetler. Sonraki ekranı uygulama kökü seçer.
+/// S01 Açılış: sunucunun uyanmasını bekler, sonra oturumu denetler. Sonraki
+/// ekranı uygulama kökü seçer.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -42,6 +44,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   Future<void> _bootstrap() async {
     try {
+      await ref.read(serverWakerProvider).waitUntilAwake();
+      if (!mounted) return;
       await ref.read(authControllerProvider.notifier).bootstrap();
     } catch (e) {
       if (!mounted) return;

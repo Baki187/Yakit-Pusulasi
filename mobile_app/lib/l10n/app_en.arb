@@ -11,7 +11,7 @@
   "errorNotFound": "The record you are looking for was not found.",
   "errorInvalidRequest": "Check the information you entered.",
   "errorVehicleLimit": "You have reached the vehicle limit.",
-  "serverWaking": "The server is waking up, this may take a few seconds…",
+  "serverWaking": "The server is waking up, this may take a few minutes…",
   "offlineBanner": "You are offline",
   "themeSystem": "System",
   "themeLight": "Light",

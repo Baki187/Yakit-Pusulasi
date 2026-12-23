@@ -19,7 +19,7 @@ import 'helpers/fuel_test_kit.dart';
 import 'helpers/vehicle_test_kit.dart';
 
 const _calculate = 'POST /api/calculate/route-cost';
-const _waking = 'Sunucu uyanıyor, birkaç saniye sürebilir…';
+const _waking = 'Sunucu uyanıyor, birkaç dakika sürebilir…';
 
 void main() {
   final button = find.widgetWithText(FilledButton, 'Hesapla');

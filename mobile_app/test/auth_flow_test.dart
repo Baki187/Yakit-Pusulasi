@@ -1,9 +1,11 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_app/app.dart';
 import 'package:mobile_app/core/navigation/home_shell.dart';
+import 'package:mobile_app/core/network/server_waker.dart';
 import 'package:mobile_app/core/splash_screen.dart';
 import 'package:mobile_app/features/auth/providers/auth_controller.dart';
 import 'package:mobile_app/features/auth/screens/change_password_screen.dart';
@@ -66,14 +68,47 @@ void main() {
     expect(find.byType(LoginScreen, skipOffstage: false), findsNothing);
   });
 
-  testWidgets('açılış: 5 sn sonra uyarı, ağ hatasında Tekrar dene',
+  testWidgets('açılış: internet yoksa beklemeden hata ve Tekrar dene',
+      (tester) async {
+    final kit = AuthTestKit(
+      tokens: oldTokens,
+      prefs: _tr,
+      handler: networkError,
+    );
+    await _pumpApp(tester, kit);
+    await _settle(tester);
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.text('İnternet bağlantını kontrol et.'), findsOneWidget);
+    expect(kit.server.count('GET ${ServerWaker.path}'), 1);
+    expect(kit.storage.tokens, same(oldTokens));
+
+    kit.server.handler = happyServer;
+    await tester.tap(find.text('Tekrar dene'));
+    await _settle(tester);
+    expect(find.byType(HomeShell), findsOneWidget);
+  });
+
+  testWidgets('açılış: internet yokken misafir ana ekrana geçer',
+      (tester) async {
+    final kit = AuthTestKit(
+      prefs: {..._tr, AuthController.guestModeKey: true},
+      handler: networkError,
+    );
+    await _pumpApp(tester, kit);
+    await _settle(tester);
+    expect(find.byType(HomeShell), findsOneWidget);
+  });
+
+  testWidgets('açılış: geç yanıtta 5 sn sonra uyarı, oturum sonra denetlenir',
       (tester) async {
     final kit = AuthTestKit(
       tokens: oldTokens,
       prefs: _tr,
       handler: (o) async {
-        await Future<void>.delayed(const Duration(seconds: 8));
-        return networkError(o);
+        if (o.path == ServerWaker.path) {
+          await Future<void>.delayed(const Duration(seconds: 50));
+        }
+        return happyServer(o);
       },
     );
     await _pumpApp(tester, kit);
@@ -81,11 +116,64 @@ void main() {
     expect(find.textContaining('Sunucu uyanıyor'), findsNothing);
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.textContaining('Sunucu uyanıyor'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 44));
+    expect(kit.server.requests.map((r) => r.path), [ServerWaker.path]);
+    expect(kit.server.authorizations, [null]);
 
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 1));
     await _settle(tester);
-    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.byType(HomeShell), findsOneWidget);
+  });
+
+  testWidgets('açılış: 503 ve zaman aşımından sonra 3 sn arayla yeniden dener',
+      (tester) async {
+    var attempt = 0;
+    final kit = AuthTestKit(
+      tokens: oldTokens,
+      prefs: _tr,
+      handler: (o) {
+        if (o.path != ServerWaker.path) return happyServer(o);
+        return switch (++attempt) {
+          1 => jsonResponse(503),
+          2 => throw DioException(
+              requestOptions: o, type: DioExceptionType.receiveTimeout),
+          _ => jsonResponse(200, {'status': 'UP'}),
+        };
+      },
+    );
+    await _pumpApp(tester, kit);
+    await tester.pump(const Duration(milliseconds: 2900));
+    expect(attempt, 1);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(attempt, 2);
+    await tester.pump(const Duration(milliseconds: 3100));
+    expect(attempt, 3);
+    await _settle(tester);
+    expect(find.byType(HomeShell), findsOneWidget);
+  });
+
+  testWidgets('açılış: 4 dakikada uyanmazsa hata, Tekrar dene yeniden bekler',
+      (tester) async {
+    final kit = AuthTestKit(
+      tokens: oldTokens,
+      prefs: _tr,
+      handler: (_) => jsonResponse(503),
+    );
+    await _pumpApp(tester, kit);
+    for (var second = 0; second < 239; second++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('Tekrar dene'), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(find.text('Tekrar dene'), findsOneWidget);
     expect(kit.storage.tokens, same(oldTokens));
+
+    // Süre dolduktan sonra arka planda istek kalmaz.
+    final sent = kit.server.requests.length;
+    await tester.pump(const Duration(seconds: 10));
+    expect(kit.server.requests, hasLength(sent));
+    expect(kit.server.requests.map((r) => r.path).toSet(), {ServerWaker.path});
 
     kit.server.handler = happyServer;
     await tester.tap(find.text('Tekrar dene'));

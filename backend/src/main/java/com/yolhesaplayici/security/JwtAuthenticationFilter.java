@@ -43,14 +43,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final PermissionCache permissionCache;
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final ObjectMapper objectMapper;
-    /** Filtrenin karışmadığı yollar: süresi dolmuş erişim token'ı refresh veya logout'u engellememelidir. */
-    private final RequestMatcher authPaths;
+    /**
+     * Filtrenin karışmadığı yollar: süresi dolmuş erişim token'ı refresh veya logout'u engellememelidir;
+     * {@code /api/health/live} token gönderilse de veritabanına dokunmamalıdır.
+     */
+    private final RequestMatcher skippedPaths;
     /** Misafir yetkisi yüklenmeyen yol: sağlık kontrolü, veritabanı kapalıyken de yanıt verebilmelidir. */
     private final RequestMatcher healthCheck;
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return authPaths.matches(request);
+        return skippedPaths.matches(request);
     }
 
     @Override

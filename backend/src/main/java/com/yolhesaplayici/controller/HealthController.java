@@ -17,6 +17,12 @@ public class HealthController {
 
     private final HealthService healthService;
 
+    /** GET /api/health/live — veritabanına dokunmaz; sık yoklanır, veritabanının uyumasını engellemez */
+    @GetMapping("/live")
+    public ResponseEntity<Map<String, String>> live() {
+        return ResponseEntity.ok(Map.of("status", "UP"));
+    }
+
     /** GET /api/health */
     @GetMapping
     public ResponseEntity<Map<String, String>> health() {

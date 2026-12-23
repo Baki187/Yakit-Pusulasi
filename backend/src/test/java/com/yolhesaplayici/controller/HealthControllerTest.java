@@ -7,6 +7,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -21,6 +22,15 @@ class HealthControllerTest {
     void setUp() {
         healthService = mock(HealthService.class);
         mockMvc = MockMvcBuilders.standaloneSetup(new HealthController(healthService)).build();
+    }
+
+    @Test
+    void liveReturnsUpWithoutTouchingDatabase() throws Exception {
+        mockMvc.perform(get("/api/health/live"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        verifyNoInteractions(healthService);
     }
 
     @Test

@@ -37,6 +37,22 @@ flutter test
 flutter build apk --debug --dart-define=API_BASE_URL=http://10.0.2.2:8080
 ```
 
+## Yayın
+
+Sürüm derlemesi, imza anahtarı ve dağıtım: [`docs/08-deployment.md`](../docs/08-deployment.md) Bölüm 6.
+
+```
+flutter build apk --release --dart-define=API_BASE_URL=https://<servis>.onrender.com
+```
+
+- Sürüm derlemesine her zaman HTTPS adresi verilir; şifresiz trafik izni yalnızca hata ayıklama ve profil
+  manifestlerindedir.
+- `android/key.properties` varsa APK o anahtarla, yoksa hata ayıklama anahtarıyla imzalanır (dağıtılmaz). Dosya git'e
+  girmez. `storeFile` tam yol olarak ve `/` ile yazılır (ör. `C:/anahtarlar/yakit.jks`).
+- Açılış ekranı uyuyan sunucuyu en çok 4 dakika bekler (`lib/core/network/server_waker.dart`).
+
+## Kod notu
+
 Flutter 3.50.3 `package:flutter/material.dart` importunu kullanımdan kaldırılmış
 sayar ve ayrı bir pakete (`material_ui`) yönlendirir. O pakete geçilene kadar
 yalnızca bu import satırında `// ignore: deprecated_member_use` kullanılır.

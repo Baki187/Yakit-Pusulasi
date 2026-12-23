@@ -8,9 +8,7 @@
     <application
         android:label="Yakıt Pusulası"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
-        android:usesCleartextTraffic="true">
-        <!-- usesCleartextTraffic=true → localhost HTTP için (production'da HTTPS kullanılacak) -->
+        android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"

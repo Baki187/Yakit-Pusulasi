@@ -46,20 +46,15 @@ class AuthApi {
     });
   }
 
-  Future<AuthTokens> refresh(String refreshToken, {Duration? timeout}) =>
-      refreshWith(_refreshDio, refreshToken, timeout: timeout);
+  Future<AuthTokens> refresh(String refreshToken) =>
+      refreshWith(_refreshDio, refreshToken);
 
   /// Interceptor'ın da kullandığı yenileme; [plainDio] interceptor içermez.
-  static Future<AuthTokens> refreshWith(
-    Dio plainDio,
-    String refreshToken, {
-    Duration? timeout,
-  }) {
+  static Future<AuthTokens> refreshWith(Dio plainDio, String refreshToken) {
     return _guard(() async {
       final res = await plainDio.post(
         '/api/auth/refresh',
         data: {'refreshToken': refreshToken},
-        options: _timeoutOptions(timeout),
       );
       return AuthTokens.fromJson(res.data);
     });
@@ -71,9 +66,9 @@ class AuthApi {
     });
   }
 
-  Future<UserProfile> getMe({Duration? timeout}) {
+  Future<UserProfile> getMe() {
     return _guard(() async {
-      final res = await _dio.get('/api/me', options: _timeoutOptions(timeout));
+      final res = await _dio.get('/api/me');
       return UserProfile.fromJson(res.data);
     });
   }
@@ -114,10 +109,6 @@ class AuthApi {
       await _dio.delete('/api/me', data: {'password': password});
     });
   }
-
-  static Options? _timeoutOptions(Duration? timeout) => timeout == null
-      ? null
-      : Options(connectTimeout: timeout, receiveTimeout: timeout);
 
   static Future<T> _guard<T>(Future<T> Function() request) async {
     try {

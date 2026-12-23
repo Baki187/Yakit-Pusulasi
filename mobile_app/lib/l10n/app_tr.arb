@@ -11,7 +11,7 @@
   "errorNotFound": "Aradığın kayıt bulunamadı.",
   "errorInvalidRequest": "Girdiğin bilgileri kontrol et.",
   "errorVehicleLimit": "Araç sınırına ulaştın.",
-  "serverWaking": "Sunucu uyanıyor, birkaç saniye sürebilir…",
+  "serverWaking": "Sunucu uyanıyor, birkaç dakika sürebilir…",
   "offlineBanner": "Çevrimdışısın",
   "themeSystem": "Sistem",
   "themeLight": "Açık",

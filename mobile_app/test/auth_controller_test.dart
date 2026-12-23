@@ -45,7 +45,7 @@ void main() {
       expect(kit.storage.tokens?.refreshToken, 'r2');
       expect(kit.server.authorizations.last, 'Bearer a2');
       expect(kit.server.requests.map((r) => r.receiveTimeout).toSet(),
-          {const Duration(seconds: 60)});
+          {const Duration(seconds: 120)});
     });
 
     test('geçersiz yenileme token\'ı', () async {

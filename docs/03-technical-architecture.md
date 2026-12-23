@@ -100,7 +100,7 @@ Gidiş-dönüş iki ayrı OSRM sorgusudur; her yönün geçiş ücreti ayrı hes
 |---|---|---|---|---|
 | OSRM (demo) | Rota, mesafe, adımlar, geometri | `WebClient` | bağlantı 5 sn, yanıt 15 sn | Servis hatası `503 ROUTING_UNAVAILABLE`; rota bulunamazsa `404 ROUTE_NOT_FOUND` |
 | Nominatim | Adres arama, ters arama | `RestTemplate` | 10 sn | `503 GEOCODING_UNAVAILABLE`; 1 istek/sn sınırına uyulur |
-| FCM | Push bildirim | Firebase Admin SDK | 10 sn | Hata loglanır; uygulama içi bildirim yine yazılır |
+| FCM (C) | Push bildirim | Firebase Admin SDK | 10 sn | Hata loglanır; uygulama içi bildirim yine yazılır |
 | Yakıt fiyatı kaynağı (C) | `FR-FUEL-06` otomatik çekme | `WebClient` | 15 sn | Eski fiyat korunur, uyarı loglanır |
 
 1. Dış servis hatası uygulamayı çökertmez; standart hata JSON'u ile kod döner (NFR-06).
@@ -113,8 +113,8 @@ Render ücretsiz katmanı uyuyabildiği için `@Scheduled` güvenilir değildir;
 
 | İş | Tetikleyen | Sıklık | Ne yapar |
 |---|---|---|---|
-| Uyandırma | cron-job.org | 10 dk (isteğe bağlı) | `GET /api/health` |
-| Temizlik | cron-job.org / GitHub Actions | Günlük | `POST /api/internal/maintenance/cleanup`: süresi dolan kayıtlı rotaları, süresi geçmiş / iptal edilmiş yenileme token'larını ve 12 aydan eski `route_calculations` kayıtlarını siler |
+| Uyandırma | Mobil açılış ekranı | Her açılışta | `GET /api/health/live` |
+| Temizlik | GitHub Actions | Günlük | `POST /api/internal/maintenance/cleanup`: süresi dolan kayıtlı rotaları, süresi geçmiş / iptal edilmiş yenileme token'larını ve 12 aydan eski `route_calculations` kayıtlarını siler |
 
 Temizlik uç noktası `MAINTENANCE_TOKEN` ile korunur (`06` Bölüm 3.3) ve tekrar çağrılsa aynı sonucu verir (idempotent).
 
@@ -187,7 +187,7 @@ lib/
 ### 3.2 Ağ ve yapılandırma
 
 1. API adresi derleme zamanında verilir: `--dart-define=API_BASE_URL=...`; kodda sabit IP bulunmaz. Yerel geliştirme ve canlı için ayrı değerler kullanılır.
-2. Zaman aşımı: bağlantı 60 sn (Render uyanması), yanıt 30 sn. İstek 5 sn'den uzun sürerse "Sunucu uyanıyor…" bilgisi gösterilir (NFR-05).
+2. Zaman aşımı: bağlantı 60 sn, yanıt 120 sn (Render uyanması). Açılış ekranı sunucunun uyanmasını en çok 4 dk bekler; 5 sn'den uzun sürerse "Sunucu uyanıyor…" bilgisi gösterilir (NFR-05).
 3. Interceptor sırası: kimlik (Bearer ekleme) → yeniden deneme / token yenileme → hata eşleme (`06` Bölüm 6).
 4. Tüm istek ve yanıt modelleri `core/models` altındadır; JSON alanları camelCase.
 
@@ -217,7 +217,7 @@ lib/
 | Başka uygulamadan konum paylaşımı | Android `MainActivity` MethodChannel (P00 sonucuna göre) |
 | Maps/Yandex'e aktarma | `url_launcher` (derin bağlantı, ara duraklarla) |
 | Token saklama | `flutter_secure_storage` |
-| Push | `firebase_messaging` (yalnızca bildirim alma; token `POST /api/me/devices` ile kaydedilir) |
+| Push (C) | `firebase_messaging` (yalnızca bildirim alma; token `POST /api/me/devices` ile kaydedilir) |
 
 Yeni bağımlılık eklemek prompt'ta açıkça yazılır; `07-coding-standards.md` sürüm tablosu güncel tutulur.
 
@@ -237,26 +237,30 @@ Yeni bağımlılık eklemek prompt'ta açıkça yazılır; `07-coding-standards.
 | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | İlk açılışta | İlk `SUPER_ADMIN` hesabı |
 | `MAINTENANCE_TOKEN` | Yayında evet | Temizlik uç noktası gizli değeri; tanımsızsa uç nokta kapalıdır (her istek 401) |
 | `TZ` | Yayında evet | `Europe/Istanbul`. Sunucunun yerel saati "bugün" denetimini (yakıt kaydı tarihi) ve kayıt zamanlarını belirler |
-| `FIREBASE_CREDENTIALS_JSON` | Push için | FCM servis hesabı anahtarı (içerik, dosya yolu değil) |
+| `TRUSTED_PROXY_HOPS` | Yayında evet | Uygulamanın önündeki vekil sayısı (`08-deployment.md` Bölüm 5) |
+| `APP_CONTACT` | Yayında evet | Dış servislere bildirilen iletişim e-postası |
+| `FIREBASE_CREDENTIALS_JSON` | Push için (C) | FCM servis hesabı anahtarı (içerik, dosya yolu değil) |
 | `PORT` | Canlıda | Render atar |
 | `SPRING_PROFILES_ACTIVE` | Canlıda | `prod` |
 
 1. Gizli değerlerin hiçbiri repoya yazılmaz; yerelde `.env` (git'e eklenmez), canlıda Render panelinden verilir. Repoda yalnızca `.env.example` bulunur.
-2. `application-prod.properties`: SQL logu kapalı, hata yanıtlarında ayrıntı yok, `sslmode=require`.
+2. `application-prod.properties`: küçük bağlantı havuzu, SQL logu kapalı, hata yanıtlarında ayrıntı yok. SSL, `DB_URL` içindeki `sslmode=require` ile zorunludur.
 3. `ddl-auto=validate` ve `spring.flyway.clean-disabled=true` tüm ortamlarda geçerlidir.
 
 ### 4.2 Yayın akışı
 
+Kurulum, doğrulama ve işletim adımları: `08-deployment.md`.
+
 1. Değişiklik `main`'e girer; Render bağlı depodan otomatik derler ve yayınlar.
 2. Flyway migration'ları uygulama açılışında çalışır; başarısız migration uygulamanın başlamasını engeller.
-3. Sağlık kontrolü: `GET /api/health` (veritabanı bağlantısını da doğrular). Render bu yolu kontrol yolu olarak kullanır.
+3. Sağlık kontrolü: Render `GET /api/health/live` yolunu kullanır (veritabanına dokunmaz, böylece Neon uyuyabilir). `GET /api/health` veritabanı bağlantısını da doğrular.
 4. Mobil sürüm: `flutter build apk --release --dart-define=API_BASE_URL=...`; imzalama anahtarı repoya konmaz.
 
 ## 5. Gözlemlenebilirlik ve güvenlik özeti
 
 1. Loglar: istek yolu, durum kodu, süre, ilişkilendirme kimliği. Parola, token, `Authorization` başlığı, koordinat ve e-posta yazılmaz.
 2. Denetim kaydı güvenlik olaylarını tutar (`06` Bölüm 4.3); uygulama logu hata ayıklama içindir ve ayrıdır.
-3. `GET /api/health` basit bir `HealthController` ile sağlanır (`SELECT 1` ile veritabanını yoklar); yeni bağımlılık eklenmez.
+3. `GET /api/health` (`SELECT 1` ile veritabanını yoklar) ve `GET /api/health/live` basit bir `HealthController` ile sağlanır; yeni bağımlılık eklenmez.
 4. Tüm iletişim canlıda HTTPS; yerel `http` yalnızca geliştirme içindir.
 5. Bağımlılıklar `07-coding-standards.md` sürüm tablosundaki sürümlerde sabittir.
 

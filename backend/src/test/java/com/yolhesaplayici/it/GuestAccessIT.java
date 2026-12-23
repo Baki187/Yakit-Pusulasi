@@ -2,6 +2,7 @@ package com.yolhesaplayici.it;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 
 import java.util.Map;
 
@@ -10,6 +11,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class GuestAccessIT extends AbstractIntegrationTest {
+
+    @Test
+    @DisplayName("Uyandırma ucu herkese açıktır, bozuk token'la bile yanıt verir ve yetki yüklemez")
+    void liveCheckIsPublicAndSkipsAuthentication() throws Exception {
+        mockMvc.perform(get("/api/health/live"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+        mockMvc.perform(get("/api/health/live").header(HttpHeaders.AUTHORIZATION, "Bearer bozuk"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/health")).andExpect(status().isOk());
+    }
 
     @Test
     @DisplayName("T18: misafir kataloğu okur")

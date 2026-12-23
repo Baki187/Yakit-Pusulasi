@@ -53,9 +53,6 @@ class AuthSignedOut extends AuthState {
 class AuthController extends Notifier<AuthState> {
   static const String guestModeKey = 'guest_mode';
 
-  /// Sunucu uykudan uyanıyor olabilir.
-  static const Duration bootstrapTimeout = Duration(seconds: 60);
-
   @override
   AuthState build() => const AuthUnknown();
 
@@ -72,10 +69,9 @@ class AuthController extends Notifier<AuthState> {
       return;
     }
     try {
-      final fresh =
-          await _api.refresh(tokens.refreshToken, timeout: bootstrapTimeout);
+      final fresh = await _api.refresh(tokens.refreshToken);
       await _storage.save(fresh);
-      state = AuthSignedIn(await _api.getMe(timeout: bootstrapTimeout));
+      state = AuthSignedIn(await _api.getMe());
     } on ApiException catch (e) {
       final reason = signedOutReasonOf(e);
       if (reason == null) rethrow;

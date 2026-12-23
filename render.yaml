@@ -1,0 +1,38 @@
+# Render Blueprint. Kurulum ve değişkenlerin anlamı: docs/08-deployment.md
+# Gizli değer bu dosyaya yazılmaz: generateValue Render'da üretilir, sync: false panelde elle girilir.
+services:
+  - type: web
+    name: yakit-pusulasi
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    # Veritabanına dokunmayan uç; diğeri (/api/health) veritabanını sürekli uyanık tutardı
+    healthCheckPath: /api/health/live
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: TZ
+        value: Europe/Istanbul
+      - key: TRUSTED_PROXY_HOPS
+        value: "3"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MAINTENANCE_TOKEN
+        generateValue: true
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: APP_CONTACT
+        sync: false
