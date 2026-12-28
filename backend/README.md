@@ -33,7 +33,10 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 | Değişken | Açıklama | Varsayılan |
 |---|---|---|
 | `OSRM_URL` | Rota sunucuları: virgülle ayrılmış, sırayla denenir (tek adres de geçerlidir). Yanıt vermeyen sunucu 10 dakika atlanır | `https://router.project-osrm.org,https://routing.openstreetmap.de/routed-car` |
-| `NOMINATIM_URL` | Adres arama servisi adresi | `https://nominatim.openstreetmap.org` |
+| `STADIA_API_KEY` | Stadia Maps anahtarı: OSRM sunucuları yanıt vermezse rota yedeği olarak kullanılır. Yalnızca ortam değişkeninde durur | boş (yedek kapalı) |
+| `STADIA_URL` | Stadia Maps adresi; yalnızca `STADIA_API_KEY` tanımlıysa kullanılır | `https://api-eu.stadiamaps.com` |
+| `NOMINATIM_URL` | Adres arama servisi adresi. Yanıt vermezse 10 dakika atlanır ve Photon kullanılır | `https://nominatim.openstreetmap.org` |
+| `PHOTON_URL` | Adres arama yedeği (Photon) | `https://photon.komoot.io` |
 | `COLLECTAPI_URL` | Otomatik yakıt fiyatı kaynağının adresi; yalnızca `COLLECTAPI_KEY` tanımlıysa kullanılır | `https://api.collectapi.com` |
 | `TRUSTED_PROXY_HOPS` | Uygulamanın önündeki güvenilen vekil sayısı; misafir istek sınırı istemci IP'sini buna göre bulur | `0` (yerel); yayında vekil sayısı |
 | `APP_CONTACT` | Dış servislere `User-Agent` içinde bildirilen iletişim; yayında bir e-posta tanımlanır | boş (yalnızca `YakitPusulasi/1.0`) |

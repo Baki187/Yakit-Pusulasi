@@ -93,7 +93,7 @@ Ayrıntı: `03-technical-architecture.md`.
 | Ekranlar | 30 ekran (`05-ui-ux-guidelines.md` Bölüm 2) |
 | Hesap motoru | Ara duraklar, gidiş-dönüş, LPG, PHEV, geçiş ücretleri, kişisel tüketim |
 | Yayın | Render, Neon ve imzalı APK (`08-deployment.md`) |
-| Testler | 385 birim, 217 entegrasyon, 466 mobil test |
+| Testler | 396 birim, 217 entegrasyon, 470 mobil test |
 | Sonraki sürüm | İl bazlı fiyat, push bildirim, topluluk, çevrimdışı kullanım, rota ve araç karşılaştırması |
 
 ## 9. Doküman haritası

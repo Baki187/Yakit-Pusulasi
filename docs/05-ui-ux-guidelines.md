@@ -34,7 +34,7 @@ gösterir (`G` misafir, `U` kullanıcı, `A` ADMIN, `S` SUPER_ADMIN).
 | ID | Ekran | Rol | Amaç | Boş durum | FR |
 |---|---|---|---|---|---|
 | S04 | Ana ekran (harita + hesaplama) | G | Harita, başlangıç/varış/ara duraklar (en çok 8), araç özeti, gidiş-dönüş, kişi sayısı, "Hesapla" | Konum izni yoksa elle seçim ipucu | FR-CALC-01..03, 06, 08, 09 |
-| S05 | Adres arama | G | Nominatim ile arama, son aramalar, haritadan seç, paylaşılan konumu alma | "Sonuç bulunamadı" | FR-CALC-08, FR-SHARE-03 |
+| S05 | Adres arama | G | Arama tuşuyla başlayan arama, son aramalar, haritadan seç, paylaşılan konumu alma | "Sonuç bulunamadı" | FR-CALC-08, FR-SHARE-03 |
 | S06 | Sonuç | G | Toplam, yakıt, geçiş ücretleri (tahmini), mesafe (şehir içi / otoyol), CO₂, kişi başı; kaydet, paylaş, haritada aç | — | FR-CALC-05..07, FR-TOLL-04, FR-SHARE-01, 02 |
 | S07 | Araç seçimi | G | Marka → model → donanım adımları; arama; "Aracım yok" → öneri bağlantısı | "Bu markada model yok" | FR-VEH-01 |
 | S11 | Yakıt fiyatları | G | Benzin, motorin, LPG, elektrik; son güncelleme tarihi; eskime uyarısı | "Fiyat verisi yok" | FR-FUEL-01, 04 |

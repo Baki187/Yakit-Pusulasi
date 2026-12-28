@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/geo_point.dart';
@@ -7,22 +6,15 @@ import '../services/geocoding_api.dart';
 import '../services/recent_searches_store.dart';
 
 const int minAddressQueryLength = 2;
-const Duration addressSearchDelay = Duration(milliseconds: 500);
 
 typedef AddressQuery = ({String text, String lang});
 
-/// Adres araması. Her sorgu ayrı provider'dır: metin değişince eskisi kapanır,
-/// bekliyorsa hiç gönderilmez, yoldaysa iptal edilir; sonucu yenisini ezemez.
+/// Adres araması; yalnızca kullanıcı aramayı başlatınca izlenir. Her sorgu ayrı
+/// provider'dır: metin değişince eskisi kapanır, yoldaysa iptal edilir.
 final addressSearchProvider = FutureProvider.autoDispose
-    .family<List<GeocodeResult>, AddressQuery>((ref, query) async {
+    .family<List<GeocodeResult>, AddressQuery>((ref, query) {
   final cancelToken = CancelToken();
-  final delay = Completer<void>();
-  final timer = Timer(addressSearchDelay, delay.complete);
-  ref.onDispose(() {
-    timer.cancel();
-    cancelToken.cancel();
-  });
-  await delay.future;
+  ref.onDispose(cancelToken.cancel);
   return ref
       .read(geocodingApiProvider)
       .search(query.text, query.lang, cancelToken: cancelToken);

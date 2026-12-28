@@ -22,7 +22,7 @@ kayıtlı rotalar modülündedir.
 | `entity` | `RouteCalculation` |
 | `repository` | `RouteCalculationRepository` |
 | `dto` | `RouteCostRequestDto`, `GeoPointDto`, `VehicleInputDto`, `RouteCostResponseDto`, `RouteLegDto`, `RouteVehicleSummaryDto`, `FuelUsageDto`, `TollItemDto`, `GeocodeResultDto`, `ResolveLinkRequestDto` |
-| `service` | `CalculationEngineService`, `RoutingService` (OSRM), `GeocodingService` (Nominatim), `RoadSplitter`, `FuelCostCalculator`, `Co2Estimator`, `CalculationStatsService`, `GuestRateLimiter`, `ExternalCallThrottle`, `ClientIpResolver` |
+| `service` | `CalculationEngineService`, `RoutingService` (OSRM, yedek Stadia Maps), `GeocodingService` (Nominatim, yedek Photon), `ExternalServerChain` (ortak yedek sırası), `RoadSplitter`, `FuelCostCalculator`, `Co2Estimator`, `CalculationStatsService`, `GuestRateLimiter`, `ExternalCallThrottle`, `ClientIpResolver` |
 | `controller` | `CalculateController` (`/api/calculate`), `GeocodingController` (`/api/geocode`) |
 | `exception` | `RouteNotFoundException`, `RoutingUnavailableException`, `GeocodingUnavailableException` |
 
@@ -49,7 +49,7 @@ Koordinat, adres veya etiket saklanmaz.
 | Ekran | Dosya | Rol | Davranış |
 |---|---|---|---|
 | S04 Hesapla | `calculate_screen.dart` | G | Üstte harita (seçilen noktalar işaretli, son hesaplanan rota çizili), altta form kartı: Başlangıç ("Konumum" kısayolu), ara duraklar (en çok 8; ekle, sil, sürükleyerek sırala), Varış; araç özeti satırı (seçili araç, etkin tüketim; dokununca S07, girişli kullanıcıda Araçlarım'a geçiş); gidiş-dönüş anahtarı; kişi sayısı (1–9, artı/eksi); "Hesapla" düğmesi (başlangıç, varış ve araç seçili olmadan devre dışı). Haritaya uzun basınca "Başlangıç / Durak / Varış olarak ekle" menüsü. Geniş ekranda form solda, harita sağda |
-| S05 Adres arama | `address_search_screen.dart` | G | Arama alanı (en az 2 karakter, 500 ms gecikme), sonuç listesi (ad + kısa adres), "Konumum", "Haritadan seç" (harita ortasındaki işaretle onay), son 10 arama (cihazda). Boş: "Sonuç bulunamadı" |
+| S05 Adres arama | `address_search_screen.dart` | G | Arama alanı (en az 2 karakter; istek yalnızca klavyenin arama tuşu veya arama düğmesiyle gider), sonuç listesi (ad + kısa adres), "Konumum", "Haritadan seç" (harita ortasındaki işaretle onay), son 10 arama (cihazda). Boş: "Sonuç bulunamadı" |
 | S06 Sonuç | `result_screen.dart` | G | Büyük toplam tutar; döküm kartı: yakıt, geçiş ücretleri ("tahmini" rozeti; `tollsIncluded` `false` ise "henüz dahil değil" notu), kişi başı; mesafe (toplam, şehir içi, otoyol çubuğu), süre, yakıt miktarı (L veya kWh; PHEV'de ikisi), CO₂ (tahmini); kullanılan fiyat ve tarihi, eskime uyarısı; gidiş ve dönüş ayrı satırlar; rota haritası; eylemler: Paylaş (metin), Google Maps'te aç, Yandex Haritalar'da aç, Kaydet (rota modülü gelene kadar gösterilmez) |
 
 Paylaşılan konum (FR-SHARE-03): başka uygulamadan gelen bağlantı `resolve-shared-link` ile çözülür ve varış
@@ -67,7 +67,7 @@ sırasında düğmede gösterge, 5 sn aşılırsa "Sunucu uyanıyor…" şeridi.
      kullanılır. Yakıt türü eşleşmesi `FuelTypeValidator` ile.
 3. **Rota:** gidiş tek OSRM isteğiyle (başlangıç; duraklar; varış). Gidiş-dönüşte dönüş ayrıca sorgulanır:
    varıştan başlangıca **doğrudan** (ara duraklar dönüşte yok). Rota bulunamazsa `422 ROUTE_NOT_FOUND`;
-   OSRM'e ulaşılamaz veya zaman aşımı olursa `503 ROUTING_UNAVAILABLE`.
+   sunucuların hiçbiri yanıt vermezse (kural 12) `503 ROUTING_UNAVAILABLE`.
 4. **Şehir içi / otoyol ayrımı** (`RoadSplitter`): OSRM adımlarının ortalama hızı 80 km/sa ve üstündeyse otoyol,
    altındaysa şehir içi. Eşik sabit ve belgelenmiştir.
 5. **Yakıt miktarı** (`FuelCostCalculator`): her bacak için
@@ -89,8 +89,8 @@ sırasında düğmede gösterge, 5 sn aşılırsa "Sunucu uyanıyor…" şeridi.
    Kayıt hatası hesaplama yanıtını engellemez (loglanır).
 10. **Adres arama:** `q` 2–200 karakter; Nominatim `jsonv2`, en çok 8 sonuç, `accept-language` istek diline
     göre (`tr` varsayılan), Türkiye sonuçları önce (`countrycodes` filtresi yok, `viewbox` ile Türkiye öne
-    alınır). Ters arama koordinattan tek sonuç. Sonuçlar 24 saat önbellekte. Nominatim'e ulaşılamazsa
-    `503 GEOCODING_UNAVAILABLE`.
+    alınır). Ters arama koordinattan tek sonuç. Sonuçlar 24 saat önbellekte. Sunucuların hiçbiri yanıt
+    vermezse (kural 12) `503 GEOCODING_UNAVAILABLE`.
 11. **Paylaşılan bağlantı:** yalnızca Google Maps bağlantıları (`google.com/maps`, `maps.google.com`, `goo.gl`,
     `maps.app.goo.gl`); kısa bağlantı yalnızca bu alan adlarına yönlendirilirse izlenir (en çok 3 yönlendirme).
     Koordinat bulunamazsa `404 RESOURCE_NOT_FOUND`; desteklenmeyen alan adı `400`.
@@ -100,7 +100,9 @@ sırasında düğmede gösterge, 5 sn aşılırsa "Sunucu uyanıyor…" şeridi.
     OSRM adresleri `osrm.base-url` ayarından okunur: virgülle ayrılmış, sıralı liste. Bir sunucuya bağlanılamazsa,
     zaman aşımı olursa veya 4xx/5xx (rota yok yanıtı hariç) dönerse aynı istek sıradaki sunucuya gönderilir; hiçbiri
     yanıt vermezse `503 ROUTING_UNAVAILABLE`. Yanıt vermeyen sunucu 10 dakika atlanır; hepsi atlanmışsa yine denenir.
-    Saniyede 1 istek sınırı her sunucu için ayrıdır.
+    Saniyede 1 istek sınırı her sunucu için ayrıdır. OSRM listesinden sonra, `STADIA_API_KEY` tanımlıysa Stadia Maps
+    denenir. Adres aramada aynı kuralla önce Nominatim, sonra Photon kullanılır; boş sonuç geçerli yanıttır, JSON olmayan
+    yanıt hata sayılır. Nominatim yazarken aramayı yasakladığı için istemci otomatik istek göndermez.
 13. **Misafir istek sınırı** (`GuestRateLimiter`, `06` Bölüm 3.1): kimliksiz isteklerde `/api/calculate/**` ve
     `/api/geocode/**` için IP başına dakikada 30 istek; aşılırsa `429 TOO_MANY_REQUESTS`. İstemci IP'si
     `ClientIpResolver` ile: `app.trusted-proxy-hops` = 0 ise bağlantı adresi; > 0 ise `X-Forwarded-For`
@@ -143,8 +145,8 @@ istatistiğinde (özet) okunur.
 | 422 | `ROUTE_NOT_FOUND` | Noktalar arasında rota yok |
 | 422 | `FUEL_PRICE_MISSING` | Yakıt fiyatı kaydı yok |
 | 429 | `TOO_MANY_REQUESTS` | Misafir sınırı |
-| 503 | `ROUTING_UNAVAILABLE` | OSRM'e ulaşılamıyor, zaman aşımı veya yoğunluk |
-| 503 | `GEOCODING_UNAVAILABLE` | Nominatim'e ulaşılamıyor, zaman aşımı veya yoğunluk |
+| 503 | `ROUTING_UNAVAILABLE` | Rota sunucularının hiçbiri yanıt vermiyor veya yoğunluk |
+| 503 | `GEOCODING_UNAVAILABLE` | Adres sunucularının hiçbiri yanıt vermiyor veya yoğunluk |
 
 Tüm hatalar standart JSON'dur (`{error, message, timestamp}`); controller içinde düz metin veya boş gövdeli
 hata yanıtı yazılmaz. Mobil metinler `05` Bölüm 6'da; `FUEL_PRICE_MISSING`: "Yakıt fiyatı bulunamadı; araç
@@ -183,7 +185,7 @@ Backend entegrasyon (`*IT`, OSRM ve Nominatim `@MockBean`):
 | C10 | `passengerCount` 3 | `perPersonTl` = toplam / 3 |
 | C11 | Yanıt ve log | Koordinat ve etiket `route_calculations`'ta yok |
 
-Mobil: S04 "Hesapla" düğmesinin etkinlik koşulu, durak ekleme sınırı (8) ve sıralama, S05 arama gecikmesi ve son
+Mobil: S04 "Hesapla" düğmesinin etkinlik koşulu, durak ekleme sınırı (8) ve sıralama, S05 aramanın yalnızca arama tuşuyla başlaması ve son
 aramalar, S06 döküm (geçiş "henüz dahil değil" notu, kişi başı, PHEV iki miktar), paylaşım metni ve harita
 bağlantılarının biçimi.
 

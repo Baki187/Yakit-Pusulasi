@@ -85,7 +85,7 @@ Prompt'ların içeriği farklıdır, **iskeleti aynıdır**. Yeni prompt yazıl�
 6. Bölüm 5: sütunları `K | Bağlı adım | Komut | Beklenen` olan tek tablo; tablonun altında "çalıştırılamazsa 'çalıştırılmadı' yaz" notu.
 7. Bölüm 6: raporun yolunu (`raporlar/P<nn>_rapor.md`) ve prompt'a özgü ek bilgileri yazar; şablonun kendisi bu README'dedir.
 8. Sürüm notları: `- vN (tarih): ne değişti, neden`.
-9. Dil Türkçedir; dosya, sınıf, komut adları olduğu gibi yazılır. Dokümanda ders veya hoca anılmaz, açık soru bırakılmaz.
+9. Dil Türkçedir; dosya, sınıf, komut adları olduğu gibi yazılır. Dokümanda açık soru bırakılmaz.
 
 Hızlı denetim (her prompt dosyasında 7 başlığın hepsi bulunmalı):
 `grep -c "^## [1-6]\. \|^## Sürüm notları" P<nn>_*.md` çıktısı `7` olmalıdır.
@@ -141,4 +141,5 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P18 | Mobil yönetim paneli (S22, S23, S24, S29, S30) | Yönetim (mobil) | P16, P17 | FR-ADMIN-01..05, FR-ROLE-05, FR-ROLE-07 | Doğrulandı (K1–K8 geçti; 442 test) |
 | P19 | Yayın: Render, Neon ve imzalı APK | Yayın ve işletim | P12, P17, P18 | NFR-03, NFR-05 | Doğrulandı (v2, K1–K11 geçti; canlı ortam ve telefon) |
 | P20 | Uygulama kimliği, gizlilik politikası ve son rötuşlar (S20, simge) | Uygulama kimliği ve bilgi (mobil) | P18, P19 | FR-UX-03, FR-UX-04 | Doğrulandı (v2, K1–K8 geçti; 466 test) |
+| P21 | Dış servis dayanıklılığı: adres arama ve rota yedekleri | Hesaplama (backend ve mobil) | P19, P20 | FR-CALC-01, FR-CALC-08, NFR-06 | Taslak |
 

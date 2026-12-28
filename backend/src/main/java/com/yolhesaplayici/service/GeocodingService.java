@@ -3,7 +3,7 @@ package com.yolhesaplayici.service;
 import com.yolhesaplayici.dto.GeocodeResultDto;
 import com.yolhesaplayici.exception.GeocodingUnavailableException;
 import com.yolhesaplayici.exception.ResourceNotFoundException;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
@@ -20,37 +20,31 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.LongSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 /**
- * Nominatim adres servisi ve paylaşılan Google Maps bağlantıları. Arama metni, koordinat ve bağlantı
- * loglanmaz; istisna iletileri istek adresini içerdiği için yalnızca hatanın türü yazılır.
+ * Adres arama (önce Nominatim, sonra Photon) ve paylaşılan Google Maps bağlantıları. Arama metni, koordinat ve
+ * bağlantı loglanmaz; istisna iletileri istek adresini içerdiği için yalnızca hatanın türü yazılır.
  */
-@Slf4j
 @Service
 public class GeocodingService {
 
-    private static final String THROTTLE_KEY = "nominatim";
     private static final String SEARCH_CACHE = "geocodeSearch";
     private static final String REVERSE_CACHE = "geocodeReverse";
 
     private static final int MIN_QUERY_LENGTH = 2;
     private static final int MAX_QUERY_LENGTH = 200;
-    private static final int MAX_RESULTS = 8;
     private static final int MAX_REDIRECTS = 3;
 
     private static final String DEFAULT_LANGUAGE = "tr";
     private static final Set<String> LANGUAGES = Set.of(DEFAULT_LANGUAGE, "en");
-    /** Türkiye'nin sınır kutusu: içindeki sonuçlar öne alınır, dışındakiler elenmez. */
-    private static final String TURKEY_VIEWBOX = "25.6,42.2,44.9,35.8";
     private static final String SHARED_LOCATION_NAME = "Paylaşılan Konum";
 
     /** Google Maps linklerindeki koordinat biçimleri, öncelik sırasıyla. */
@@ -68,30 +62,30 @@ public class GeocodingService {
     /** Bu adreslerde yalnızca /maps yolu kabul edilir. */
     private static final Set<String> GOOGLE_HOSTS = Set.of("google.com", "www.google.com");
 
-    private final RestTemplate restTemplate;
+    private final ExternalServerChain<AddressServer> servers;
     private final RestTemplate noRedirectRestTemplate;
     private final HttpEntity<Void> externalRequest;
-    private final ExternalCallThrottle throttle;
     private final CacheManager cacheManager;
-    private final String baseUrl;
 
+    @Autowired
     public GeocodingService(RestTemplate restTemplate, RestTemplate noRedirectRestTemplate,
                             HttpEntity<Void> externalRequest, ExternalCallThrottle throttle, CacheManager cacheManager,
-                            @Value("${nominatim.base-url}") String baseUrl) {
-        this.restTemplate = restTemplate;
-        this.noRedirectRestTemplate = noRedirectRestTemplate;
-        this.externalRequest = externalRequest;
-        this.throttle = throttle;
-        this.cacheManager = cacheManager;
-        this.baseUrl = baseUrl;
+                            @Value("${nominatim.base-url}") String nominatimUrl,
+                            @Value("${photon.base-url}") String photonUrl) {
+        this(restTemplate, noRedirectRestTemplate, externalRequest, throttle, cacheManager, nominatimUrl, photonUrl,
+                System::nanoTime);
     }
 
-    // Nominatim yanıtının kullanılan alanları (JSON adlarıyla). Sonuç yoksa yalnızca error doludur.
-    private record NominatimPlace(Double lat, Double lon, String name, String display_name,
-                                  NominatimAddress address, String error) {}
-
-    private record NominatimAddress(String city, String province, String town, String municipality,
-                                    String village, String country) {}
+    GeocodingService(RestTemplate restTemplate, RestTemplate noRedirectRestTemplate, HttpEntity<Void> externalRequest,
+                     ExternalCallThrottle throttle, CacheManager cacheManager, String nominatimUrl, String photonUrl,
+                     LongSupplier nanoClock) {
+        this.servers = new ExternalServerChain<>("Adres servisi", List.of(
+                new NominatimServer(nominatimUrl, restTemplate, externalRequest),
+                new PhotonServer(photonUrl, restTemplate, externalRequest)), throttle, nanoClock);
+        this.noRedirectRestTemplate = noRedirectRestTemplate;
+        this.externalRequest = externalRequest;
+        this.cacheManager = cacheManager;
+    }
 
     /** @param language 'tr' | 'en'; boş veya desteklenmeyen değer 'tr' sayılır */
     public List<GeocodeResultDto> search(String query, String language) {
@@ -107,13 +101,8 @@ public class GeocodingService {
         if (cached != null) {
             return cached.results();
         }
-        NominatimPlace[] places = fetch(NominatimPlace[].class,
-                "/search?q={q}&format=jsonv2&addressdetails=1&limit={limit}&accept-language={lang}&viewbox={viewbox}",
-                text, MAX_RESULTS, lang, TURKEY_VIEWBOX);
-        List<GeocodeResultDto> results = Arrays.stream(places)
-                .filter(place -> place.lat() != null && place.lon() != null)
-                .map(GeocodingService::toResult)
-                .toList();
+        List<GeocodeResultDto> results = servers.firstReply(server -> server.search(text, lang))
+                .orElseThrow(GeocodingUnavailableException::new);
         cache.put(key, new CachedResults(results));
         return results;
     }
@@ -129,13 +118,8 @@ public class GeocodingService {
         if (cached != null) {
             return cached;
         }
-        NominatimPlace place = fetch(NominatimPlace.class,
-                "/reverse?lat={lat}&lon={lon}&format=jsonv2&addressdetails=1&accept-language={lang}",
-                decimal(lat), decimal(lon), lang);
-        if (place.error() != null || place.lat() == null || place.lon() == null) {
-            throw new ResourceNotFoundException("Bu konum için adres bulunamadı"); // ör. açık deniz
-        }
-        GeocodeResultDto result = toResult(place);
+        GeocodeResultDto result = servers.firstReply(server -> server.reverse(lat, lon, lang))
+                .orElseThrow(GeocodingUnavailableException::new);
         cache.put(key, result);
         return result;
     }
@@ -191,64 +175,18 @@ public class GeocodingService {
         } catch (HttpClientErrorException ex) {
             return null; // silinmiş veya hatalı kısa bağlantı
         } catch (RestClientException ex) {
-            throw unavailable(ex);
-        }
-    }
-
-    private <T> T fetch(Class<T> type, String pathAndQuery, Object... variables) {
-        if (!throttle.acquire(THROTTLE_KEY)) {
-            log.warn("Adres servisi isteği reddedildi: istek sırası dolu");
+            ExternalServerChain.logFailure("Kısa bağlantı servisi", link, ExternalServerChain.reasonOf(ex));
             throw new GeocodingUnavailableException();
         }
-        try {
-            T body = restTemplate.exchange(baseUrl + pathAndQuery, HttpMethod.GET,
-                    externalRequest, type, variables).getBody();
-            if (body == null) {
-                log.warn("Adres servisi boş yanıt verdi");
-                throw new GeocodingUnavailableException();
-            }
-            return body;
-        } catch (RestClientException ex) {
-            throw unavailable(ex);
-        }
-    }
-
-    private static GeocodingUnavailableException unavailable(RestClientException ex) {
-        log.warn("Adres servisi yanıt vermedi: {}", ex.getClass().getSimpleName());
-        return new GeocodingUnavailableException();
     }
 
     private static ResourceNotFoundException locationNotFound() {
         return new ResourceNotFoundException("Bağlantıda konum bulunamadı");
     }
 
-    private static GeocodeResultDto toResult(NominatimPlace place) {
-        String address = place.display_name() == null ? "" : place.display_name();
-        String name = place.name() != null && !place.name().isBlank()
-                ? place.name() : address.split(",", 2)[0].strip();
-        NominatimAddress details = place.address();
-        return new GeocodeResultDto(place.lat(), place.lon(), name, address,
-                details == null ? null : cityOf(details),
-                details == null ? null : details.country());
-    }
-
-    /** Türkiye'de il, "province" alanındadır; ilçe ve köyden önce gelir. */
-    private static String cityOf(NominatimAddress address) {
-        return Stream.of(address.city(), address.province(), address.town(), address.municipality(),
-                        address.village())
-                .filter(Objects::nonNull)
-                .findFirst()
-                .orElse(null);
-    }
-
     private static String normalizeLanguage(String language) {
         String lang = language == null ? "" : language.strip().toLowerCase(Locale.ROOT);
         return LANGUAGES.contains(lang) ? lang : DEFAULT_LANGUAGE;
-    }
-
-    /** Üstel gösterim (1.0E-5) olmadan */
-    private static String decimal(double value) {
-        return String.format(Locale.ROOT, "%.7f", value);
     }
 
     private static boolean isValidCoordinate(double lat, double lon) {

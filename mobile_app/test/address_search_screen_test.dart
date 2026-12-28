@@ -37,30 +37,39 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Yazar ve değişikliği çizer; bırakılan arama sonraki karede kapanır.
+  /// Yazar ve değişikliği çizer; aramayı başlatmaz.
   Future<void> type(WidgetTester tester, String text) async {
     await tester.enterText(find.byType(TextField), text);
     await tester.pump();
     await tester.pump();
   }
 
-  testWidgets('1 karakterde istek yok; gecikmeden sonra tek istek',
+  /// Klavyenin arama tuşu
+  Future<void> submit(WidgetTester tester) async {
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+  }
+
+  final searchButton = find.widgetWithIcon(IconButton, Icons.search);
+
+  testWidgets('yazarken istek yok; arama tuşu tek istek gönderir',
       (tester) async {
     final kit = AuthTestKit(
         handler: (_) => jsonResponse(200, [geocodeJson('Kadıköy')]));
     await open(tester, kit);
     expect(find.text('Varış'), findsOneWidget);
     await type(tester, 'K');
-    await tester.pump(const Duration(seconds: 1));
+    await submit(tester);
+    expect(tester.widget<IconButton>(searchButton).onPressed, isNull);
     expect(find.text('Aramak için en az 2 karakter yaz.'), findsOneWidget);
     expect(kit.server.requests, isEmpty);
 
     await type(tester, 'Ka');
-    await tester.pump(const Duration(milliseconds: 300));
     await type(tester, 'Kad');
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(kit.server.count(_search), 0);
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(seconds: 5));
+    expect(kit.server.requests, isEmpty);
+    expect(find.text('Haritadan seç'), findsOneWidget);
+    await submit(tester);
     await tester.pumpAndSettle();
     expect(kit.server.count(_search), 1);
     expect(kit.server.requests.single.queryParameters,
@@ -73,6 +82,53 @@ void main() {
     expect(prefs.getStringList('recent_searches'), hasLength(1));
   });
 
+  testWidgets('arama düğmesi; metin değişince sonuçlar silinir',
+      (tester) async {
+    final kit = AuthTestKit(
+        handler: (_) => jsonResponse(200, [geocodeJson('Kadıköy')]));
+    await open(tester, kit);
+    await type(tester, 'Kad');
+    await tester.tap(searchButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Kadıköy'), findsOneWidget);
+    expect(find.text('Haritadan seç'), findsNothing);
+
+    await type(tester, 'Kadı');
+    expect(find.text('Kadıköy'), findsNothing);
+    expect(find.text('Haritadan seç'), findsOneWidget);
+    expect(find.text('Konumum'), findsOneWidget);
+    // Eski metne dönmek aramayı kendiliğinden başlatmaz.
+    await type(tester, 'Kad');
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('Kadıköy'), findsNothing);
+    expect(kit.server.count(_search), 1);
+
+    await tester.tap(searchButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Kadıköy'), findsOneWidget);
+    await tester.tap(find.byTooltip('Temizle'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kadıköy'), findsNothing);
+    expect(find.text('Haritadan seç'), findsOneWidget);
+    expect(kit.server.count(_search), 2);
+  });
+
+  testWidgets('hatadan sonra aynı metin yeniden aranabilir', (tester) async {
+    final kit = AuthTestKit(
+        handler: (_) => errorResponse(503, 'GEOCODING_UNAVAILABLE'));
+    await open(tester, kit);
+    await type(tester, 'Bolu');
+    await tester.tap(searchButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Adres arama şu an çalışmıyor.'), findsOneWidget);
+
+    kit.server.handler = (_) => jsonResponse(200, [geocodeJson('Bolu Dağı')]);
+    await tester.tap(searchButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Bolu Dağı'), findsOneWidget);
+    expect(kit.server.count(_search), 2);
+  });
+
   testWidgets('eski isteğin sonucu yenisini ezmez', (tester) async {
     final kit = AuthTestKit(
       handler: (o) async {
@@ -83,9 +139,10 @@ void main() {
     );
     await open(tester, kit);
     await type(tester, 'eski');
-    await tester.pump(const Duration(milliseconds: 600));
+    await submit(tester);
+    await tester.pump(const Duration(milliseconds: 100));
     await type(tester, 'yeni');
-    await tester.pump(const Duration(milliseconds: 600));
+    await submit(tester);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
     expect(kit.server.count(_search), 2);
@@ -131,14 +188,12 @@ void main() {
         handler: (_) => errorResponse(503, 'GEOCODING_UNAVAILABLE'));
     await open(tester, kit);
     await type(tester, 'Bolu');
-    await tester.pump(const Duration(milliseconds: 600));
+    await submit(tester);
     await tester.pumpAndSettle();
     expect(find.text('Adres arama şu an çalışmıyor.'), findsOneWidget);
 
     kit.server.handler = (_) => jsonResponse(200, const <Object>[]);
     await tester.tap(find.text('Tekrar dene'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(find.text('Sonuç bulunamadı'), findsOneWidget);
   });

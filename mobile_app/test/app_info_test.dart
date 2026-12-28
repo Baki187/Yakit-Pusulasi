@@ -32,7 +32,7 @@ void main() {
   const titles = {
     'tr': [
       'Gizlilik politikası',
-      'Güncelleme: 23 Ara 2026',
+      'Güncelleme: 28 Ara 2026',
       'Hangi bilgileri tutuyoruz',
       'Konumun',
       'İstatistik ve güvenlik kayıtları',
@@ -43,7 +43,7 @@ void main() {
     ],
     'en': [
       'Privacy policy',
-      'Updated: Dec 23, 2026',
+      'Updated: Dec 28, 2026',
       'What we store',
       'Your location',
       'Statistics and security records',
@@ -63,6 +63,17 @@ void main() {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       expect(kit.server.requests, isEmpty);
+    });
+  }
+
+  for (final lang in ['tr', 'en']) {
+    testWidgets('S20 yedek servisleri de sayar ($lang)', (tester) async {
+      await _kit()
+          .pump(tester, const PrivacyPolicyScreen(), size: _tall, lang: lang);
+      await tester.pumpAndSettle();
+      for (final service in ['OSRM', 'Stadia Maps', 'Nominatim', 'Photon']) {
+        expect(find.textContaining(service), findsOneWidget, reason: service);
+      }
     });
   }
 
@@ -134,7 +145,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hakkında'), findsOneWidget);
     expect(find.text('Sürüm ${AppInfo.appVersion}'), findsOneWidget);
-    for (final source in ['(ODbL)', 'OSRM (FOSSGIS', 'Nominatim']) {
+    for (final source in [
+      '(ODbL)',
+      'OSRM (FOSSGIS',
+      'Stadia Maps (Valhalla)',
+      'Nominatim',
+      'Photon (komoot)',
+    ]) {
       expect(find.textContaining(source), findsOneWidget, reason: source);
     }
 

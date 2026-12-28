@@ -8,10 +8,10 @@ class AppInfo {
   AppInfo._();
 
   /// `pubspec.yaml` sürümüyle aynıdır (testle korunur).
-  static const String appVersion = '1.0.0';
+  static const String appVersion = '1.0.1';
 
   /// Gizlilik metni değişince aynı değişiklikte güncellenir.
-  static final DateTime privacyUpdatedAt = DateTime(2026, 12, 23);
+  static final DateTime privacyUpdatedAt = DateTime(2026, 12, 28);
 
   static final Uri mapCopyrightUri = ShareService.mapCopyrightUri;
   static final Uri fixMapUri =

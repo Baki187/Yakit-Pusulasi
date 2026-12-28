@@ -29,11 +29,35 @@ class AddressSearchScreen extends ConsumerStatefulWidget {
 class _AddressSearchScreenState extends ConsumerState<AddressSearchScreen> {
   final _controller = TextEditingController();
 
+  /// Kullanıcının başlattığı arama; metin değişince silinir.
+  AddressQuery? _query;
+
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
+
+  String get _text => _controller.text.trim();
+
+  bool get _canSearch => _text.length >= minAddressQueryLength;
+
+  /// Yazarken istek gönderilmez: adres servisinin kullanım kuralı.
+  void _search() {
+    if (!_canSearch) return;
+    FocusScope.of(context).unfocus();
+    final query = (text: _text, lang: AppLocalizations.of(context).localeName);
+    // Hata veren arama aynı metinle yeniden başlatılabilir.
+    if (query == _query && ref.read(addressSearchProvider(query)).hasError) {
+      ref.invalidate(addressSearchProvider(query));
+    }
+    setState(() => _query = query);
+  }
+
+  void _clear() => setState(() {
+        _controller.clear();
+        _query = null;
+      });
 
   void _close(GeoPoint point) => Navigator.pop(context, point);
 
@@ -59,8 +83,7 @@ class _AddressSearchScreenState extends ConsumerState<AddressSearchScreen> {
     final l10n = AppLocalizations.of(context);
     // Arama sürerken de izlenir: seçim anında kayıt hazır olsun.
     final recents = ref.watch(recentSearchesProvider).valueOrNull ?? const [];
-    final text = _controller.text.trim();
-    final searching = text.length >= minAddressQueryLength;
+    final query = _query;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: SafeArea(
@@ -71,28 +94,37 @@ class _AddressSearchScreenState extends ConsumerState<AddressSearchScreen> {
               child: TextField(
                 controller: _controller,
                 autofocus: true,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => setState(() => _query = null),
+                onSubmitted: (_) => _search(),
                 textInputAction: TextInputAction.search,
                 inputFormatters: [LengthLimitingTextInputFormatter(200)],
                 decoration: InputDecoration(
                   hintText: l10n.addressSearchHint,
-                  helperText: text.isNotEmpty && !searching
+                  helperText: _text.isNotEmpty && !_canSearch
                       ? l10n.searchMinLength
                       : null,
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: _controller.text.isEmpty
-                      ? null
-                      : IconButton(
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_controller.text.isNotEmpty)
+                        IconButton(
                           icon: const Icon(Icons.clear),
                           tooltip: l10n.clear,
-                          onPressed: () => setState(_controller.clear),
+                          onPressed: _clear,
                         ),
+                      IconButton(
+                        icon: const Icon(Icons.search),
+                        tooltip: l10n.search,
+                        onPressed: _canSearch ? _search : null,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
             Expanded(
-              child: searching
-                  ? _results(l10n, (text: text, lang: l10n.localeName))
+              child: query != null
+                  ? _results(l10n, query)
                   : _shortcuts(l10n, recents),
             ),
           ],

@@ -1882,7 +1882,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySharingBody =>
-      'Route points are sent to the OSRM routing service, address search text to Nominatim and map image requests to OpenStreetMap. These requests do not contain your account details.\n\nData is stored on Render and Neon servers in Frankfurt. There are no ads or tracking tools, and data is not sold.';
+      'Route points are sent to the OSRM or Stadia Maps routing service, address search text to Nominatim or Photon, and map image requests to OpenStreetMap. These requests do not contain your account details.\n\nData is stored on Render and Neon servers in Frankfurt. There are no ads or tracking tools, and data is not sold.';
 
   @override
   String get privacyDeletionTitle => 'Deleting your data';
@@ -1923,10 +1923,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutSourceMap => 'Map: OpenStreetMap contributors (ODbL)';
 
   @override
-  String get aboutSourceRouting => 'Routing: OSRM (FOSSGIS server)';
+  String get aboutSourceRouting =>
+      'Routing: OSRM (FOSSGIS server), Stadia Maps (Valhalla)';
 
   @override
-  String get aboutSourceGeocoding => 'Address search: Nominatim';
+  String get aboutSourceGeocoding =>
+      'Address search: Nominatim, Photon (komoot)';
 
   @override
   String get aboutFixMap => 'Fix the map';

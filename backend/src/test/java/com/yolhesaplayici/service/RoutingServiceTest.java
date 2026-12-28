@@ -11,6 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -33,11 +34,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.anything;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -51,6 +55,8 @@ class RoutingServiceTest {
 
     private static final String FIRST = "http://osrm.test";
     private static final String SECOND = "http://yedek.test/routed-car";
+    private static final String STADIA = "http://stadia.test";
+    private static final String KEY = "ornek-anahtar";
     private static final String ROUTE = """
             {"code":"Ok","routes":[{"distance":100,"duration":10,
               "geometry":{"coordinates":[[29.0,41.0],[32.8,39.9]]},"legs":[]}]}""";
@@ -218,17 +224,129 @@ class RoutingServiceTest {
     }
 
     @Test
+    void stadiaIsUsedWhenAllOsrmServersFail() {
+        service = service(FIRST + "," + SECOND, " " + KEY + " ");
+        expect(FIRST, withException(new ConnectException()));
+        expect(SECOND, withStatus(HttpStatus.BAD_GATEWAY));
+        server.expect(requestTo(STADIA + "/route/v1")) // anahtar adreste değildir
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("Authorization", "Stadia-Auth " + KEY))
+                .andExpect(header("User-Agent", "YakitPusulasi/1.0"))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("""
+                        {"locations":[{"lat":41.0,"lon":29.0,"type":"break"},{"lat":40.5,"lon":30.25,"type":"break"},
+                          {"lat":39.9,"lon":32.8,"type":"break"}],
+                         "costing":"auto","format":"osrm","shape_format":"polyline6","units":"kilometers"}""", true))
+                .andRespond(withSuccess("""
+                        {"code":"Ok","routes":[{"distance":3500,"duration":240,
+                          "geometry":{"type":"LineString","coordinates":[[29.0,41.0],[32.8,39.9]]},
+                          "legs":[{"steps":[
+                            {"distance":3000,"duration":100,"name":"Otoyol","ref":"O-4; E 80",
+                             "geometry":{"type":"LineString","coordinates":[[29.0,41.0],[29.1,41.0]]}},
+                            {"distance":500,"duration":140,"geometry":"_izlhA~rlgdF_{geC~ywl@"}]}]}]}""",
+                        MediaType.APPLICATION_JSON));
+
+        RoutingResult result = service.route(POINTS);
+
+        server.verify();
+        assertEquals(3500, result.distanceMeters());
+        assertArrayEquals(new double[]{32.8, 39.9}, result.geometry().get(1));
+        assertEquals("O-4; E 80", result.steps().get(0).ref());
+        assertArrayEquals(new double[]{29.1, 41.0}, result.steps().get(0).geometry().get(1));
+        // Kodlanmış çizgi de [boylam, enlem] olur
+        assertArrayEquals(new double[]{-120.2, 38.5}, result.steps().get(1).geometry().get(0), 1e-9);
+        assertArrayEquals(new double[]{-120.95, 40.7}, result.steps().get(1).geometry().get(1), 1e-9);
+    }
+
+    @Test
+    void encodedRouteGeometryIsDecodedAndBrokenOneMeansUnavailable() {
+        service = service(FIRST, KEY);
+        expect(FIRST, withException(new ConnectException()));
+        expectStadia(withSuccess(ROUTE.replace("{\"coordinates\":[[29.0,41.0],[32.8,39.9]]}",
+                "\"_izlhA~rlgdF_{geC~ywl@\""), MediaType.APPLICATION_JSON));
+        assertArrayEquals(new double[]{-120.95, 40.7}, service.route(POINTS).geometry().get(1), 1e-9);
+
+        nextRequests();
+        expectStadia(withSuccess(ROUTE.replace("{\"coordinates\":[[29.0,41.0],[32.8,39.9]]}", "\"_izlhA\""),
+                MediaType.APPLICATION_JSON));
+        assertThrows(RoutingUnavailableException.class, () -> service.route(POINTS));
+        server.verify();
+    }
+
+    @Test
+    void stadiaIsNotUsedWithoutKeyOrWhenOsrmAnswers() {
+        for (String blank : List.of("", "  ")) {
+            service = service(FIRST, blank);
+            server.reset();
+            expect(FIRST, withException(new ConnectException()));
+            assertThrows(RoutingUnavailableException.class, () -> service.route(POINTS));
+            server.verify();
+        }
+        service = service(FIRST, KEY);
+        server.reset();
+        expect(FIRST, withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
+                .body("{\"code\":\"NoRoute\"}"));
+        assertThrows(RouteNotFoundException.class, () -> service.route(POINTS));
+        server.verify();
+        verify(throttle, never()).acquire(STADIA);
+    }
+
+    @Test
+    void stadiaReportsMissingRoute() {
+        service = service(FIRST, KEY);
+        expect(FIRST, withException(new ConnectException()));
+        expectStadia(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
+                .body("{\"code\":\"NoRoute\",\"message\":\"Impossible route between points\"}"));
+        assertThrows(RouteNotFoundException.class, () -> service.route(POINTS));
+        server.verify();
+    }
+
+    @Test
+    void stadiaFailureMeansUnavailableAndLogHasNoKeyOrCoordinates(CapturedOutput output) {
+        service = service(FIRST, KEY);
+        for (ResponseCreator failure : List.of(withStatus(HttpStatus.UNAUTHORIZED),
+                withStatus(HttpStatus.TOO_MANY_REQUESTS), withException(new IOException(KEY)),
+                withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON).body("{\"error\":\"x\"}"))) {
+            server.reset();
+            expect(FIRST, withException(new ConnectException()));
+            expectStadia(failure);
+            assertThrows(RoutingUnavailableException.class, () -> service.route(POINTS));
+            server.verify();
+        }
+        String log = output.getAll();
+        assertTrue(log.contains("Rota servisi yanıt vermedi (stadia.test): HTTP 401"), log);
+        assertTrue(log.contains("Rota servisi yanıt vermedi (stadia.test): HTTP 400"), log);
+        for (String secret : List.of(KEY, "Stadia-Auth", "41.0", "29.0", "/route/v1")) {
+            assertFalse(log.contains(secret), secret);
+        }
+    }
+
+    @Test
     void emptyServerListIsRejected() {
         assertThrows(IllegalStateException.class, () -> service(" , "));
     }
 
     private RoutingService service(String baseUrls) {
+        return service(baseUrls, "");
+    }
+
+    private RoutingService service(String baseUrls, String stadiaKey) {
         return new RoutingService(restTemplate, new RestTemplateConfig().externalRequest(""),
-                throttle, baseUrls, nanos::get);
+                throttle, baseUrls, STADIA, stadiaKey, nanos::get);
     }
 
     private void expect(String baseUrl, ResponseCreator response) {
         server.expect(requestTo(startsWith(baseUrl + "/route/v1/driving/"))).andRespond(response);
+    }
+
+    /** Önceki beklentiler karşılandı mı bakar; yenileri eklenebilir. */
+    private void nextRequests() {
+        server.verify();
+        server.reset();
+    }
+
+    private void expectStadia(ResponseCreator response) {
+        server.expect(requestTo(STADIA + "/route/v1")).andRespond(response);
     }
 
     private void respond(ResponseCreator response) {

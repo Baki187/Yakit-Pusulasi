@@ -24,6 +24,7 @@ kurulduğunu, doğrulandığını ve işletildiğini tanımlar.
 | `DB_USERNAME`, `DB_PASSWORD` | Neon rolü ve parolası | Elle |
 | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | İlk yönetici | Elle; hesap oluşunca silinir |
 | `APP_CONTACT` | İletişim e-postası | Elle |
+| `STADIA_API_KEY` | Rota yedeği için Stadia Maps anahtarı (isteğe bağlı; ücretsiz plan, ticari olmayan kullanım) | Elle |
 
 1. Canlı ortamın parolaları ve anahtarları yerel ortamdakilerden farklıdır; repoya, loga veya rapora yazılmaz.
 2. `DB_URL` içinde kullanıcı adı ve parola bulunmaz.
@@ -86,4 +87,5 @@ kota tükenir. Aynı nedenle bağlantı havuzu boşta bağlantı tutmaz.
    yeniler. `MAINTENANCE_TOKEN` Render ve GitHub'da birlikte değiştirilir.
 6. **Dış servisler:** OSRM ve Nominatim genel sunucuları garanti vermez. Rota için sırayla iki sunucu denenir
    (`router.project-osrm.org`, `routing.openstreetmap.de/routed-car`); logdaki `Rota servisi yanıt vermedi` satırı sunucu
-   adını ve hatanın türünü verir. Canlı kullanım büyürse `OSRM_URL` ve `NOMINATIM_URL` ile kendi barındırılan örneğe geçilir.
+   adını ve hatanın türünü verir. Bu iki adres aynı makinede olduğundan bağımsız yedek Stadia Maps'tir. Adres aramada yedek
+   Photon'dur. Canlı kullanım büyürse `OSRM_URL` ve `NOMINATIM_URL` ile kendi barındırılan örneğe geçilir.

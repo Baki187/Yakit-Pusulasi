@@ -69,7 +69,7 @@ abstract class AbstractIntegrationTest {
         System.setProperty("MAINTENANCE_TOKEN", MAINTENANCE_TOKEN);
     }
 
-    /** OSRM, Nominatim ve CollectAPI'nin yerine geçer; testler gerçek ağa çıkmaz. */
+    /** Rota ve adres servisleri ile CollectAPI'nin yerine geçer; testler gerçek ağa çıkmaz. */
     static final FakeExternalServices EXTERNAL = new FakeExternalServices();
 
     // Tüm sınıflar aynı Spring bağlamını paylaşsın diye sahteler yalnızca burada tanımlanır
@@ -103,7 +103,10 @@ abstract class AbstractIntegrationTest {
     @DynamicPropertySource
     static void externalServices(DynamicPropertyRegistry registry) {
         registry.add("osrm.base-url", EXTERNAL::baseUrl);
+        registry.add("stadia.base-url", EXTERNAL::baseUrl);
+        registry.add("stadia.api-key", () -> ""); // geliştiricinin ortamındaki anahtar kullanılmasın
         registry.add("nominatim.base-url", EXTERNAL::baseUrl);
+        registry.add("photon.base-url", () -> EXTERNAL.baseUrl() + "/photon"); // tanımsız yol: yedek de 404 verir
         registry.add("collectapi.base-url", EXTERNAL::baseUrl);
         registry.add("collectapi.key", () -> ""); // geliştiricinin ortamındaki anahtar kullanılmasın
         registry.add("app.external-call.timeout-ms", () -> 1000);

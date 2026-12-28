@@ -210,6 +210,8 @@ void main() {
     await tester.tap(find.text('Ayarlar'));
     await _settle(tester);
     await tester.scrollUntilVisible(find.text('Hesabı sil'), 200);
+    await tester.ensureVisible(find.text('Hesabı sil'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hesabı sil'));
     await _settle(tester);
 
