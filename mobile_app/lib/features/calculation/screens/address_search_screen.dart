@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/async_state_view.dart';
 import '../../../core/widgets/empty_view.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../app_info/utils/app_info.dart';
 import '../models/geo_point.dart';
 import '../models/geocode_result.dart';
 import '../providers/geocoding_providers.dart';
@@ -141,8 +142,9 @@ class _AddressSearchScreenState extends ConsumerState<AddressSearchScreen> {
       empty: EmptyView(message: l10n.searchEmpty),
       onRetry: () => ref.invalidate(addressSearchProvider(query)),
       data: (list) => ListView.builder(
-        itemCount: list.length,
+        itemCount: list.length + 1,
         itemBuilder: (_, i) {
+          if (i == list.length) return const _GeoapifyAttribution();
           final result = list[i];
           final point = result.toPoint();
           return ListTile(
@@ -200,6 +202,31 @@ class _AddressSearchScreenState extends ConsumerState<AddressSearchScreen> {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// Sonuç listesinin altındaki kaynak gösterimi; ücretsiz planın koşuludur ve
+/// çevrilmez.
+class _GeoapifyAttribution extends ConsumerWidget {
+  const _GeoapifyAttribution();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: TextButton(
+          onPressed: () => openExternalLink(
+            context,
+            ref,
+            AppInfo.geoapifyUri,
+            failureText: AppLocalizations.of(context).openLinkFailed,
+          ),
+          child: const Text('Powered by Geoapify'),
+        ),
+      ),
     );
   }
 }

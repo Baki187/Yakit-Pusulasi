@@ -51,6 +51,7 @@ class AboutSection extends ConsumerWidget {
                     l10n.aboutSourceMap,
                     l10n.aboutSourceRouting,
                     l10n.aboutSourceGeocoding,
+                    l10n.aboutSourceProvinces,
                   ].join('\n')),
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => openLink(AppInfo.mapCopyrightUri),

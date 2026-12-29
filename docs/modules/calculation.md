@@ -22,7 +22,7 @@ kayıtlı rotalar modülündedir.
 | `entity` | `RouteCalculation` |
 | `repository` | `RouteCalculationRepository` |
 | `dto` | `RouteCostRequestDto`, `GeoPointDto`, `VehicleInputDto`, `RouteCostResponseDto`, `RouteLegDto`, `RouteVehicleSummaryDto`, `FuelUsageDto`, `TollItemDto`, `GeocodeResultDto`, `ResolveLinkRequestDto` |
-| `service` | `CalculationEngineService`, `RoutingService` (OSRM, yedek Stadia Maps), `GeocodingService` (Nominatim, yedek Photon), `ExternalServerChain` (ortak yedek sırası), `RoadSplitter`, `FuelCostCalculator`, `Co2Estimator`, `CalculationStatsService`, `GuestRateLimiter`, `ExternalCallThrottle`, `ClientIpResolver` |
+| `service` | `CalculationEngineService`, `RoutingService` (OSRM, yedek Stadia Maps), `GeocodingService` (Geoapify, yedek Nominatim ve Photon), `ExternalServerChain` (ortak yedek sırası), `RoadSplitter`, `FuelCostCalculator`, `Co2Estimator`, `CalculationStatsService`, `GuestRateLimiter`, `ExternalCallThrottle`, `ClientIpResolver` |
 | `controller` | `CalculateController` (`/api/calculate`), `GeocodingController` (`/api/geocode`) |
 | `exception` | `RouteNotFoundException`, `RoutingUnavailableException`, `GeocodingUnavailableException` |
 
@@ -89,7 +89,7 @@ sırasında düğmede gösterge, 5 sn aşılırsa "Sunucu uyanıyor…" şeridi.
    Kayıt hatası hesaplama yanıtını engellemez (loglanır).
 10. **Adres arama:** `q` 2–200 karakter; Nominatim `jsonv2`, en çok 8 sonuç, `accept-language` istek diline
     göre (`tr` varsayılan), Türkiye sonuçları önce (`countrycodes` filtresi yok, `viewbox` ile Türkiye öne
-    alınır). Ters arama koordinattan tek sonuç. Sonuçlar 24 saat önbellekte. Sunucuların hiçbiri yanıt
+    alınır). Türkiye'de il sonucu il merkezinin koordinatını taşır. Ters arama koordinattan tek sonuç. Sonuçlar 24 saat önbellekte. Sunucuların hiçbiri yanıt
     vermezse (kural 12) `503 GEOCODING_UNAVAILABLE`.
 11. **Paylaşılan bağlantı:** yalnızca Google Maps bağlantıları (`google.com/maps`, `maps.google.com`, `goo.gl`,
     `maps.app.goo.gl`); kısa bağlantı yalnızca bu alan adlarına yönlendirilirse izlenir (en çok 3 yönlendirme).
@@ -101,7 +101,8 @@ sırasında düğmede gösterge, 5 sn aşılırsa "Sunucu uyanıyor…" şeridi.
     zaman aşımı olursa veya 4xx/5xx (rota yok yanıtı hariç) dönerse aynı istek sıradaki sunucuya gönderilir; hiçbiri
     yanıt vermezse `503 ROUTING_UNAVAILABLE`. Yanıt vermeyen sunucu 10 dakika atlanır; hepsi atlanmışsa yine denenir.
     Saniyede 1 istek sınırı her sunucu için ayrıdır. OSRM listesinden sonra, `STADIA_API_KEY` tanımlıysa Stadia Maps
-    denenir. Adres aramada aynı kuralla önce Nominatim, sonra Photon kullanılır; boş sonuç geçerli yanıttır, JSON olmayan
+    denenir. Adres aramada aynı kuralla sıra: `GEOAPIFY_API_KEY` tanımlıysa Geoapify, sonra Nominatim,
+    sonra Photon; boş sonuç geçerli yanıttır, JSON olmayan
     yanıt hata sayılır. Nominatim yazarken aramayı yasakladığı için istemci otomatik istek göndermez.
 13. **Misafir istek sınırı** (`GuestRateLimiter`, `06` Bölüm 3.1): kimliksiz isteklerde `/api/calculate/**` ve
     `/api/geocode/**` için IP başına dakikada 30 istek; aşılırsa `429 TOO_MANY_REQUESTS`. İstemci IP'si

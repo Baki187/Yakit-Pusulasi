@@ -3296,7 +3296,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacySharingBody.
   ///
   /// In tr, this message translates to:
-  /// **'Rota için noktalar OSRM veya Stadia Maps rota servisine, adres arama metni Nominatim veya Photon\'a, harita görüntüsü isteği OpenStreetMap\'e gider. Bu istekler hesap bilgini içermez.\n\nVeriler Render ve Neon\'un Frankfurt\'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz.'**
+  /// **'Rota için noktalar OSRM veya Stadia Maps rota servisine, adres arama metni Geoapify, Nominatim veya Photon\'a, harita görüntüsü isteği OpenStreetMap\'e gider. Bu istekler hesap bilgini içermez.\n\nVeriler Render ve Neon\'un Frankfurt\'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz.'**
   String get privacySharingBody;
 
   /// No description provided for @privacyDeletionTitle.
@@ -3374,8 +3374,14 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSourceGeocoding.
   ///
   /// In tr, this message translates to:
-  /// **'Adres arama: Nominatim, Photon (komoot)'**
+  /// **'Adres arama: Geoapify, Nominatim, Photon (komoot)'**
   String get aboutSourceGeocoding;
+
+  /// No description provided for @aboutSourceProvinces.
+  ///
+  /// In tr, this message translates to:
+  /// **'İl merkezleri: GeoNames (CC BY 4.0)'**
+  String get aboutSourceProvinces;
 
   /// No description provided for @aboutFixMap.
   ///

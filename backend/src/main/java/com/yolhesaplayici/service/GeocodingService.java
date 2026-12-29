@@ -20,6 +20,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -30,8 +31,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Adres arama (önce Nominatim, sonra Photon) ve paylaşılan Google Maps bağlantıları. Arama metni, koordinat ve
- * bağlantı loglanmaz; istisna iletileri istek adresini içerdiği için yalnızca hatanın türü yazılır.
+ * Adres arama (anahtarı varsa Geoapify, sonra Nominatim, sonra Photon) ve paylaşılan Google Maps bağlantıları.
+ * Arama metni, koordinat, bağlantı ve anahtar loglanmaz; istisna iletileri istek adresini içerdiği için yalnızca hatanın türü yazılır.
  */
 @Service
 public class GeocodingService {
@@ -70,18 +71,26 @@ public class GeocodingService {
     @Autowired
     public GeocodingService(RestTemplate restTemplate, RestTemplate noRedirectRestTemplate,
                             HttpEntity<Void> externalRequest, ExternalCallThrottle throttle, CacheManager cacheManager,
+                            ProvinceCenters provinceCenters,
+                            @Value("${geoapify.base-url}") String geoapifyUrl,
+                            @Value("${geoapify.api-key}") String geoapifyKey,
                             @Value("${nominatim.base-url}") String nominatimUrl,
                             @Value("${photon.base-url}") String photonUrl) {
-        this(restTemplate, noRedirectRestTemplate, externalRequest, throttle, cacheManager, nominatimUrl, photonUrl,
-                System::nanoTime);
+        this(restTemplate, noRedirectRestTemplate, externalRequest, throttle, cacheManager, provinceCenters, geoapifyUrl,
+                geoapifyKey, nominatimUrl, photonUrl, System::nanoTime);
     }
 
     GeocodingService(RestTemplate restTemplate, RestTemplate noRedirectRestTemplate, HttpEntity<Void> externalRequest,
-                     ExternalCallThrottle throttle, CacheManager cacheManager, String nominatimUrl, String photonUrl,
-                     LongSupplier nanoClock) {
-        this.servers = new ExternalServerChain<>("Adres servisi", List.of(
-                new NominatimServer(nominatimUrl, restTemplate, externalRequest),
-                new PhotonServer(photonUrl, restTemplate, externalRequest)), throttle, nanoClock);
+                     ExternalCallThrottle throttle, CacheManager cacheManager, ProvinceCenters provinceCenters,
+                     String geoapifyUrl, String geoapifyKey, String nominatimUrl, String photonUrl, LongSupplier nanoClock) {
+        List<AddressServer> addressServers = new ArrayList<>();
+        if (!geoapifyKey.isBlank()) {
+            addressServers.add(new GeoapifyServer(geoapifyUrl, geoapifyKey.strip(), restTemplate, externalRequest,
+                    provinceCenters));
+        }
+        addressServers.add(new NominatimServer(nominatimUrl, restTemplate, externalRequest));
+        addressServers.add(new PhotonServer(photonUrl, restTemplate, externalRequest));
+        this.servers = new ExternalServerChain<>("Adres servisi", addressServers, throttle, nanoClock);
         this.noRedirectRestTemplate = noRedirectRestTemplate;
         this.externalRequest = externalRequest;
         this.cacheManager = cacheManager;

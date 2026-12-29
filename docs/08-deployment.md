@@ -24,6 +24,7 @@ kurulduğunu, doğrulandığını ve işletildiğini tanımlar.
 | `DB_USERNAME`, `DB_PASSWORD` | Neon rolü ve parolası | Elle |
 | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | İlk yönetici | Elle; hesap oluşunca silinir |
 | `APP_CONTACT` | İletişim e-postası | Elle |
+| `GEOAPIFY_API_KEY` | Adres arama için Geoapify anahtarı (ücretsiz plan: günde 3.000 istek) | Elle |
 | `STADIA_API_KEY` | Rota yedeği için Stadia Maps anahtarı (isteğe bağlı; ücretsiz plan, ticari olmayan kullanım) | Elle |
 
 1. Canlı ortamın parolaları ve anahtarları yerel ortamdakilerden farklıdır; repoya, loga veya rapora yazılmaz.
@@ -60,6 +61,7 @@ kota tükenir. Aynı nedenle bağlantı havuzu boşta bağlantı tutmaz.
 | Y1 | `GET /api/health/live`, `GET /api/health` | 200, `UP` |
 | Y2 | `GET /api/vehicles/brands`, `/api/fuel/prices`, `/api/app-config` | 200, dolu yanıt |
 | Y3 | Misafir rota hesabı (iki bilinen koordinat) | 200; mesafe, yakıt ve geçiş ücreti |
+| Y3b | Misafir adres araması (`GET /api/geocode/search?q=Malatya`) | 200, dolu liste |
 | Y4 | Tokensız `GET /api/admin/stats` | 401 standart hata |
 | Y5 | Bozuk gövdeli `POST /api/auth/login` | 400 standart hata; yığın izi yok |
 | Y6 | Aynı adresten dakikada 30'dan çok misafir isteği, her istekte farklı sahte `X-Forwarded-For` | 31. istekten sonra 429 (sınır sahte başlıkla aşılamaz) |
@@ -87,5 +89,6 @@ kota tükenir. Aynı nedenle bağlantı havuzu boşta bağlantı tutmaz.
    yeniler. `MAINTENANCE_TOKEN` Render ve GitHub'da birlikte değiştirilir.
 6. **Dış servisler:** OSRM ve Nominatim genel sunucuları garanti vermez. Rota için sırayla iki sunucu denenir
    (`router.project-osrm.org`, `routing.openstreetmap.de/routed-car`); logdaki `Rota servisi yanıt vermedi` satırı sunucu
-   adını ve hatanın türünü verir. Bu iki adres aynı makinede olduğundan bağımsız yedek Stadia Maps'tir. Adres aramada yedek
-   Photon'dur. Canlı kullanım büyürse `OSRM_URL` ve `NOMINATIM_URL` ile kendi barındırılan örneğe geçilir.
+   adını ve hatanın türünü verir. Bu iki adres aynı makinede olduğundan bağımsız yedek Stadia Maps'tir. Adres aramada ilk
+   servis Geoapify'dır; Render'ın ortak çıkış adresleri Nominatim ve Photon tarafından reddedilebildiği için bu ikisi tek
+   başına yeterli değildir. Canlı kullanım büyürse `OSRM_URL` ve `NOMINATIM_URL` ile kendi barındırılan örneğe geçilir.

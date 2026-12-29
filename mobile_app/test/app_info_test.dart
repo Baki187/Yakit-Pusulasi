@@ -71,7 +71,13 @@ void main() {
       await _kit()
           .pump(tester, const PrivacyPolicyScreen(), size: _tall, lang: lang);
       await tester.pumpAndSettle();
-      for (final service in ['OSRM', 'Stadia Maps', 'Nominatim', 'Photon']) {
+      for (final service in [
+        'OSRM',
+        'Stadia Maps',
+        'Geoapify',
+        'Nominatim',
+        'Photon',
+      ]) {
         expect(find.textContaining(service), findsOneWidget, reason: service);
       }
     });
@@ -149,8 +155,10 @@ void main() {
       '(ODbL)',
       'OSRM (FOSSGIS',
       'Stadia Maps (Valhalla)',
+      'Geoapify',
       'Nominatim',
       'Photon (komoot)',
+      'GeoNames (CC BY 4.0)',
     ]) {
       expect(find.textContaining(source), findsOneWidget, reason: source);
     }

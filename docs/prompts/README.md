@@ -142,4 +142,5 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P19 | Yayın: Render, Neon ve imzalı APK | Yayın ve işletim | P12, P17, P18 | NFR-03, NFR-05 | Doğrulandı (v2, K1–K11 geçti; canlı ortam ve telefon) |
 | P20 | Uygulama kimliği, gizlilik politikası ve son rötuşlar (S20, simge) | Uygulama kimliği ve bilgi (mobil) | P18, P19 | FR-UX-03, FR-UX-04 | Doğrulandı (v2, K1–K8 geçti; 466 test) |
 | P21 | Dış servis dayanıklılığı: adres arama ve rota yedekleri | Hesaplama (backend ve mobil) | P19, P20 | FR-CALC-01, FR-CALC-08, NFR-06 | Taslak |
+| P22 | Anahtarlı adres servisi (Geoapify) | Hesaplama (backend ve mobil) | P21 | FR-CALC-08, NFR-06 | Taslak |
 

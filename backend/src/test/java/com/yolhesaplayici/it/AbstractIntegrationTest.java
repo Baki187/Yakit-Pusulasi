@@ -105,6 +105,8 @@ abstract class AbstractIntegrationTest {
         registry.add("osrm.base-url", EXTERNAL::baseUrl);
         registry.add("stadia.base-url", EXTERNAL::baseUrl);
         registry.add("stadia.api-key", () -> ""); // geliştiricinin ortamındaki anahtar kullanılmasın
+        registry.add("geoapify.base-url", EXTERNAL::baseUrl);
+        registry.add("geoapify.api-key", () -> ""); // geliştiricinin ortamındaki anahtar kullanılmasın
         registry.add("nominatim.base-url", EXTERNAL::baseUrl);
         registry.add("photon.base-url", () -> EXTERNAL.baseUrl() + "/photon"); // tanımsız yol: yedek de 404 verir
         registry.add("collectapi.base-url", EXTERNAL::baseUrl);

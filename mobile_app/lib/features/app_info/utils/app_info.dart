@@ -8,12 +8,13 @@ class AppInfo {
   AppInfo._();
 
   /// `pubspec.yaml` sürümüyle aynıdır (testle korunur).
-  static const String appVersion = '1.0.1';
+  static const String appVersion = '1.0.2';
 
   /// Gizlilik metni değişince aynı değişiklikte güncellenir.
   static final DateTime privacyUpdatedAt = DateTime(2026, 12, 28);
 
   static final Uri mapCopyrightUri = ShareService.mapCopyrightUri;
+  static final Uri geoapifyUri = Uri.parse('https://www.geoapify.com/');
   static final Uri fixMapUri =
       Uri.parse('https://www.openstreetmap.org/fixthemap');
 }

@@ -44,7 +44,7 @@ yükseklik 600 dp'den azken gösterilmez. Cihazda "animasyonları kaldır" açı
    | Hangi bilgileri tutuyoruz | Ad, e-posta, parolanın geri çevrilemez özeti; eklediğin araçlar; kaydettiğin rotalar (konum noktalarıyla); yakıt kayıtların; araç önerilerin; bildirimlerin |
    | Konumun | Cihaz konumu yalnızca sen istediğinde okunur ve rota hesabı için kullanılır. Konum geçmişi tutulmaz. Bir konum yalnızca sen rotayı kaydedersen saklanır |
    | İstatistik ve güvenlik kayıtları | Hesaplama istatistiği (araç, mesafe, tutar; konumsuz) en çok ayarlardaki süre kadar; giriş ve yönetim olayları 12 ay; bildirimler 90 gün |
-   | Kimlerle paylaşılıyor | Rota için noktalar OSRM veya Stadia Maps rota servisine, adres arama metni Nominatim veya Photon'a, harita görüntüsü isteği OpenStreetMap'e gider. Bu istekler hesap bilgini içermez. Veriler Render ve Neon'un Frankfurt'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz |
+   | Kimlerle paylaşılıyor | Rota için noktalar OSRM veya Stadia Maps rota servisine, adres arama metni Geoapify, Nominatim veya Photon'a, harita görüntüsü isteği OpenStreetMap'e gider. Bu istekler hesap bilgini içermez. Veriler Render ve Neon'un Frankfurt'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz |
    | Verilerini silme | Ayarlar → Hesabı sil: hesap, araçlar, rotalar, yakıt kayıtları ve bildirimler hemen silinir. Araç önerilerinde, istatistik ve güvenlik kayıtlarında hesapla bağ kaldırılır |
    | Misafir kullanım | Hesap açmadan hesaplama yapılabilir; araç seçimi yalnızca cihazda durur |
    | İletişim | E-posta adresi |
@@ -53,7 +53,7 @@ yükseklik 600 dp'den azken gösterilmez. Cihazda "animasyonları kaldır" açı
    güncellenir.
 3. İletişim e-postası derlemede verilir (`--dart-define=CONTACT_EMAIL=...`); verilmezse iletişim bölümü gösterilmez.
 4. Sürüm bilgisi `pubspec.yaml` ile aynıdır; eşitlik testle korunur.
-5. **Veri kaynakları:** OpenStreetMap katkıda bulunanlar (ODbL), OSRM (FOSSGIS sunucusu), Nominatim, Photon (komoot), Stadia Maps (Valhalla); "Haritayı düzelt"
+5. **Veri kaynakları:** OpenStreetMap katkıda bulunanlar (ODbL), OSRM (FOSSGIS sunucusu), Geoapify, Nominatim, Photon (komoot), GeoNames (il merkezleri, CC BY 4.0), Stadia Maps (Valhalla); "Haritayı düzelt"
    bağlantısı (`https://www.openstreetmap.org/fixthemap`).
 6. **Simge:** kaynak dosyalar `docs/prompts/ekler/app_icon/`. Lacivert zemin (`#0E1B2E`), açık renk pusula halkası, ibresi
    kehribar (`#FFB020`) yakıt damlası. Android uyarlanabilir (adaptive) ve tek renkli (monochrome) biçimleri vardır.

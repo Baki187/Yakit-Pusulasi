@@ -35,6 +35,8 @@ tanımlı değilse uygulama başlamaz ve hangi değişkenin eksik olduğunu söy
 | `OSRM_URL` | Rota sunucuları: virgülle ayrılmış, sırayla denenir (tek adres de geçerlidir). Yanıt vermeyen sunucu 10 dakika atlanır | `https://router.project-osrm.org,https://routing.openstreetmap.de/routed-car` |
 | `STADIA_API_KEY` | Stadia Maps anahtarı: OSRM sunucuları yanıt vermezse rota yedeği olarak kullanılır. Yalnızca ortam değişkeninde durur | boş (yedek kapalı) |
 | `STADIA_URL` | Stadia Maps adresi; yalnızca `STADIA_API_KEY` tanımlıysa kullanılır | `https://api-eu.stadiamaps.com` |
+| `GEOAPIFY_API_KEY` | Geoapify anahtarı: tanımlıysa adres aramada ilk bu servis denenir. Yalnızca ortam değişkeninde durur | boş (sıra Nominatim'le başlar) |
+| `GEOAPIFY_URL` | Geoapify adresi; yalnızca `GEOAPIFY_API_KEY` tanımlıysa kullanılır | `https://api.geoapify.com` |
 | `NOMINATIM_URL` | Adres arama servisi adresi. Yanıt vermezse 10 dakika atlanır ve Photon kullanılır | `https://nominatim.openstreetmap.org` |
 | `PHOTON_URL` | Adres arama yedeği (Photon) | `https://photon.komoot.io` |
 | `COLLECTAPI_URL` | Otomatik yakıt fiyatı kaynağının adresi; yalnızca `COLLECTAPI_KEY` tanımlıysa kullanılır | `https://api.collectapi.com` |

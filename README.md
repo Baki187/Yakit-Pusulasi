@@ -21,7 +21,7 @@ köprü ve otoyol ücretleriyle birlikte hesaplanır.
 | Mobil | Flutter, Riverpod, Dio, flutter_map |
 | Backend | Java 17, Spring Boot 3.3, Spring Security (JWT), Flyway, MapStruct |
 | Veritabanı | PostgreSQL |
-| Dış servisler | OSRM (rota; yedek Stadia Maps), Nominatim (adres arama; yedek Photon), OpenStreetMap (harita) |
+| Dış servisler | OSRM (rota; yedek Stadia Maps), Geoapify (adres arama; yedek Nominatim ve Photon), OpenStreetMap (harita) |
 
 ## Klasörler
 
@@ -46,7 +46,7 @@ Gerekli ortam değişkenlerinin listesi [`.env.example`](.env.example) dosyasın
 Android uygulaması ──HTTPS──▶ Render (Spring Boot, Docker) ──▶ Neon (PostgreSQL)
         │                          │
         │                          ├──▶ OSRM, yedek Stadia Maps (rota)
-        │                          └──▶ Nominatim, yedek Photon (adres arama)
+        │                          └──▶ Geoapify, yedek Nominatim ve Photon (adres arama)
         └──▶ OpenStreetMap (harita görüntüsü)
 
 GitHub Actions ──günlük bakım──▶ Render

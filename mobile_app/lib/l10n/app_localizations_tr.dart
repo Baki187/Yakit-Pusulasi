@@ -1834,7 +1834,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get privacySharingBody =>
-      'Rota için noktalar OSRM veya Stadia Maps rota servisine, adres arama metni Nominatim veya Photon\'a, harita görüntüsü isteği OpenStreetMap\'e gider. Bu istekler hesap bilgini içermez.\n\nVeriler Render ve Neon\'un Frankfurt\'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz.';
+      'Rota için noktalar OSRM veya Stadia Maps rota servisine, adres arama metni Geoapify, Nominatim veya Photon\'a, harita görüntüsü isteği OpenStreetMap\'e gider. Bu istekler hesap bilgini içermez.\n\nVeriler Render ve Neon\'un Frankfurt\'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz.';
 
   @override
   String get privacyDeletionTitle => 'Verilerini silme';
@@ -1880,7 +1880,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Rota: OSRM (FOSSGIS sunucusu), Stadia Maps (Valhalla)';
 
   @override
-  String get aboutSourceGeocoding => 'Adres arama: Nominatim, Photon (komoot)';
+  String get aboutSourceGeocoding =>
+      'Adres arama: Geoapify, Nominatim, Photon (komoot)';
+
+  @override
+  String get aboutSourceProvinces => 'İl merkezleri: GeoNames (CC BY 4.0)';
 
   @override
   String get aboutFixMap => 'Haritayı düzelt';

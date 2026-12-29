@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -19,6 +20,9 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.client.ResponseCreator;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.time.Duration;
 import java.util.List;
@@ -47,6 +51,12 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 @ExtendWith(OutputCaptureExtension.class)
 class GeocodingServiceTest {
 
+    private static final String GEOAPIFY = "http://geoapify.test";
+    private static final String GEOAPIFY_KEY = "gizli-anahtar";
+    private static final String GEOAPIFY_PLACE = """
+            {"results":[{"lat":40.9903,"lon":29.0275,"name":"Kadıköy","address_line1":"Kadıköy",
+              "formatted":"Kadıköy, İstanbul, Türkiye","city":"Kadıköy","county":"İstanbul",
+              "state":"Marmara Bölgesi","country":"Türkiye","country_code":"tr","rank":{"confidence":1}}]}""";
     private static final String NOMINATIM = "http://nominatim.test";
     private static final String PHOTON = "http://photon.test";
     private static final String PHOTON_PLACE = """
@@ -60,6 +70,8 @@ class GeocodingServiceTest {
     private static final GeocodeResultDto KADIKOY = new GeocodeResultDto(40.9903, 29.0275, "Kadıköy",
             "Kadıköy, İstanbul, Türkiye", "İstanbul", "Türkiye");
 
+    private static final ProvinceCenters PROVINCES = provinceCenters();
+
     private ExternalCallThrottle throttle;
     private final AtomicLong nanos = new AtomicLong();
     private MockRestServiceServer server;
@@ -68,6 +80,10 @@ class GeocodingServiceTest {
 
     @BeforeEach
     void setUp() {
+        setUp("");
+    }
+
+    private void setUp(String geoapifyKey) {
         RestTemplate restTemplate = new RestTemplate();
         RestTemplate noRedirectRestTemplate = new RestTemplate();
         server = MockRestServiceServer.bindTo(restTemplate).build();
@@ -76,7 +92,7 @@ class GeocodingServiceTest {
         when(throttle.acquire(any())).thenReturn(true);
         service = new GeocodingService(restTemplate, noRedirectRestTemplate,
                 new RestTemplateConfig().externalRequest(""), throttle,
-                new ConcurrentMapCacheManager(), NOMINATIM, PHOTON, nanos::get);
+                new ConcurrentMapCacheManager(), PROVINCES, GEOAPIFY, geoapifyKey, NOMINATIM, PHOTON, nanos::get);
     }
 
     @Test
@@ -182,6 +198,152 @@ class GeocodingServiceTest {
         assertTrue(log.contains("Adres servisi yanıt vermedi (nominatim.test): UnknownContentTypeException"), log);
         assertTrue(log.contains("Adres servisi yanıt vermedi (photon.test): HTTP 502"), log);
         for (String secret : List.of("gizli", "40.99", "29.02", "/search", "/reverse", "/api")) {
+            assertFalse(log.contains(secret), secret);
+        }
+    }
+
+    @Test
+    void geoapifySearchIsFirstAndMapsResults() {
+        setUp(" " + GEOAPIFY_KEY + " ");
+        server.expect(requestTo(GEOAPIFY + "/v1/geocode/search?text=kad%C4%B1k%C3%B6y&lang=en&limit=8&format=json"
+                        + "&bias=countrycode:tr&apiKey=" + GEOAPIFY_KEY))
+                .andExpect(header("User-Agent", "YakitPusulasi/1.0"))
+                .andRespond(withSuccess(GEOAPIFY_PLACE, MediaType.APPLICATION_JSON));
+
+        assertEquals(List.of(KADIKOY), service.search("kadıköy", "en"));
+        assertEquals(List.of(KADIKOY), service.search("kadıköy", "en")); // önbellekten
+        server.verify();
+        verify(throttle, never()).acquire(NOMINATIM);
+    }
+
+    @Test
+    void geoapifyFieldsFallBackWhenMissing() {
+        setUp(GEOAPIFY_KEY);
+        expect(GEOAPIFY + "/v1/geocode/search", withSuccess("""
+                {"results":[
+                  {"lat":41,"lon":29,"address_line1":"Moda Caddesi 5","formatted":"Moda Caddesi 5, Kadıköy, Türkiye",
+                    "city":"İstanbul","state":"Marmara Bölgesi","country":"Türkiye","country_code":"tr"},
+                  {"lat":52.5,"lon":13.4,"name":" ","formatted":"Berlin, Almanya","city":"Berlin","state":"Eyalet",
+                    "country":"Almanya","country_code":"de"},
+                  {"name":"konumsuz"}]}""", MediaType.APPLICATION_JSON));
+
+        assertEquals(List.of(
+                new GeocodeResultDto(41, 29, "Moda Caddesi 5", "Moda Caddesi 5, Kadıköy, İstanbul, Türkiye", "İstanbul",
+                        "Türkiye"),
+                new GeocodeResultDto(52.5, 13.4, "Berlin", "Berlin, Almanya", "Berlin", "Almanya")),
+                service.search("moda", null));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"Malatya,38.35,38.31", "İstanbul,41.01,28.95", "Iğdır,39.92,44.05", "IĞDIR,39.92,44.05"})
+    void geoapifyProvinceResultUsesProvinceCenter(String province, double lat, double lon) {
+        GeocodeResultDto result = firstGeoapifyResult("""
+                "name":"%1$s","county":"%1$s","formatted":"%1$s, Türkiye","result_type":"county\"""".formatted(province));
+
+        assertEquals(lat, result.lat(), 0.05);
+        assertEquals(lon, result.lon(), 0.05);
+        assertEquals(province + ", Türkiye", result.displayAddress());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "\"name\":\"Malatya\",\"county\":\"Malatya\",\"result_type\":\"city\"",
+            "\"name\":\"Tarsus\",\"county\":\"Mersin\",\"result_type\":\"county\"",
+            "\"name\":\"Bilinmeyen\",\"county\":\"Bilinmeyen\",\"result_type\":\"county\""})
+    void geoapifyOtherResultsKeepTheirCoordinates(String place) {
+        GeocodeResultDto result = firstGeoapifyResult(place);
+
+        assertEquals(38.4820156, result.lat());
+        assertEquals(38.1035355, result.lon());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Kızılay Mahallesi, Çankaya, İç Anadolu Bölgesi, Türkiye | Kızılay Mahallesi, Çankaya, Ankara, Türkiye",
+            "Çankaya, Ankara, İç Anadolu Bölgesi, Türkiye | Çankaya, Ankara, Türkiye",
+            "Kızılay, 06420 Ankara, İç Anadolu Bölgesi, Türkiye | Kızılay, 06420 Ankara, Türkiye",
+            "Ankara Caddesi, Çankaya, Türkiye | Ankara Caddesi, Çankaya, Ankara, Türkiye",
+            "Çankaya, Ankara, Türkiye | Çankaya, Ankara, Türkiye",
+            "Çankaya | Çankaya, Ankara"})
+    void geoapifyAddressHasProvinceInsteadOfRegion(String formatted, String expected) {
+        assertEquals(expected, firstGeoapifyResult("""
+                "name":"Yer","county":"Ankara","state":"İç Anadolu Bölgesi","formatted":"%s\"""".formatted(formatted))
+                .displayAddress());
+    }
+
+    @Test
+    void geoapifyReverseReturnsAddressOrNotFound() {
+        setUp(GEOAPIFY_KEY);
+        server.expect(requestTo(GEOAPIFY + "/v1/geocode/reverse?lat=40.9900000&lon=29.0200000&lang=tr&limit=1"
+                        + "&format=json&apiKey=" + GEOAPIFY_KEY))
+                .andRespond(withSuccess(GEOAPIFY_PLACE, MediaType.APPLICATION_JSON));
+        assertEquals(KADIKOY, service.reverse(40.99, 29.02, null));
+
+        nextRequests();
+        expect(GEOAPIFY + "/v1/geocode/reverse", withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+        assertThrows(ResourceNotFoundException.class, () -> service.reverse(43.5, 34, null));
+        server.verify();
+        verify(throttle, never()).acquire(NOMINATIM);
+    }
+
+    @Test
+    void emptyGeoapifyResultDoesNotTryNominatim() {
+        setUp(GEOAPIFY_KEY);
+        expect(GEOAPIFY + "/v1/geocode/search", withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+        assertEquals(List.of(), service.search("kadikoy", null));
+        server.verify();
+        verify(throttle, never()).acquire(NOMINATIM);
+    }
+
+    @Test
+    void unusableGeoapifyReplyFallsBackToNominatim() {
+        for (ResponseCreator failure : List.of(
+                withStatus(HttpStatus.UNAUTHORIZED), withStatus(HttpStatus.TOO_MANY_REQUESTS),
+                withException(new ConnectException("Connection refused")),
+                withSuccess("<html>engellendi</html>", MediaType.TEXT_HTML),
+                withSuccess("<html>engellendi</html>", MediaType.APPLICATION_JSON),
+                withSuccess("{}", MediaType.APPLICATION_JSON), withSuccess())) {
+            setUp(GEOAPIFY_KEY);
+            expect(GEOAPIFY + "/v1/geocode/search", failure);
+            expectSearch("q=kadikoy", "[" + PLACE + "]");
+            assertEquals(List.of(KADIKOY), service.search("kadikoy", null));
+
+            nextRequests();
+            expectReverse(PLACE); // 10 dakika atlanır
+            assertEquals(KADIKOY, service.reverse(40.99, 29.02, null));
+            server.verify();
+        }
+    }
+
+    @Test
+    void withoutKeyGeoapifyIsNotTried() {
+        for (String key : List.of("", "  ")) {
+            setUp(key);
+            expectSearch("q=kadikoy", "[" + PLACE + "]");
+            assertEquals(List.of(KADIKOY), service.search("kadikoy", null));
+            server.verify();
+            verify(throttle, never()).acquire(GEOAPIFY);
+        }
+    }
+
+    @Test
+    void logDoesNotContainGeoapifyKeyOrQuery(CapturedOutput output) {
+        for (ResponseCreator failure : List.of(withStatus(HttpStatus.UNAUTHORIZED),
+                withException(new ConnectException("Connection refused")),
+                withSuccess("<html>engellendi</html>", MediaType.TEXT_HTML))) {
+            setUp(GEOAPIFY_KEY);
+            expect(GEOAPIFY, failure);
+            expect(NOMINATIM, withServerError());
+            expect(PHOTON, withServerError());
+            Exception thrown = assertThrows(GeocodingUnavailableException.class,
+                    () -> service.search("ozeladres", null));
+            assertNull(thrown.getCause());
+        }
+
+        String log = output.getAll();
+        assertTrue(log.contains("Adres servisi yanıt vermedi (geoapify.test): HTTP 401"), log);
+        assertTrue(log.contains("(geoapify.test): ResourceAccessException, kök neden ConnectException"), log);
+        for (String secret : List.of(GEOAPIFY_KEY, "apiKey", "ozeladres", "/v1", "engellendi")) {
             assertFalse(log.contains(secret), secret);
         }
     }
@@ -296,6 +458,22 @@ class GeocodingServiceTest {
             "https://google.com.evil.com/maps/@41,29", "https://www.google.com/mapsx/@41,29", "bozuk"})
     void foreignLinksAreRejected(String url) {
         assertThrows(IllegalArgumentException.class, () -> service.resolveSharedLink(url));
+    }
+
+    private static ProvinceCenters provinceCenters() {
+        try {
+            return new ProvinceCenters();
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+
+    private GeocodeResultDto firstGeoapifyResult(String place) {
+        setUp(GEOAPIFY_KEY);
+        expect(GEOAPIFY + "/v1/geocode/search", withSuccess(
+                "{\"results\":[{\"lat\":38.4820156,\"lon\":38.1035355,\"country\":\"Türkiye\",\"country_code\":\"tr\","
+                        + place + "}]}", MediaType.APPLICATION_JSON));
+        return service.search("arama", null).get(0);
     }
 
     /** Önceki beklentiler karşılandı mı bakar; yenileri eklenebilir. */

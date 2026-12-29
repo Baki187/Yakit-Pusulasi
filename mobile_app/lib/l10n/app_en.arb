@@ -533,7 +533,7 @@
   "privacyRecordsTitle": "Statistics and security records",
   "privacyRecordsBody": "Calculation statistics (vehicle, distance, cost; no location) are kept at most for the period set in the app settings. Sign-in and administration events are kept for 12 months, notifications for 90 days.",
   "privacySharingTitle": "Who receives data",
-  "privacySharingBody": "Route points are sent to the OSRM or Stadia Maps routing service, address search text to Nominatim or Photon, and map image requests to OpenStreetMap. These requests do not contain your account details.\n\nData is stored on Render and Neon servers in Frankfurt. There are no ads or tracking tools, and data is not sold.",
+  "privacySharingBody": "Route points are sent to the OSRM or Stadia Maps routing service, address search text to Geoapify, Nominatim or Photon, and map image requests to OpenStreetMap. These requests do not contain your account details.\n\nData is stored on Render and Neon servers in Frankfurt. There are no ads or tracking tools, and data is not sold.",
   "privacyDeletionTitle": "Deleting your data",
   "privacyDeletionBody": "Settings → Delete account: your account, vehicles, routes, fuel logs and notifications are deleted immediately. Your vehicle suggestions, statistics and security records are unlinked from your account.",
   "privacyGuestTitle": "Using the app as a guest",
@@ -546,7 +546,8 @@
   "aboutSources": "Data sources",
   "aboutSourceMap": "Map: OpenStreetMap contributors (ODbL)",
   "aboutSourceRouting": "Routing: OSRM (FOSSGIS server), Stadia Maps (Valhalla)",
-  "aboutSourceGeocoding": "Address search: Nominatim, Photon (komoot)",
+  "aboutSourceGeocoding": "Address search: Geoapify, Nominatim, Photon (komoot)",
+  "aboutSourceProvinces": "Province centers: GeoNames (CC BY 4.0)",
   "aboutFixMap": "Fix the map",
   "aboutLicenses": "Open source licenses"
 }

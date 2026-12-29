@@ -36,5 +36,7 @@ services:
         sync: false
       - key: APP_CONTACT
         sync: false
+      - key: GEOAPIFY_API_KEY
+        sync: false
       - key: STADIA_API_KEY
         sync: false

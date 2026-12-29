@@ -129,6 +129,50 @@ void main() {
     expect(kit.server.count(_search), 2);
   });
 
+  testWidgets('Geoapify gösterimi yalnızca sonuç varken görünür',
+      (tester) async {
+    final actions = FakeExternalActions();
+    final kit = AuthTestKit(
+      device: fakeDevice(actions: actions),
+      handler: (_) => jsonResponse(200, [geocodeJson('Kadıköy')]),
+    );
+    final attribution = find.text('Powered by Geoapify');
+    await open(tester, kit);
+    expect(attribution, findsNothing);
+    await type(tester, 'Kad');
+    expect(attribution, findsNothing);
+    await submit(tester);
+    await tester.pumpAndSettle();
+    expect(attribution, findsOneWidget);
+    expect(
+      tester.getTopLeft(attribution).dy,
+      greaterThan(tester.getBottomLeft(find.text('Kadıköy')).dy),
+    );
+    await tester.tap(attribution);
+    await tester.pumpAndSettle();
+    expect(actions.opened.single.toString(), 'https://www.geoapify.com/');
+    expect(picked, isNull);
+
+    actions.canOpen = false;
+    await tester.tap(attribution);
+    await tester.pumpAndSettle();
+    expect(find.text('Bağlantı açılamadı.'), findsOneWidget);
+
+    kit.server.handler = (_) => jsonResponse(200, const <Object>[]);
+    await type(tester, 'yok');
+    await submit(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Sonuç bulunamadı'), findsOneWidget);
+    expect(attribution, findsNothing);
+
+    kit.server.handler = (_) => errorResponse(503, 'GEOCODING_UNAVAILABLE');
+    await type(tester, 'hata');
+    await submit(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Adres arama şu an çalışmıyor.'), findsOneWidget);
+    expect(attribution, findsNothing);
+  });
+
   testWidgets('eski isteğin sonucu yenisini ezmez', (tester) async {
     final kit = AuthTestKit(
       handler: (o) async {

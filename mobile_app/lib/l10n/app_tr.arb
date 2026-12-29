@@ -1050,7 +1050,7 @@
   "privacyRecordsTitle": "İstatistik ve güvenlik kayıtları",
   "privacyRecordsBody": "Hesaplama istatistiği (araç, mesafe, tutar; konum içermez) en çok uygulama ayarlarında belirlenen süre kadar tutulur. Giriş ve yönetim olayları 12 ay, bildirimler 90 gün saklanır.",
   "privacySharingTitle": "Kimlerle paylaşılıyor",
-  "privacySharingBody": "Rota için noktalar OSRM veya Stadia Maps rota servisine, adres arama metni Nominatim veya Photon'a, harita görüntüsü isteği OpenStreetMap'e gider. Bu istekler hesap bilgini içermez.\n\nVeriler Render ve Neon'un Frankfurt'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz.",
+  "privacySharingBody": "Rota için noktalar OSRM veya Stadia Maps rota servisine, adres arama metni Geoapify, Nominatim veya Photon'a, harita görüntüsü isteği OpenStreetMap'e gider. Bu istekler hesap bilgini içermez.\n\nVeriler Render ve Neon'un Frankfurt'taki sunucularında durur. Reklam veya izleme aracı yoktur, veri satılmaz.",
   "privacyDeletionTitle": "Verilerini silme",
   "privacyDeletionBody": "Ayarlar → Hesabı sil: hesabın, araçların, rotaların, yakıt kayıtların ve bildirimlerin hemen silinir. Araç önerilerinin, istatistik ve güvenlik kayıtlarının hesabınla bağı kaldırılır.",
   "privacyGuestTitle": "Misafir kullanım",
@@ -1070,7 +1070,8 @@
   "aboutSources": "Veri kaynakları",
   "aboutSourceMap": "Harita: OpenStreetMap katkıda bulunanlar (ODbL)",
   "aboutSourceRouting": "Rota: OSRM (FOSSGIS sunucusu), Stadia Maps (Valhalla)",
-  "aboutSourceGeocoding": "Adres arama: Nominatim, Photon (komoot)",
+  "aboutSourceGeocoding": "Adres arama: Geoapify, Nominatim, Photon (komoot)",
+  "aboutSourceProvinces": "İl merkezleri: GeoNames (CC BY 4.0)",
   "aboutFixMap": "Haritayı düzelt",
   "aboutLicenses": "Açık kaynak lisansları"
 }
