@@ -1,7 +1,7 @@
 # P22 Raporu
-Tarih: 2026-12-28 (APK ve prompt v3 değerlendirmesi 2026-12-29)
+Tarih: 2026-12-28 (APK, prompt v3 değerlendirmesi ve canlı deneme 2026-12-29)
 
-Durum: **Ajan adımları bitti; Adım 7 ve 8 (K7) bekliyor.** K1–K6 geçti. K4, prompt v3 ölçütüyle ve v2'de yapılan ölçümle değerlendirildi; yeni gerçek istek gönderilmedi.
+Durum: **Tamamlandı; K1–K7 geçti.** K4, prompt v3 ölçütüyle ve v2'de yapılan ölçümle değerlendirildi; yeni gerçek istek gönderilmedi.
 
 ## Adım sonuçları
 
@@ -13,8 +13,8 @@ Durum: **Ajan adımları bitti; Adım 7 ve 8 (K7) bekliyor.** K1–K6 geçti. K4
 | 4 Mobil testler | geçti | +1 test; veri kaynağı testine GeoNames eklendi |
 | 5 Gerçek deneme | geçti | İllerde en büyük fark 0,27 km; ilçelerde Akçadağ farkı 8,73 km (raporlandı) |
 | 6 Doğrulama | geçti | Aşağıdaki tablo |
-| 7 Yayın | bekliyor | [İNSAN] |
-| 8 Canlı deneme | bekliyor | [İNSAN] |
+| 7 Yayın | geçti | [İNSAN] Render'da yayında |
+| 8 Canlı deneme | geçti | [İNSAN] 2026-12-29 |
 
 ## Kabul kriterleri
 
@@ -26,7 +26,7 @@ Durum: **Ajan adımları bitti; Adım 7 ve 8 (K7) bekliyor.** K1–K6 geçti. K4
 | K4 | Üç arama, bir ters arama, altı yer karşılaştırması | Alanlar dolu ve doğru; illerde fark en çok 5 km | Alanlar dolu ve doğru. İl merkezine göre Malatya 0,27 km, Konya 0,00 km, Hatay (Antakya) 0,00 km | GEÇTİ |
 | K5 | `flutter build apk --release`, `apksigner verify --print-certs` | APK oluşur; imza P21 ile aynı; sürüm 1.0.2 | 61.117.193 bayt; sertifika özeti P21 APK'sıyla aynı; sürüm 1.0.2, kod 4 | GEÇTİ |
 | K6 | `git grep -c -F "<anahtar>"` ve uygulama logunda aynı arama | Bulunmaz | Depoda (izlenmeyen dosyalar dahil), `backend/target` içinde ve K4 logunda bulunmadı | GEÇTİ |
-| K7 | Canlı deneme (İNSAN) | Adım 8'deki gibi | — | BEKLİYOR |
+| K7 | Canlı deneme (İNSAN) | Adım 8'deki gibi | Telefonda adres arama ve rota hesabı çalıştı; yayından sonra Render logunda `Adres servisi yanıt vermedi` satırı yok | GEÇTİ |
 
 - **K5:** Üç işlemci mimarisinde de canlı adres, iletişim e-postası, GeoNames ve "Powered by Geoapify" metinleri var; `10.0.2.2` ve Geoapify anahtarı yok. `key.properties` okunmadı. E-posta depoda yok, yalnızca APK'da.
 

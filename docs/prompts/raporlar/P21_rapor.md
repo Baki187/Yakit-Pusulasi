@@ -1,7 +1,7 @@
 # P21 Raporu
-Tarih: 2026-12-28
+Tarih: 2026-12-28 (canlı deneme 2026-12-29)
 
-Durum: **Ajan adımları (1–8) bitti; Adım 9 (K8) bekliyor.** K1–K4, K6 ve K7 geçti. K5 kısmen karşılandı: mesafeler sınırın içinde, geçiş ücreti kalemleri üç rotanın ikisinde farklı (nedeni aşağıda).
+Durum: **Tamamlandı; K1–K8 geçti.** K5, prompt v2 ölçütüyle ve aynı ölçümle değerlendirildi: ortak kullanılan yollarda kalemler aynı, fark servislerin seçtiği güzergâhtan geliyor (aşağıda).
 
 ## Adım sonuçları
 
@@ -13,9 +13,9 @@ Durum: **Ajan adımları (1–8) bitti; Adım 9 (K8) bekliyor.** K1–K4, K6 ve 
 | 4 Mobil arama | geçti | İstek yalnızca arama tuşu veya alandaki arama düğmesiyle gider |
 | 5 Metinler ve ayarlar | geçti | Gizlilik metninin güncelleme tarihi 28 Aralık 2026; sürüm `1.0.1+3` |
 | 6 Testler | geçti | +11 backend birim, +4 mobil test |
-| 7 Gerçek karşılaştırma | kısmen | Mesafe farkı en çok %2,6; geçiş kalemleri iki rotada farklı. Toplam 19 gerçek istek |
+| 7 Gerçek karşılaştırma | geçti | Mesafe farkı en çok %2,6; iki rotadaki kalem farkı güzergâhla açıklandı. Toplam 19 gerçek istek |
 | 8 Doğrulama | geçti | Aşağıdaki tablo |
-| 9 Yayın ve deneme | bekliyor | [İNSAN] |
+| 9 Yayın ve deneme | geçti | [İNSAN] P22 sürümüyle (1.0.2) birlikte denendi |
 
 ## Kabul kriterleri
 
@@ -25,10 +25,10 @@ Durum: **Ajan adımları (1–8) bitti; Adım 9 (K8) bekliyor.** K1–K4, K6 ve 
 | K2 | `mvn verify -Pit` | `BUILD SUCCESS` | `BUILD SUCCESS`; 396 birim + 217 entegrasyon testi | GEÇTİ |
 | K3 | `flutter analyze`, `flutter test` | `No issues found!`; başarısız 0 | `No issues found!`; iki parça hâlinde 248 + 222 = 470 test, başarısız 0 (P20: 466) | GEÇTİ |
 | K4 | `grep -rn "addressSearchDelay" lib` | Eşleşme yok | Eşleşme yok | GEÇTİ |
-| K5 | Üç rota ve bir adres araması | Mesafe farkı en çok %5, kalemler aynı; Photon sonuç verir | Mesafe %1,8–2,6; Photon 8 sonuç verdi. Kalemler Malatya–Adana'da aynı, diğer ikisinde farklı | KISMEN |
+| K5 | Üç rota ve bir adres araması | Mesafe farkı en çok %5; ortak yolda aynı kalem, fark varsa güzergâhla açıklanır; Photon sonuç verir | Mesafe %1,8–2,6; Photon 8 sonuç verdi. Ortak yollarda kalemler aynı; Taksim–Kızılay ve Gebze–Bursa'daki ek kalemler farklı güzergâhtan | GEÇTİ |
 | K6 | `flutter build apk --release`, `apksigner verify --print-certs` | APK oluşur; imza P20 ile aynı; sürüm 1.0.1 | 61.117.193 bayt; sertifika özeti P20 APK'sıyla aynı; sürüm 1.0.1, kod 3 | GEÇTİ |
 | K7 | `git grep -c -F "<anahtar>"` | Bulunmaz | Bulunmadı (izlenmeyen dosyalar dahil) | GEÇTİ |
-| K8 | Canlı deneme (İNSAN) | Adım 9'daki gibi | — | BEKLİYOR |
+| K8 | Canlı deneme (İNSAN) | Adım 9'daki gibi | Telefonda adres arama ve rota hesabı çalıştı; gizlilik sayfasında Stadia Maps ve Geoapify görünüyor | GEÇTİ |
 
 - **K6:** Üç işlemci mimarisinde de canlı adres gömülü; `10.0.2.2`, Stadia adresi ve anahtar yok. `key.properties` okunmadı.
 - **K7:** Anahtar APK'da, backend derleme klasöründe ve uygulama logunda da arandı, bulunmadı. İletişim e-postası depoda yok; tasarım gereği yalnızca APK'da.
@@ -77,9 +77,7 @@ Bu rapor sayılara dahil değildir. `docs/` altındaki diğer değişiklikler bu
 
 ## Açık sorular ve sorunlar
 
-1. **Karar gerekiyor (K5):** "Kalemler aynı" beklentisi farklı güzergâh seçen iki serviste her rotada sağlanamaz. Yedek devredeyken geçiş ücreti farklı çıkabilir; ölçülen en büyük fark 152 TL (Taksim–Kızılay). Kriter "aynı yol için aynı kalem" olarak gevşetilebilir.
-2. **Prompt düzeltmesi:** P21 Bölüm 3.2'deki `shape_format: geojson` değeri `polyline6` olmalı (v2 notu).
-3. **Doküman çelişkisi:** `calculation.md` Bölüm 10 hâlâ "S05 arama gecikmesi" testinden söz ediyor; Bölüm 2 ve 8 yeni sınıfları ve yedek servisleri saymıyor. Kök `README.md` de yalnızca OSRM ve Nominatim'i yazıyor. Kural 8 gereği değiştirilmedi.
-4. **Photon'un genel sunucusu** için erişilebilirlik garantisi verilmiyor ve yalnızca seyrek kullanım kabul ediliyor; yoğun kullanımda kendi örneği gerekir.
-5. **İlk hatada bekleme:** Sunucu başına zaman aşımı 10 sn. İki OSRM sunucusu da zaman aşımına uğrarsa ilk rota isteği Stadia'ya yaklaşık 20 sn sonra ulaşır; sonraki 10 dakikada bekleme olmaz.
-6. **Kapsam:** Yedeğe geçiş birim testlerinde ve Adım 7'de denendi; entegrasyon testlerinde yedekler ağa çıkmasın diye kapalıdır.
+1. **Yedekte geçiş ücreti farklı çıkabilir:** Stadia başka güzergâh seçebilir; ölçülen en büyük fark 152 TL (Taksim–Kızılay).
+2. **Photon'un genel sunucusu** için erişilebilirlik garantisi verilmiyor ve yalnızca seyrek kullanım kabul ediliyor; yoğun kullanımda kendi örneği gerekir.
+3. **İlk hatada bekleme:** Sunucu başına zaman aşımı 10 sn. İki OSRM sunucusu da zaman aşımına uğrarsa ilk rota isteği Stadia'ya yaklaşık 20 sn sonra ulaşır; sonraki 10 dakikada bekleme olmaz.
+4. **Kapsam:** Yedeğe geçiş birim testlerinde ve Adım 7'de denendi; entegrasyon testlerinde yedekler ağa çıkmasın diye kapalıdır.
