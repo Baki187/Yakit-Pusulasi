@@ -141,6 +141,6 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 | P18 | Mobil yönetim paneli (S22, S23, S24, S29, S30) | Yönetim (mobil) | P16, P17 | FR-ADMIN-01..05, FR-ROLE-05, FR-ROLE-07 | Doğrulandı (K1–K8 geçti; 442 test) |
 | P19 | Yayın: Render, Neon ve imzalı APK | Yayın ve işletim | P12, P17, P18 | NFR-03, NFR-05 | Doğrulandı (v2, K1–K11 geçti; canlı ortam ve telefon) |
 | P20 | Uygulama kimliği, gizlilik politikası ve son rötuşlar (S20, simge) | Uygulama kimliği ve bilgi (mobil) | P18, P19 | FR-UX-03, FR-UX-04 | Doğrulandı (v2, K1–K8 geçti; 466 test) |
-| P21 | Dış servis dayanıklılığı: adres arama ve rota yedekleri | Hesaplama (backend ve mobil) | P19, P20 | FR-CALC-01, FR-CALC-08, NFR-06 | Taslak |
-| P22 | Anahtarlı adres servisi (Geoapify) | Hesaplama (backend ve mobil) | P21 | FR-CALC-08, NFR-06 | Taslak |
+| P21 | Dış servis dayanıklılığı: adres arama ve rota yedekleri | Hesaplama (backend ve mobil) | P19, P20 | FR-CALC-01, FR-CALC-08, NFR-06 | Doğrulandı (v2, K1–K8 geçti; 396 + 217 + 470 test) |
+| P22 | Anahtarlı adres servisi (Geoapify) | Hesaplama (backend ve mobil) | P21 | FR-CALC-08, NFR-06 | Doğrulandı (v3, K1–K7 geçti; 418 + 217 + 471 test) |
 
