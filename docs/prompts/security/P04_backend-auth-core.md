@@ -198,7 +198,7 @@ K4–K11 için yerelde PostgreSQL ve değişkenler yoksa "çalıştırılmadı" 
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P04_rapor.md`. Ek: yeni ve değişen dosya sayısı, `mvn test` test sayısı, `AnonymousAuthenticationToken` ile misafir yetkisinin (`hasAuthority`) çalışıp çalışmadığı (K8), eski kodda `userId` kullanan başka yer bulundu mu.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P04_rapor.md`. Ek: yeni ve değişen dosya sayısı, `mvn test` test sayısı, `AnonymousAuthenticationToken` ile misafir yetkisinin (`hasAuthority`) çalışıp çalışmadığı (K8), eski kodda `userId` kullanan başka yer bulundu mu.
 
 ## Sürüm notları
 

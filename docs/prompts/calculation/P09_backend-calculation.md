@@ -123,7 +123,7 @@ K5 gerçek OSRM ve Nominatim'e az sayıda istek atar; ağ yoksa "çalıştırıl
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P09_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; C1–C11 eşleme tablosu; K5'teki gerçek hesaplamanın özet değerleri (mesafe, şehir/otoyol km, yakıt, toplam, CO₂); eski sınıflardan kaldırılanların listesi.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P09_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; C1–C11 eşleme tablosu; K5'teki gerçek hesaplamanın özet değerleri (mesafe, şehir/otoyol km, yakıt, toplam, CO₂); eski sınıflardan kaldırılanların listesi.
 
 ## Sürüm notları
 

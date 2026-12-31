@@ -91,7 +91,7 @@ K4–K6 için veritabanı veya parola yoksa "çalıştırılmadı" yaz.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P02B_rapor.md`. Ek: test sayısı; K5'teki satır sayıları; zaten sağlanan parçaların listesi.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P02B_rapor.md`. Ek: test sayısı; K5'teki satır sayıları; zaten sağlanan parçaların listesi.
 
 ## Sürüm notları
 

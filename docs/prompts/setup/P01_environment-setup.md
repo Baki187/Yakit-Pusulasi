@@ -137,7 +137,7 @@ Plugin 8.7.3, Kotlin 2.1.0.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P01_rapor.md` yaz. Ek olarak
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P01_rapor.md` yaz. Ek olarak
 rapora, K1–K11'in gerçek komut çıktılarından çıkarılmış bir **araç sürüm tablosu** ekle.
 Parolaları ve kişisel e-posta adresini rapora yazma.
 

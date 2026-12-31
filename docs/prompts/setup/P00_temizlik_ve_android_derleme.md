@@ -61,7 +61,7 @@ Ajan için sabit kurallar: `docs/prompts/README.md` Bölüm 3 (commit atma, sür
 9. **[AJAN]** Seçenek (b), (a) işe yaramadıysa: `android/build.gradle.kts` içine yalnızca `receive_sharing_intent` alt projesi için Java ve Kotlin hedefini uygulamayla aynı (11) yapan bir blok ekle. Bloğu `evaluationDependsOn` satırından ÖNCE yaz veya `pluginManager.withPlugin("com.android.library")` kullan. İşe yaradıysa dur.
 10. **[AJAN]** Seçenek (c), (b) de işe yaramadıysa: eklentiyi kaldır. `MainActivity.kt` içinde MethodChannel/EventChannel ile `ACTION_SEND` + `text/plain` intent'ini yakala (uygulama kapalıyken ve açıkken). Eklentiyi kullanan Dart dosyalarını önce `grep` ile bul. Paylaşılan bağlantıdan koordinat çözme akışının dış davranışı değişmemeli.
 11. **[AJAN]** Manifest'teki `ACTION_SEND` intent-filter'ını koru.
-12. **[AJAN]** Rapor dosyasını `docs/prompts/raporlar/P00_rapor.md` olarak yaz (klasör yoksa oluştur); aynı özeti oturuma da yaz.
+12. **[AJAN]** Rapor dosyasını `docs/raporlar/P00_rapor.md` olarak yaz (klasör yoksa oluştur); aynı özeti oturuma da yaz.
 
 ## 5. Kabul kriterleri
 

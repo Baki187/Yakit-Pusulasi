@@ -53,7 +53,7 @@ Durum: **KISMİ** — yalnızca K5 bekliyor (veritabanı parolası; ajan parolay
 
 ## Değişen ve oluşan dosyalar
 
-- Oluşturulan / güncellenen: `docs/prompts/raporlar/P01_rapor.md` (bu dosya).
+- Oluşturulan / güncellenen: `docs/raporlar/P01_rapor.md` (bu dosya).
 - Depoda kaynak değişikliği yok. Sistem ortam değişkenleri, PATH, IntelliJ ayarları ve emülatör kullanıcı tarafından yapıldı; ajan bunları değiştirmedi.
 - Commit atılmadı.
 

@@ -69,4 +69,5 @@ Render'ın ücretsiz planında sunucu kullanılmayınca uyur; uygulama açılı�
 | [`07-coding-standards.md`](docs/07-coding-standards.md) | Kodlama standartları |
 | [`08-deployment.md`](docs/08-deployment.md) | Yayın ve işletim |
 | [`modules/`](docs/modules/) | Modül dokümanları |
-| [`prompts/`](docs/prompts/README.md) | Prompt indeksi ve raporlar |
+| [`prompts/`](docs/prompts/README.md) | Modül klasörlerine ayrılmış prompt'lar ve indeks |
+| [`raporlar/`](docs/raporlar/README.md) | Her prompt'un uygulama ve test sonucu |

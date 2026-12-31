@@ -187,7 +187,7 @@ K3–K8 için yerel PostgreSQL yoksa "çalıştırılmadı" yaz. Adım 15'i ajan
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P05_rapor.md`. Ek: yeni ve değişen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; T1–T21 eşleme tablosu (senaryo → test sınıfı ve metodu → sonuç); `@MockBean` yapılan servisler; `authentication.md` Bölüm 8 ve `authorization.md` Bölüm 7'den bu prompt'ta karşılanmayan senaryolar ve hangi modüle kaldığı.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P05_rapor.md`. Ek: yeni ve değişen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; T1–T21 eşleme tablosu (senaryo → test sınıfı ve metodu → sonuç); `@MockBean` yapılan servisler; `authentication.md` Bölüm 8 ve `authorization.md` Bölüm 7'den bu prompt'ta karşılanmayan senaryolar ve hangi modüle kaldığı.
 
 ## Sürüm notları
 

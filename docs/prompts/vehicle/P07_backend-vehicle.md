@@ -115,7 +115,7 @@ K3–K5 için yerel PostgreSQL veya parola yoksa "çalıştırılmadı" yaz.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P07_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; V1–V12 eşleme tablosu (senaryo → test sınıfı ve metodu → sonuç); Adım 1'in sonucu (seed verisinde uymayan değer var mıydı).
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P07_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; V1–V12 eşleme tablosu (senaryo → test sınıfı ve metodu → sonuç); Adım 1'in sonucu (seed verisinde uymayan değer var mıydı).
 
 ## Sürüm notları
 

@@ -122,7 +122,7 @@ K3–K4 için veritabanı veya parola yoksa "çalıştırılmadı" yaz.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P11_rapor.md`. Ek: backend ve mobil için ayrı yeni, değişen ve silinen dosya sayıları; test sayıları; F1–F7 eşleme tablosu; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla).
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P11_rapor.md`. Ek: backend ve mobil için ayrı yeni, değişen ve silinen dosya sayıları; test sayıları; F1–F7 eşleme tablosu; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla).
 
 ## Sürüm notları
 

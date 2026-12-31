@@ -163,7 +163,7 @@ K5 ve K9 için emülatör/Android SDK yoksa "çalıştırılmadı" yaz.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P03_rapor.md`. Ek: `flutter test` toplam test sayısı, renk bağı değiştirilen dosya sayısı ve listesi, `updateBaseUrl` kullanımı bulundu mu.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P03_rapor.md`. Ek: `flutter test` toplam test sayısı, renk bağı değiştirilen dosya sayısı ve listesi, `updateBaseUrl` kullanımı bulundu mu.
 
 ## Sürüm notları
 

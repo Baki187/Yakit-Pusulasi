@@ -97,7 +97,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P21_rapor.md`. Ek: yeni ve değişen dosya sayıları; test sayıları; Adım 7 karşılaştırma tablosu (mesafe, süre, geçiş ücreti kalemleri).
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P21_rapor.md`. Ek: yeni ve değişen dosya sayıları; test sayıları; Adım 7 karşılaştırma tablosu (mesafe, süre, geçiş ücreti kalemleri).
 
 ## Sürüm notları
 

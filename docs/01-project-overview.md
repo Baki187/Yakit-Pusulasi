@@ -110,4 +110,5 @@ Ayrıntı: `03-technical-architecture.md`.
 | `07-coding-standards.md` | Kodlama standartları |
 | `08-deployment.md` | Yayın ve işletim |
 | `modules/*.md` | Modül dokümanları |
-| `prompts/` | Modül klasörlerine ayrılmış prompt'lar, indeks, ekler ve raporlar |
+| `prompts/` | Modül klasörlerine ayrılmış prompt'lar, indeks ve ekler |
+| `raporlar/` | Her prompt'un uygulama ve test sonucu |

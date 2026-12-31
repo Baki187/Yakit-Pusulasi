@@ -10,7 +10,7 @@ projeyi yeniden üretilebilir biçimde kurabilmek.
 2. Numara çalıştırma sırasını gösterir. Klasörler yalnızca gruplar, sırayı belirlemez. Boş bir klasörde `P01`'den başlayıp sırayla uygulamak projeyi üretmelidir.
 3. Numara **asla yeniden kullanılmaz**. Bir prompt düzeltilirse aynı dosyanın sonundaki "Sürüm notları" bölümüne `v2`, `v3` yazılır (ne değişti, neden).
 4. `P00` bir bakım prompt'udur: mevcut koda yapılan düzeltmeleri içerir, yeniden üretim zincirinin dışındadır. (Dosya adı istisna olarak Türkçe kalmıştır.)
-5. Bitiş raporları: `docs/prompts/raporlar/P<nn>_rapor.md`.
+5. Bitiş raporları: `docs/raporlar/P<nn>_rapor.md`.
 6. İki numara arasına giren prompt harfli numara alır (ör. `P02B`: `P02`'den sonra, `P03`'ten önce). Geçerli çalıştırma sırası Bölüm 5'teki indeks sırasıdır.
 7. Prompt'ların birebir kopyaladığı veri dosyaları `docs/prompts/ekler/` altındadır.
 
@@ -29,7 +29,8 @@ projeyi yeniden üretilebilir biçimde kurabilmek.
 | `admin/` | Yönetim | P17, P18 | `docs/modules/admin.md` |
 | `release/` | Yayın, uygulama kimliği | P19, P20 | `docs/08-deployment.md`, `docs/modules/app-info.md` |
 | `ekler/` | Prompt'ların kullandığı veri ve görseller | — | — |
-| `raporlar/` | Bitiş raporları | — | — |
+
+Bitiş raporları ayrı klasördedir: [`docs/raporlar/`](../raporlar/README.md).
 
 ## 2. Prompt içi numaralandırma
 
@@ -100,7 +101,7 @@ Prompt'ların içeriği farklıdır, **iskeleti aynıdır**. Yeni prompt yazıl�
 4. Bölüm 3'ün alt başlıkları: sürüm veya bağımlılık içeren prompt'ta `Sabit sürümler`, her prompt'ta **en son alt başlık** `YAPMA listesi`. Alt başlıklar `### 3.1`, `### 3.2` biçiminde numaralanır.
 5. Bölüm 4: tek sayı dizisi, her adımın başında **[İNSAN]** veya **[AJAN]**; son adım her zaman doğrulamadır ("Bölüm 5'teki komutları çalıştır, gerçek çıktıyı rapora işle").
 6. Bölüm 5: sütunları `K | Bağlı adım | Komut | Beklenen` olan tek tablo; tablonun altında "çalıştırılamazsa 'çalıştırılmadı' yaz" notu.
-7. Bölüm 6: raporun yolunu (`raporlar/P<nn>_rapor.md`) ve prompt'a özgü ek bilgileri yazar; şablonun kendisi bu README'dedir.
+7. Bölüm 6: raporun yolunu (`docs/raporlar/P<nn>_rapor.md`) ve prompt'a özgü ek bilgileri yazar; şablonun kendisi bu README'dedir.
 8. Sürüm notları: `- vN (tarih): ne değişti, neden`.
 9. Dil Türkçedir; dosya, sınıf, komut adları olduğu gibi yazılır. Dokümanda açık soru bırakılmaz.
 
@@ -109,7 +110,7 @@ Hızlı denetim (her prompt dosyasında 7 başlığın hepsi bulunmalı):
 
 ## 4. Bitiş raporu şablonu
 
-Ajan, bitişte bu başlıklarla `docs/prompts/raporlar/P<nn>_rapor.md` dosyasını yazar ve
+Ajan, bitişte bu başlıklarla `docs/raporlar/P<nn>_rapor.md` dosyasını yazar ve
 aynı özeti ajan oturumuna da yazar:
 
 ```

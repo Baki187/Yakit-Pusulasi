@@ -104,7 +104,7 @@ K3–K5 için veritabanı veya parola yoksa "çalıştırılmadı" yaz.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P17_rapor.md`. Ek: yeni ve değişen dosya sayıları; test sayıları; A1–A15 eşleme tablosu; olay adı → hedef türü ve ayrıntı alanları tablosu; toplam tablo ve uç nokta sayısı.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P17_rapor.md`. Ek: yeni ve değişen dosya sayıları; test sayıları; A1–A15 eşleme tablosu; olay adı → hedef türü ve ayrıntı alanları tablosu; toplam tablo ve uç nokta sayısı.
 
 ## Sürüm notları
 

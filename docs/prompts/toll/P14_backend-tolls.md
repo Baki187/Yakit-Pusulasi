@@ -105,7 +105,7 @@ K3–K6 için veritabanı, parola veya ağ yoksa "çalıştırılmadı" yaz.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P14_rapor.md`. Ek: Adım 1'in ölçüm tablosu (ad, bulunan yol kodu, ölçülen km, noktaya uzaklık, `toll.md`'den farklı kullanılan değerler); V13'e yazılan kesin değerler; pasif yüklenen hatlar; test sayıları; G1–G8 eşleme tablosu; K5'in dört sonucunun dökümü.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P14_rapor.md`. Ek: Adım 1'in ölçüm tablosu (ad, bulunan yol kodu, ölçülen km, noktaya uzaklık, `toll.md`'den farklı kullanılan değerler); V13'e yazılan kesin değerler; pasif yüklenen hatlar; test sayıları; G1–G8 eşleme tablosu; K5'in dört sonucunun dökümü.
 
 ## Sürüm notları
 

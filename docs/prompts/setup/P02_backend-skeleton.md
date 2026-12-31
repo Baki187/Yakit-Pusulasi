@@ -141,7 +141,7 @@ K4–K6 için yerelde PostgreSQL ve değişkenler yoksa "çalıştırılmadı" y
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P02_rapor.md`. Ek: yeni oluşan ve değişen dosya sayısı, `mvn test` çıktısındaki test sayısı.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P02_rapor.md`. Ek: yeni oluşan ve değişen dosya sayısı, `mvn test` çıktısındaki test sayısı.
 
 ## Sürüm notları
 

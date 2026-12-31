@@ -109,7 +109,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P18_rapor.md`. Ek: yeni ve değişen dosya sayıları; test sayıları; yetki → görünen giriş tablosu; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla).
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P18_rapor.md`. Ek: yeni ve değişen dosya sayıları; test sayıları; yetki → görünen giriş tablosu; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla).
 
 ## Sürüm notları
 

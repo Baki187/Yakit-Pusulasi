@@ -187,7 +187,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P06_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; `flutter test` toplam ve yeni test sayısı; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla); hâlâ ham hata metni (`Hata: $e`) gösteren ekran kaldı mı.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P06_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; `flutter test` toplam ve yeni test sayısı; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla); hâlâ ham hata metni (`Hata: $e`) gösteren ekran kaldı mı.
 
 ## Sürüm notları
 

@@ -135,7 +135,7 @@ Bir komut çalıştırılamazsa "çalıştırılmadı" yaz ve nedenini belirt.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P13_rapor.md`. Ek: yeni ve değişen dosya sayısı; `flutter test` toplam ve yeni test sayısı; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla).
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P13_rapor.md`. Ek: yeni ve değişen dosya sayısı; `flutter test` toplam ve yeni test sayısı; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla).
 
 ## Sürüm notları
 

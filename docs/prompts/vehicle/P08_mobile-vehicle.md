@@ -143,7 +143,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P08_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; `flutter test` toplam ve yeni test sayısı; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla); taşınan modeller ve eski konumları.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P08_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; `flutter test` toplam ve yeni test sayısı; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla); taşınan modeller ve eski konumları.
 
 ## Sürüm notları
 

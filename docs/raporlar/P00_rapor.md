@@ -31,7 +31,7 @@ Tarih: 2026-12-19
 
 ## Değişen ve oluşan dosyalar
 - Değiştirilen kaynak dosya yok (bu çalıştırmada).
-- Oluşan: `docs/prompts/raporlar/P00_rapor.md` (bu dosya).
+- Oluşan: `docs/raporlar/P00_rapor.md` (bu dosya).
 - Oluşan derleme çıktıları: `backend/target/`, `mobile_app/build/` (gitignore'da).
 - K8 (2026-12-19): emülatöre `app-debug.apk` kuruldu (cihaz tarafında değişiklik; repoda dosya değişikliği yok). Test ekran görüntüleri repo dışı scratchpad'de: `k8_am_start.png`, `k8_sonuc.png`, `k8_r1.png`, `k8_r2.png`.
 - Günlükler (repo dışı): scratchpad altında `build1.log`, `analyze.log`, `test.log`.

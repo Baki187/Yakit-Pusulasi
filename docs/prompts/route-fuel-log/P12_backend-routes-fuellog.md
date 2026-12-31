@@ -101,7 +101,7 @@ K3–K6 için veritabanı veya parola yoksa "çalıştırılmadı" yaz.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P12_rapor.md`. Ek: yeni ve değişen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; R1–R9 ve L1–L8 eşleme tablosu; L4'teki örnek gerçek tüketim değeri; veritabanındaki toplam tablo sayısı (`SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history';`).
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P12_rapor.md`. Ek: yeni ve değişen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; R1–R9 ve L1–L8 eşleme tablosu; L4'teki örnek gerçek tüketim değeri; veritabanındaki toplam tablo sayısı (`SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history';`).
 
 ## Sürüm notları
 

@@ -124,7 +124,7 @@ Canlı adres verilmediyse Adım 8'den sonra dur.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P19_rapor.md`; ikinci oturum aynı raporu günceller. Ek: yeni ve değişen dosyalar; açılış süresi ve bellek ölçümü; Y1–Y8 tablosu; APK boyutu.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P19_rapor.md`; ikinci oturum aynı raporu günceller. Ek: yeni ve değişen dosyalar; açılış süresi ve bellek ölçümü; Y1–Y8 tablosu; APK boyutu.
 
 ## Sürüm notları
 

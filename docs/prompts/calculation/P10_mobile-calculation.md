@@ -141,7 +141,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P10_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; eklenen paketler ve sürümleri; `flutter test` toplam ve yeni test sayısı; kaldırılan veya uyarlanan eski testler; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla).
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/raporlar/P10_rapor.md`. Ek: yeni, değişen ve silinen dosya sayısı; eklenen paketler ve sürümleri; `flutter test` toplam ve yeni test sayısı; kaldırılan veya uyarlanan eski testler; uygulamadaki toplam ekran sayısı ve listesi (S kodlarıyla).
 
 ## Sürüm notları
 
