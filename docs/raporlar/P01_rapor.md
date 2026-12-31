@@ -1,7 +1,7 @@
 # P01 Raporu
 Tarih: 2026-12-19
 
-Durum: **KISMİ** — yalnızca K5 bekliyor (veritabanı parolası; ajan parolayı bilmiyor ve rapora yazmıyor). Bu çalıştırma, kullanıcının ortam değişkenleri, IntelliJ ayarları ve emülatör kurulumundan sonra adım 10 (doğrulama) baştan yapılarak hazırlandı.
+Durum: **TAMAMLANDI** — K1–K12 geçti (K12 kullanıcı beyanıyla). K5, 2026-12-31'de P02B doğrulaması sırasında tamamlandı; diğer sonuçlar 2026-12-19 tarihlidir. Bu çalıştırma, kullanıcının ortam değişkenleri, IntelliJ ayarları ve emülatör kurulumundan sonra adım 10 (doğrulama) baştan yapılarak hazırlandı.
 
 ## Adım sonuçları
 
@@ -9,7 +9,7 @@ Durum: **KISMİ** — yalnızca K5 bekliyor (veritabanı parolası; ajan parolay
 |---|---|---|
 | 1 JDK 17 | geçti | `JAVA_HOME = C:\Program Files\Java\jdk-17` (kullanıcı ayarladı). `java -version` → 17.0.13. Diğer JDK'lar (21, 25) kaldırılmadı. |
 | 2 Maven | geçti | Maven 3.9.11, `C:\apache-maven-3.9.11\bin` PATH'te. `mvn -v` artık `Java version: 17.0.13` gösteriyor. |
-| 3 PostgreSQL 14 | kısmen (kaldı: 3.5 doğrudan sorgu) | PostgreSQL 14.19; `C:\Program Files\PostgreSQL\14\bin` PATH'te (`psql` bulunuyor). `yolhesaplayici` veritabanı var: P00 K3'te bu veritabanına Flyway ile bağlanıp şema V6'yı doğrulandı. Doğrudan sorgu (K5) parola gerektiriyor. |
+| 3 PostgreSQL 14 | geçti | PostgreSQL 14.19; `C:\Program Files\PostgreSQL\14\bin` PATH'te (`psql` bulunuyor). `yolhesaplayici` veritabanı var: P00 K3'te bu veritabanına Flyway ile bağlanıp şema V6'yı doğrulandı. Doğrudan sorgu (K5) 2026-12-31'de geçti. |
 | 4 Flutter | geçti | Flutter **3.50.3**, kanal `stable`, kurulum `C:\flutter`. Prompt'un v4 sürümüyle eşleşiyor. |
 | 5 Android Studio / SDK | geçti (Android Studio sürümü doğrulanmadı) | `ANDROID_HOME = C:\Users\bakia\AppData\Local\Android\Sdk` (kullanıcı ayarladı); `platform-tools` PATH'te, `adb` çalışıyor. NDK `27.0.12077973` mevcut. |
 | 6 Android lisansları | geçti | `flutter doctor -v`: "All Android licenses accepted." |
@@ -26,7 +26,7 @@ Durum: **KISMİ** — yalnızca K5 bekliyor (veritabanı parolası; ajan parolay
 | K2 | `javac -version` | `javac 17.0.x` | `javac 17.0.13` | GEÇTİ |
 | K3 | `mvn -v` | `Apache Maven 3.9.` ve `Java version: 17` | `Apache Maven 3.9.11`, `Java version: 17.0.13, ... runtime: C:\Program Files\Java\jdk-17` | GEÇTİ |
 | K4 | `psql --version` | `psql (PostgreSQL) 14.` | `psql (PostgreSQL) 14.19` | GEÇTİ |
-| K5 | `psql -h localhost -U postgres -d yolhesaplayici -c "SELECT current_database();"` | `yolhesaplayici` | Parola verilmedi (`-w`): `fe_sendauth: no password supplied`. `PGPASSWORD` ve `DB_PASSWORD` ortamda tanımlı değil. | BEKLİYOR (kullanıcı parolası) |
+| K5 | `psql -h localhost -U postgres -d yolhesaplayici -c "SELECT current_database();"` | `yolhesaplayici` | `yolhesaplayici` (2026-12-31; yalnızca bu `SELECT` çalıştırıldı, parolayı kullanıcı gizli girişle verdi. Çıktı biçimi için `-w -X -A -t -v ON_ERROR_STOP=1` ve `-p 5432` eklendi) | GEÇTİ |
 | K6 | `flutter --version` | `Flutter 3.50.3`, `channel stable` | `Flutter 3.50.3 • channel stable` | GEÇTİ |
 | K7 | `flutter doctor -v` | `[✓] Flutter`, `[✓] Android toolchain`, lisans uyarısı yok | `[√] Flutter`, `[√] Android toolchain` (SDK 37.0.0, "All Android licenses accepted."). Chrome ✓. Visual Studio `[X]` (kabul edilen uyarı). | GEÇTİ |
 | K8 | `adb --version` | `Android Debug Bridge version` | `Android Debug Bridge version 1.0.41` | GEÇTİ |
@@ -67,7 +67,7 @@ Durum: **KISMİ** — yalnızca K5 bekliyor (veritabanı parolası; ajan parolay
 
 ## Açık sorular ve sorunlar
 
-1. **K5 (veritabanı sorgusu):** Ajan parolayı bilmiyor. Kullanıcı kendi terminalinde `! "C:\Program Files\PostgreSQL\14\bin\psql.exe" -h localhost -U postgres -d yolhesaplayici -c "SELECT current_database();"` komutunu çalıştırıp çıktıyı paylaşırsa K5 kapatılır. Alternatif: `PGPASSWORD` kullanıcı ortamına eklenirse ajan komutu yeniden çalıştırabilir (değer rapora yazılmaz).
+1. **K5 (veritabanı sorgusu):** Kapandı (2026-12-31). Parola hiçbir dosyaya, loga veya rapora yazılmadı.
 2. **K12 ekran görüntüsü:** IntelliJ ayarları kullanıcı beyanıyla kabul edildi; ekran görüntüsüyle doğrulanmadı.
 3. **Android Studio sürümü:** "son kararlı sürüm" koşulu ajan tarafından doğrulanmadı.
 4. **Yerel parola güvenliği:** P00 raporunda belirtildiği gibi yerel `postgres` parolasının zayıf olduğu notu hâlâ geçerli.

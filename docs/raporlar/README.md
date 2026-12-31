@@ -29,16 +29,16 @@ açık konular da sonraki prompt'larla değişmiş olabilir. Güncel durum `docs
 - Kimlik doğrulama ve yetkilendirme: [P04](P04_rapor.md), [P05](P05_rapor.md), [P06](P06_rapor.md)
 - Maliyet hesabı: [P09](P09_rapor.md), [P10](P10_rapor.md)
 - Canlı yayın: [P19](P19_rapor.md)
-- Son sürümün test sonuçları: [P22](P22_rapor.md)
+- Son sürümün test sonuçları: [P22](P22_rapor.md); en güncel backend birim testi: [P02B](P02B_rapor.md)
 
 ## Rapor listesi
 
 | Rapor | Prompt | Tarih | Sonuç |
 |---|---|---|---|
-| [P00](P00_rapor.md) | [Temizlik ve Android derleme (bakım)](../prompts/setup/P00_temizlik_ve_android_derleme.md) | 2026-12-19 | K1–K7 geçti; K8 kısmen |
-| [P01](P01_rapor.md) | [Ortam kurulumu ve doğrulama](../prompts/setup/P01_environment-setup.md) | 2026-12-19 | K5 bekliyor, diğerleri geçti |
+| [P00](P00_rapor.md) | [Temizlik ve Android derleme (bakım)](../prompts/setup/P00_temizlik_ve_android_derleme.md) | 2026-12-19 | K1–K7 geçti; K8 kısmen, paylaşım denemesi [P10](P10_rapor.md)'da tamamlandı |
+| [P01](P01_rapor.md) | [Ortam kurulumu ve doğrulama](../prompts/setup/P01_environment-setup.md) | 2026-12-19 | K1–K12 geçti |
 | [P02](P02_rapor.md) | [Backend iskeleti](../prompts/setup/P02_backend-skeleton.md) | 2026-12-21 | K1–K10 geçti |
-| P02B | [Backend katalog temeli (V1–V6, başlangıç verisi, okuma uçları)](../prompts/setup/P02B_backend-catalog-base.md) | — | Rapor yok; prompt henüz ayrı olarak çalıştırılmadı |
+| [P02B](P02B_rapor.md) | [Backend katalog temeli (V1–V6, başlangıç verisi, okuma uçları)](../prompts/setup/P02B_backend-catalog-base.md) | 2026-12-31 | K1–K6 geçti (mevcut proje üzerinde doğrulandı) |
 | [P03](P03_rapor.md) | [Mobil iskelet (Flutter)](../prompts/setup/P03_mobile-skeleton.md) | 2026-12-21 | K1–K9 geçti |
 | [P04](P04_rapor.md) | [Backend kimlik altyapısı ve giriş (V7, V8, güvenlik)](../prompts/security/P04_backend-auth-core.md) | 2026-12-21 | K1–K16 geçti |
 | [P05](P05_rapor.md) | [Backend kullanıcı yönetimi, ilk yönetici ve entegrasyon testleri](../prompts/security/P05_backend-user-management.md) | 2026-12-21 | K1–K11 geçti |

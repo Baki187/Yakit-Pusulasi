@@ -137,10 +137,10 @@ Durum değerleri: **Planlandı** (henüz yazılmadı), **Taslak** (yazıldı), *
 
 | ID | Ad | Modül | Bağımlılık | Gereksinim kodları | Durum |
 |---|---|---|---|---|---|
-| [P00](setup/P00_temizlik_ve_android_derleme.md) | Temizlik ve Android derleme (bakım) | Altyapı | yok | — | Doğrulandı (K8: paylaşım alındı, konum çözümleme P02 sonrası backend ile denenecek) |
+| [P00](setup/P00_temizlik_ve_android_derleme.md) | Temizlik ve Android derleme (bakım) | Altyapı | yok | — | Doğrulandı (K1–K7 geçti; K8 paylaşım denemesi P10'da tamamlandı) |
 | [P01](setup/P01_environment-setup.md) | Ortam kurulumu ve doğrulama | Altyapı | yok | — | Doğrulandı |
 | [P02](setup/P02_backend-skeleton.md) | Backend iskeleti | Altyapı (backend) | P01 | — | Doğrulandı (v2, K1–K10 geçti; 29 test) |
-| [P02B](setup/P02B_backend-catalog-base.md) | Backend katalog temeli (V1–V6, başlangıç verisi, okuma uçları) | Altyapı (backend) | P02 | FR-VEH-01, FR-FUEL-01 | Taslak |
+| [P02B](setup/P02B_backend-catalog-base.md) | Backend katalog temeli (V1–V6, başlangıç verisi, okuma uçları) | Altyapı (backend) | P02 | FR-VEH-01, FR-FUEL-01 | Doğrulandı (v1, K1–K6 mevcut proje üzerinde geçti; 425 birim testi) |
 | [P03](setup/P03_mobile-skeleton.md) | Mobil iskelet (Flutter) | Altyapı (mobil) | P01 | — | Doğrulandı (v3, K1–K9 geçti; v3 renk eklemesi P13 ile uygulandı) |
 | [P04](security/P04_backend-auth-core.md) | Backend kimlik altyapısı ve giriş (V7, V8, güvenlik) | Kimlik ve yetki (backend 1/3) | P02, P02B | FR-AUTH-01..06, FR-ROLE-01..03 | Doğrulandı (v2, K1–K16 geçti; 76 test) |
 | [P05](security/P05_backend-user-management.md) | Backend kullanıcı yönetimi, ilk yönetici ve entegrasyon testleri | Kimlik ve yetki (backend 2/3) | P04 | FR-AUTH-07, FR-AUTH-08, FR-ROLE-05..07 | Doğrulandı (v2, K1–K11 geçti; 96 birim + 64 entegrasyon testi) |
