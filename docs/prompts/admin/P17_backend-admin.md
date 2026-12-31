@@ -5,7 +5,7 @@
 | ID | P17 |
 | Modül | Yönetim (backend) |
 | Bağımlılık | P05, P14, P16 |
-| Girdi dokümanları | docs/modules/admin.md, docs/04-database-design.md (Bölüm 4.8), docs/06-authentication-authorization.md (Bölüm 1, 3, 4.3), docs/modules/vehicle.md (Bölüm 5), docs/modules/fuel.md (Bölüm 5), docs/modules/route.md (Bölüm 5), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/modules/admin.md, docs/04-database-design.md (Bölüm 4.8), docs/security/authorization.md (Bölüm 1, 2, 4), docs/modules/vehicle.md (Bölüm 5), docs/modules/fuel.md (Bölüm 5), docs/modules/route.md (Bölüm 5), docs/07-coding-standards.md |
 | Hedef | Güvenlik olayları ve yönetici işlemleri veritabanına kaydedilir; uygulama sınırları yönetici tarafından değiştirilebilen ayarlardan okunur; istatistik, denetim kaydı ve ayar uçları yetkiyle korunarak çalışır |
 
 ## 1. Amaç ve kapsam
@@ -26,7 +26,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt. `V1`–
 
 1. `docs/modules/admin.md` (tüm bölümler; mobil bölümler yalnızca bilgi)
 2. `docs/04-database-design.md` Bölüm 4.8
-3. `docs/06-authentication-authorization.md` Bölüm 1 (yetkiler), 3 (uçlar), 4.3 (olaylar)
+3. `docs/security/authorization.md` Bölüm 1 (yetkiler), 2 (uçlar), 4 (olaylar)
 4. `docs/modules/vehicle.md`, `docs/modules/fuel.md`, `docs/modules/route.md` Bölüm 5 (sınırlar ve bakım görevi)
 5. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 6. Kod: `AuditService` ve onu çağıran tüm servisler, `UserVehicleService`, `FuelPriceService`, `SavedRouteService`, `CalculationEngineService`, `MaintenanceService`, `TollTariffCache`, `RouteCalculationRepository`, `UserRepository`, güvenlik yapılandırması

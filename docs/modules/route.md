@@ -1,7 +1,7 @@
 # Modül: Kayıtlı Rotalar (`route`)
 
 Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-ROUTE-01..05. Tablolar: `04-database-design.md`
-Bölüm 4.5 (`saved_routes`, `saved_route_stops`). Bakım görevi: `03-technical-architecture.md`, `06` Bölüm 3.3.
+Bölüm 4.5 (`saved_routes`, `saved_route_stops`). Bakım görevi: `03-technical-architecture.md`, `security/authorization.md` Bölüm 2.3.
 
 ## 1. Amaç ve kapsam
 
@@ -141,11 +141,11 @@ Backend entegrasyon (`*IT`):
 | R1 | Kaydet, listele, aç | 201; listede; durak sırası korunur |
 | R2 | Aynı ad (farklı harf) | 409 `ROUTE_NAME_EXISTS` |
 | R3 | 9 durak; başkasının aracı | 400; 404 |
-| R4 | Başkasının rotasını okuma, güncelleme, silme, hesaplama | 404 (`06` T13) |
+| R4 | Başkasının rotasını okuma, güncelleme, silme, hesaplama | 404 (`security/authorization.md` T13) |
 | R5 | Yeniden hesaplama, `daysPerWeek=5` | 200; `monthlyCostTl = toplam × 5 × 52 / 12`; `last_used_at` güncel |
 | R6 | Araç silindikten sonra araçsız yeniden hesaplama; araçla | 409 `ROUTE_VEHICLE_MISSING`; 200 |
 | R7 | Bakım: süresi dolan rota silinir, `unlimited` kalır; eski token ve eski istatistik silinir | Doğru sayılar; tekrar çağrıda 0 |
-| R8 | Bakım ucu tokensız / yanlış / doğru; `MAINTENANCE_TOKEN` tanımsız | 401 / 401 / 200; 401 (`06` T22) |
+| R8 | Bakım ucu tokensız / yanlış / doğru; `MAINTENANCE_TOKEN` tanımsız | 401 / 401 / 200; 401 (`security/authorization.md` T22) |
 | R9 | Hesap silinince rotalar | Kalmaz |
 
 Mobil: S06 kaydetme alt sayfası (misafirde giriş istemi ve dönüş), S12 arama ve boş durum, S13 aylık maliyet

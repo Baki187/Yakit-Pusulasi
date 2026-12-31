@@ -5,7 +5,7 @@
 | ID | P07 |
 | Modül | Araç (backend) |
 | Bağımlılık | P05 |
-| Girdi dokümanları | docs/modules/vehicle.md, docs/04-database-design.md (Bölüm 4.1, 4.2, 5, 6), docs/06-authentication-authorization.md (Bölüm 1.2, 3), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/modules/vehicle.md, docs/04-database-design.md (Bölüm 4.1, 4.2, 5, 6), docs/security/authorization.md (Bölüm 1.2, 2), docs/07-coding-standards.md |
 | Hedef | Araç modülünün backend'i `vehicle.md` ile birebir hâle gelir: V9 migration'ı, katalog arama, kişisel tüketim ve etkin tüketim, öneri gönderme ve listeleme, öneri onayı (kataloğa donanım ekler) ve reddi, katalog yönetimi uçları, birim ve entegrasyon testleri |
 
 ## 1. Amaç ve kapsam
@@ -26,7 +26,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 
 1. `docs/modules/vehicle.md` (tüm bölümler; sınıf adları Bölüm 2, migration Bölüm 3, kurallar Bölüm 5, API ve DTO alanları Bölüm 6, hata kodları Bölüm 8, testler Bölüm 10)
 2. `docs/04-database-design.md` Bölüm 4.1, 4.2, 5, 6
-3. `docs/06-authentication-authorization.md` Bölüm 1.2 (sahiplik) ve 3 (uç nokta yetkileri)
+3. `docs/security/authorization.md` Bölüm 1.2 (sahiplik) ve 2 (uç nokta yetkileri)
 4. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 5. Mevcut kod: `VehicleController`, `AdminController`, `UserVehicleController`, `VehicleService`, `UserVehicleService`, `FuelTypeValidator`, ilgili entity, repository, DTO ve mapper'lar; P05'in entegrasyon testi altyapısı (`it/AbstractIntegrationTest`)
 

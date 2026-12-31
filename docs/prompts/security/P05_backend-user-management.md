@@ -5,8 +5,8 @@
 | ID | P05 |
 | Modül | Kimlik ve yetki (backend, 2/3) |
 | Bağımlılık | P04 |
-| Girdi dokümanları | docs/modules/auth.md, docs/06-authentication-authorization.md, docs/04-database-design.md (Bölüm 4.4, 6), docs/07-coding-standards.md |
-| Hedef | Profil, parola değiştirme, ayarlar ve hesap silme uçları (`/api/me`); kullanıcı listeleme, engelleme ve rol atama uçları (`/api/admin/users`); ilk `SUPER_ADMIN` hesabının ortam değişkenlerinden oluşturulması; gerçek güvenlik zinciriyle çalışan entegrasyon testleri (`06` Bölüm 8) |
+| Girdi dokümanları | docs/modules/auth.md, docs/security/authentication.md, docs/security/authorization.md, docs/04-database-design.md (Bölüm 4.4, 6), docs/07-coding-standards.md |
+| Hedef | Profil, parola değiştirme, ayarlar ve hesap silme uçları (`/api/me`); kullanıcı listeleme, engelleme ve rol atama uçları (`/api/admin/users`); ilk `SUPER_ADMIN` hesabının ortam değişkenlerinden oluşturulması; gerçek güvenlik zinciriyle çalışan entegrasyon testleri (`authentication.md` Bölüm 8, `authorization.md` Bölüm 7) |
 
 ## 1. Amaç ve kapsam
 
@@ -16,14 +16,14 @@ modülünü tamamlar:
 1. Kullanıcının kendi hesabı: profil görüntüleme ve görünen ad değiştirme, parola değiştirme, dil ve rota saklama
    süresi ayarı, hesap silme.
 2. Yönetim: kullanıcı listesi ve detayı, engelleme ve engel kaldırma, `USER` ↔ `ADMIN` rol atama, son
-   `SUPER_ADMIN` koruması (`06` Bölüm 1.3).
-3. İlk `SUPER_ADMIN` hesabı (`06` Bölüm 1.4).
+   `SUPER_ADMIN` koruması (`authorization.md` Bölüm 1.3).
+3. İlk `SUPER_ADMIN` hesabı (`authorization.md` Bölüm 1.4).
 4. Gerçek `SecurityFilterChain` ve test veritabanıyla çalışan entegrasyon testleri. Bunlar `mvn test`'ten ayrı
    çalışır, böylece `mvn test` ortam değişkeni ve veritabanı olmadan geçmeye devam eder.
 
 **Bu prompt'ta yoktur:** mobil taraf (P06), `audit_logs` tablosu ve gerçek denetim kaydı (V12, yönetim
 modülü), `GET /api/admin/audit-logs`, `/api/admin/settings`, `/api/admin/stats`, bakım uç noktası
-(`/api/internal/maintenance/cleanup`), misafir istek sınırı, yeni migration. `06` Bölüm 8'deki testlerden
+(`/api/internal/maintenance/cleanup`), misafir istek sınırı, yeni migration. `authentication.md` Bölüm 8 ve `authorization.md` Bölüm 7'deki testlerden
 bu uçlara bağlı olanlar (T12'nin `AUDIT_VIEW` ve `SETTINGS_EDIT` kısmı, T13'ün rota ve yakıt defteri kısmı,
 T22) ilgili modül prompt'unda eklenir.
 
@@ -34,7 +34,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 ## 2. Girdi dokümanları
 
 1. `docs/modules/auth.md` (sınıf adları, Bölüm 5 iş kuralları, Bölüm 6 API tablosu)
-2. `docs/06-authentication-authorization.md` (Bölüm 1.3 yönetim kuralları, 1.4 ilk yönetici, 2.2 akışlar, 3.2–3.3 uç nokta yetkileri, 5 hata kodları, 8 test senaryoları)
+2. `docs/security/authentication.md` (Bölüm 2 akışlar, 5 hata kodları, 8 test senaryoları) ve `docs/security/authorization.md` (Bölüm 1.3 yönetim kuralları, 1.4 ilk yönetici, 2.2–2.3 uç nokta yetkileri, 5 hata kodları, 7 test senaryoları)
 3. `docs/04-database-design.md` Bölüm 4.4 (tablolar) ve 6 (silme davranışı)
 4. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 5. P04'ün ürettiği kod: `security/`, `AuthService`, `RefreshTokenService`, `LoginThrottleService`, `PermissionCache`, `UserMapper`, `GlobalExceptionHandler`
@@ -72,7 +72,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 ### 3.3 YAPMA listesi
 
 1. Parola, parola özeti, token, `BOOTSTRAP_ADMIN_*` değerini veya kullanıcı e-postasını loga, hata yanıtına ya da rapora yazma (yönetim uçlarının JSON yanıtındaki `email` alanı hariç).
-2. Kodda `if (rol == ...)` ile yetki denetimi yazma; uç noktalar `@PreAuthorize("hasAuthority('...')")` ile korunur. Hiyerarşi kuralları (`06` Bölüm 1.3) servis katmanında rol koduna göre uygulanır; bu bir yetki denetimi değil, hedef hesap kuralıdır.
+2. Kodda `if (rol == ...)` ile yetki denetimi yazma; uç noktalar `@PreAuthorize("hasAuthority('...')")` ile korunur. Hiyerarşi kuralları (`authorization.md` Bölüm 1.3) servis katmanında rol koduna göre uygulanır; bu bir yetki denetimi değil, hedef hesap kuralıdır.
 3. `SUPER_ADMIN` rolünü uygulama üzerinden atayan veya geri alan bir yol açma.
 4. Yeni migration yazma; `V1`–`V8` dosyalarını değiştirme.
 5. Entegrasyon testlerini `mvn test`'e dahil etme; `mvn test` ortam değişkeni ve veritabanı olmadan geçmeye devam etmeli.
@@ -149,7 +149,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
     12.4. `@BeforeEach`: `TRUNCATE users RESTART IDENTITY CASCADE` (JdbcTemplate) ve `PermissionCache.evictAll()`. Katalog ve yakıt fiyatı seed verilerine dokunulmaz.
     12.5. Yardımcılar: benzersiz e-posta üretimi (her test kendi e-postası; giriş kilidi testler arasında taşmaz), `register(...)` → token çifti, `createUserWithRole(roleCode)` (kayıt + rol değiştirme, `SUPER_ADMIN` dahil; yalnızca test kodunda), `bearer(token)`, süresi dolmuş erişim token'ı üretimi (aynı `JWT_SECRET` ve geçmiş bir `Clock` ile `JwtService`).
 
-13. **[AJAN] Entegrasyon testleri** (`06` Bölüm 8 numaralarıyla; her test metodunun adı veya `@DisplayName`'i T numarasını içerir):
+13. **[AJAN] Entegrasyon testleri** (`authentication.md` Bölüm 8 ve `authorization.md` Bölüm 7 numaralarıyla; her test metodunun adı veya `@DisplayName`'i T numarasını içerir):
 
     | Sınıf | Senaryolar |
     |---|---|
@@ -187,7 +187,7 @@ K3–K8 için yerel PostgreSQL yoksa "çalıştırılmadı" yaz. Adım 15'i ajan
 
 ## 6. Bitiş raporu
 
-`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P05_rapor.md`. Ek: yeni ve değişen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; T1–T21 eşleme tablosu (senaryo → test sınıfı ve metodu → sonuç); `@MockBean` yapılan servisler; `06` Bölüm 8'den bu prompt'ta karşılanmayan senaryolar ve hangi modüle kaldığı.
+`docs/prompts/README.md` Bölüm 4 şablonuyla `docs/prompts/raporlar/P05_rapor.md`. Ek: yeni ve değişen dosya sayısı; `mvn test` ve `mvn verify -Pit` test sayıları; T1–T21 eşleme tablosu (senaryo → test sınıfı ve metodu → sonuç); `@MockBean` yapılan servisler; `authentication.md` Bölüm 8 ve `authorization.md` Bölüm 7'den bu prompt'ta karşılanmayan senaryolar ve hangi modüle kaldığı.
 
 ## Sürüm notları
 

@@ -10,7 +10,7 @@ const auditPath = '/api/admin/audit-logs';
 const settingsPath = '/api/admin/settings';
 const appConfigPath = '/api/app-config';
 
-/// docs/06 Bölüm 1.1'deki ADMIN yetkileri.
+/// docs/security/authorization.md Bölüm 1.1'deki ADMIN yetkileri.
 const adminRolePermissions = [
   ...userPermissions,
   'FUEL_PRICE_UPDATE',

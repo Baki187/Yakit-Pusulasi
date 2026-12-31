@@ -104,7 +104,7 @@ sırasında düğmede gösterge, 5 sn aşılırsa "Sunucu uyanıyor…" şeridi.
     denenir. Adres aramada aynı kuralla sıra: `GEOAPIFY_API_KEY` tanımlıysa Geoapify, sonra Nominatim,
     sonra Photon; boş sonuç geçerli yanıttır, JSON olmayan
     yanıt hata sayılır. Nominatim yazarken aramayı yasakladığı için istemci otomatik istek göndermez.
-13. **Misafir istek sınırı** (`GuestRateLimiter`, `06` Bölüm 3.1): kimliksiz isteklerde `/api/calculate/**` ve
+13. **Misafir istek sınırı** (`GuestRateLimiter`, `security/authorization.md` Bölüm 2.1): kimliksiz isteklerde `/api/calculate/**` ve
     `/api/geocode/**` için IP başına dakikada 30 istek; aşılırsa `429 TOO_MANY_REQUESTS`. İstemci IP'si
     `ClientIpResolver` ile: `app.trusted-proxy-hops` = 0 ise bağlantı adresi; > 0 ise `X-Forwarded-For`
     listesinin **sağından** o kadar adım içerideki değer (istemcinin yazdığı soldaki değerlere güvenilmez).

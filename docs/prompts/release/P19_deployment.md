@@ -5,7 +5,7 @@
 | ID | P19 |
 | Modül | Yayın ve işletim (backend ve mobil) |
 | Bağımlılık | P12, P17, P18 |
-| Girdi dokümanları | docs/08-deployment.md, docs/03-technical-architecture.md (Bölüm 2.6, 2.10, 3.2, 4, 5), docs/06-authentication-authorization.md (Bölüm 3.1, 7), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/08-deployment.md, docs/03-technical-architecture.md (Bölüm 2.6, 2.10, 3.2, 4, 5), docs/security/authorization.md (Bölüm 2.1), docs/security/authentication.md (Bölüm 7), docs/07-coding-standards.md |
 | Hedef | Backend Render'da, veritabanı Neon'da HTTPS üzerinden çalışır; mobil uygulama imzalı APK ile canlı sunucuya bağlanır ve uyuyan sunucuyu bekler |
 
 ## 1. Amaç ve kapsam
@@ -30,7 +30,7 @@ Canlı adres verilmediyse Adım 8'den sonra dur.
 
 1. `docs/08-deployment.md` (tüm bölümler)
 2. `docs/03-technical-architecture.md` Bölüm 2.6, 2.10, 3.2, 4, 5
-3. `docs/06-authentication-authorization.md` Bölüm 3.1 (misafir sınırı), 7; `docs/modules/calculation.md` Bölüm 5 kural 12 (rota sunucuları)
+3. `docs/security/authorization.md` Bölüm 2.1 (misafir sınırı); `docs/security/authentication.md` Bölüm 7; `docs/modules/calculation.md` Bölüm 5 kural 12 (rota sunucuları)
 4. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 5. Kod: `application.properties`, `RequiredEnvironmentCheck`, `HealthController`, `SecurityConfig`, `CorsConfig`, `ClientIpResolver`, `GuestRateLimiter`; mobilde `splash_screen.dart`, `api_client.dart`, `app_config.dart`, `android/app/build.gradle.kts`, `AndroidManifest.xml` dosyaları
 

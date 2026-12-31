@@ -64,7 +64,8 @@ Render'ın ücretsiz planında sunucu kullanılmayınca uyur; uygulama açılı�
 | [`03-technical-architecture.md`](docs/03-technical-architecture.md) | Teknik mimari |
 | [`04-database-design.md`](docs/04-database-design.md) | Veritabanı tasarımı |
 | [`05-ui-ux-guidelines.md`](docs/05-ui-ux-guidelines.md) | Ekranlar ve görsel dil |
-| [`06-authentication-authorization.md`](docs/06-authentication-authorization.md) | Kimlik doğrulama ve yetkiler |
+| [`security/authentication.md`](docs/security/authentication.md) | Kimlik doğrulama: giriş, oturum, parola |
+| [`security/authorization.md`](docs/security/authorization.md) | Yetkilendirme: roller, yetkiler, uç nokta erişimi |
 | [`07-coding-standards.md`](docs/07-coding-standards.md) | Kodlama standartları |
 | [`08-deployment.md`](docs/08-deployment.md) | Yayın ve işletim |
 | [`modules/`](docs/modules/) | Modül dokümanları |

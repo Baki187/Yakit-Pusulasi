@@ -5,7 +5,7 @@
 | ID | P04 |
 | Modül | Kimlik ve yetki (backend, 1/3) |
 | Bağımlılık | P02, P02B |
-| Girdi dokümanları | docs/modules/auth.md, docs/06-authentication-authorization.md, docs/04-database-design.md (Bölüm 4.2, 4.4, 6, 7), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/modules/auth.md, docs/security/authentication.md, docs/security/authorization.md, docs/04-database-design.md (Bölüm 4.2, 4.4, 6, 7), docs/07-coding-standards.md |
 | Hedef | Backend'e JWT tabanlı kimlik doğrulama ve yetki altyapısı eklenir: V7 ve V8 migration'ları, `register` / `login` / `refresh` / `logout` uçları, tüm mevcut uç noktalar yetkiyle korunur, eski filtreler ve `X-User-ID` kalkar, araç uçları `/api/me/vehicles` olur |
 
 ## 1. Amaç ve kapsam
@@ -27,7 +27,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 ## 2. Girdi dokümanları
 
 1. `docs/modules/auth.md` (sınıf adları, uç noktalar, kurallar)
-2. `docs/06-authentication-authorization.md` (roller, matris, token modeli, uç nokta yetki tablosu, hata kodları)
+2. `docs/security/authentication.md` (token modeli, akışlar, doğrulama, hata kodları) ve `docs/security/authorization.md` (roller, matris, uç nokta yetki tablosu, hata kodları)
 3. `docs/04-database-design.md` Bölüm 4.4 (tablolar), 4.2 (`user_vehicles`, `vehicle_suggestions`), 6, 7
 4. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 
@@ -75,7 +75,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
    4.1. Tablolar, bu sırayla: `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `refresh_tokens`. `users`: `uq_users_email_lower` = `UNIQUE (LOWER(email))`; `status`, `preferred_language`, `route_retention` için `CHECK` kısıtları. `refresh_tokens`: `idx_refresh_tokens_user_id`.
    4.2. **Roller (4)**: `GUEST` (Misafir), `USER` (Kullanıcı), `ADMIN` (Yönetici), `SUPER_ADMIN` (Sistem sahibi); `description` alanları Türkçe tek cümle.
    4.3. **Yetkiler (18)**, `description` Türkçe tek cümle: `CATALOG_READ`, `CALC_RUN`, `PROFILE_OWN_MANAGE`, `VEHICLE_OWN_MANAGE`, `ROUTE_OWN_MANAGE`, `FUEL_LOG_OWN_MANAGE`, `NOTIFICATION_OWN_READ`, `SUGGESTION_CREATE`, `FUEL_PRICE_UPDATE`, `CATALOG_MANAGE`, `SUGGESTION_REVIEW`, `TOLL_EDIT`, `USER_VIEW`, `USER_BLOCK`, `STATS_VIEW`, `ROLE_ASSIGN`, `AUDIT_VIEW`, `SETTINGS_EDIT`.
-   4.4. **`role_permissions` seed'i** (`06` Bölüm 1.1 matrisi; toplam 43 satır, `INSERT ... SELECT` ile kod üzerinden eşle):
+   4.4. **`role_permissions` seed'i** (`authorization.md` Bölüm 1.1 matrisi; toplam 43 satır, `INSERT ... SELECT` ile kod üzerinden eşle):
         - `GUEST`: `CATALOG_READ`, `CALC_RUN` (2)
         - `USER`: GUEST yetkileri + `PROFILE_OWN_MANAGE`, `VEHICLE_OWN_MANAGE`, `ROUTE_OWN_MANAGE`, `FUEL_LOG_OWN_MANAGE`, `NOTIFICATION_OWN_READ`, `SUGGESTION_CREATE` (8)
         - `ADMIN`: USER yetkileri + `FUEL_PRICE_UPDATE`, `CATALOG_MANAGE`, `SUGGESTION_REVIEW`, `TOLL_EDIT`, `USER_VIEW`, `USER_BLOCK`, `STATS_VIEW` (15)
@@ -104,7 +104,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 
    `AccessDeniedException` işleyicisi olmazsa `Exception` işleyicisi onu 500'e çevirir; bu yüzden zorunludur. Anonim olup olmadığı `SecurityContextHolder`'daki kimlikten (`AnonymousAuthenticationToken`) anlaşılır. `message` alanları Türkçe sabit metindir.
 
-8. **[AJAN] DTO'lar** (`dto/`, `record`, Bean Validation ile `06` Bölüm 2.3 kuralları):
+8. **[AJAN] DTO'lar** (`dto/`, `record`, Bean Validation ile `authentication.md` Bölüm 3 kuralları):
    `RegisterRequestDto(email, password, displayName)`, `LoginRequestDto(email, password)`, `RefreshRequestDto(refreshToken)`, `LogoutRequestDto(refreshToken)`, `UserSummaryDto(id, email, displayName, role)`, `AuthResponseDto(accessToken, refreshToken, user)`.
    Kurallar: `email` `@NotBlank`, `@Email`, `@Size(max=254)`; `password` `@Size(min=8, max=72)` ve en az bir harf + en az bir rakam (`@Pattern`); `displayName` `@Size(min=2, max=80)`; `refreshToken` `@NotBlank`. `LoginRequestDto.password` için biçim kuralı **uygulanmaz** (yalnızca `@NotBlank` ve `@Size(max=200)`): kurala uymayan yanlış parola 400 değil 401 `INVALID_CREDENTIALS` dönmeli ve deneme sayılmalıdır. `UserVehicleResponseDto` ve `VehicleSuggestionResponseDto`: `userId` alanı `UserVehicleResponseDto`'dan **kaldırılır**, `VehicleSuggestionResponseDto`'da `Long` olur.
 
@@ -126,12 +126,12 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
     10.6. `SecurityConfig` (`@Configuration`, `@EnableWebSecurity`, `@EnableMethodSecurity`):
          - `PasswordEncoder` bean'i: `BCryptPasswordEncoder(10)`.
          - Zincir: CSRF kapalı, oturum `STATELESS`, `cors` (adı `corsFilter` olan mevcut `CorsFilter` bean'i kullanılır; `CorsConfig` gerekirse bean adı için düzeltilir), `JwtAuthenticationFilter` `UsernamePasswordAuthenticationFilter`'dan önce, `exceptionHandling` içinde iki işleyici.
-         - Kurallar (sırayla): `OPTIONS` tüm yollar `permitAll`; `POST /api/auth/register`, `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout` ve `GET /api/health` `permitAll`; `06` Bölüm 3.1'deki misafire açık uçlar için `hasAuthority('CATALOG_READ')` / `hasAuthority('CALC_RUN')` (aşağıdaki adım 13 eşlemesi); `/api/admin/**` için `authenticated()`; **`anyRequest().authenticated()`** (varsayılan ret).
+         - Kurallar (sırayla): `OPTIONS` tüm yollar `permitAll`; `POST /api/auth/register`, `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout` ve `GET /api/health` `permitAll`; `authorization.md` Bölüm 2.1'deki misafire açık uçlar için `hasAuthority('CATALOG_READ')` / `hasAuthority('CALC_RUN')` (aşağıdaki adım 13 eşlemesi); `/api/admin/**` için `authenticated()`; **`anyRequest().authenticated()`** (varsayılan ret).
          - Yetkinin asıl denetimi metot düzeyindedir (adım 13); URL kuralları ikinci katmandır.
     10.7. Eski `filter/` paketi (`AdminKeyFilter`, `UserIdFilter`, `FilterErrors`) ve `ADMIN_DISABLED` kod/mesajları silinir; projede `X-User-ID`, `X-Admin-Key`, `admin.api-key`, `userId` request attribute'u kalmaz.
 
 11. **[AJAN] Servisler** (`service/`):
-    11.1. `AuditService` (arayüz: `void record(String action, Long actorUserId, Long targetUserId)`) ve `NoOpAuditService` (`@Service`, hiçbir şey yazmaz). Yönetim modülü gerçek uygulamayla değiştirir ve imzayı genişletebilir. Olay adları `06` Bölüm 4.3'tendir (bu prompt `REGISTER`, `LOGIN`, `LOGIN_FAILED`, `LOGOUT`, `TOKEN_REUSE_DETECTED` kullanır; `LOGIN_FAILED` için `actorUserId` yalnızca kullanıcı biliniyorsa doludur, e-posta hiçbir yere yazılmaz).
+    11.1. `AuditService` (arayüz: `void record(String action, Long actorUserId, Long targetUserId)`) ve `NoOpAuditService` (`@Service`, hiçbir şey yazmaz). Yönetim modülü gerçek uygulamayla değiştirir ve imzayı genişletebilir. Olay adları `authorization.md` Bölüm 4'tendir (bu prompt `REGISTER`, `LOGIN`, `LOGIN_FAILED`, `LOGOUT`, `TOKEN_REUSE_DETECTED` kullanır; `LOGIN_FAILED` için `actorUserId` yalnızca kullanıcı biliniyorsa doludur, e-posta hiçbir yere yazılmaz).
     11.2. `LoginThrottleService`: Bölüm 3.1 sınırı. Yapıcı `LoginThrottleService(Ticker ticker)` (test için) ve `@Autowired` varsayılan yapıcı (`Ticker.systemTicker()`). Anahtar: `trim` edilmiş, küçük harfli e-posta (IP kullanılmaz). Yöntemler: `assertNotLocked(key)` (kilitliyse `TooManyRequestsException`), `recordFailure(key)`, `reset(key)`.
     11.3. `RefreshTokenService`: `issue(Long userId)` → düz token (`SecureRandom` 32 bayt, Base64 URL, dolgusuz) döndürür, **yalnızca SHA-256 özetini** (hex) `refresh_tokens.token_hash`'e yazar, `expires_at` = şimdi + 30 gün; `rotate(String rawToken)` → eski token'ı iptal eder, yenisini üretir; token yoksa, süresi dolmuşsa → `RefreshTokenInvalidException`; **iptal edilmiş token tekrar kullanılırsa** kullanıcının tüm yenileme token'ları iptal edilir ve `RefreshTokenInvalidException` fırlatılır; `revoke(String rawToken)` (yoksa sessizce çık); `revokeAll(Long userId)`.
     11.4. `AuthService`:

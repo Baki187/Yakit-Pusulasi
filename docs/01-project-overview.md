@@ -33,7 +33,7 @@ birlikte hesaplar.
 | `GUEST` | Hesapsız ziyaretçi | Hesaplama yapar, kataloğu görür; **kayıt yapamaz** |
 
 Topluluk özelliği eklenirse topluluk içi roller (yönetici / üye) global rollerden ayrı bir seviyede tutulur.
-Ayrıntı: `06-authentication-authorization.md`.
+Ayrıntı: `security/authorization.md`.
 
 ## 4. Kapsam özeti
 
@@ -105,8 +105,9 @@ Ayrıntı: `03-technical-architecture.md`.
 | `03-technical-architecture.md` | Teknik mimari |
 | `04-database-design.md` | Veritabanı tasarımı |
 | `05-ui-ux-guidelines.md` | Ekranlar ve görsel dil |
-| `06-authentication-authorization.md` | Kimlik doğrulama ve yetkiler |
+| `security/authentication.md` | Kimlik doğrulama: giriş, oturum, parola |
+| `security/authorization.md` | Yetkilendirme: roller, yetkiler, uç nokta erişimi |
 | `07-coding-standards.md` | Kodlama standartları |
 | `08-deployment.md` | Yayın ve işletim |
 | `modules/*.md` | Modül dokümanları |
-| `prompts/` | Prompt indeksi, ekler ve raporlar |
+| `prompts/` | Modül klasörlerine ayrılmış prompt'lar, indeks, ekler ve raporlar |

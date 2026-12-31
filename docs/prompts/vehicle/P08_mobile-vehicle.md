@@ -5,7 +5,7 @@
 | ID | P08 |
 | Modül | Araç (mobil) |
 | Bağımlılık | P06, P07 |
-| Girdi dokümanları | docs/modules/vehicle.md, docs/05-ui-ux-guidelines.md (Bölüm 2, 3, 4, 6, 7), docs/06-authentication-authorization.md (Bölüm 6), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/modules/vehicle.md, docs/05-ui-ux-guidelines.md (Bölüm 2, 3, 4, 6, 7), docs/security/authorization.md (Bölüm 6), docs/07-coding-standards.md |
 | Hedef | Araç modülünün mobil tarafı `vehicle.md` ile birebir hâle gelir: araç seçimi (adımlar ve arama), Araçlarım, araç düzenleme (kişisel tüketim dahil), araç önerisi ve önerilerim, yönetici için öneri inceleme ve katalog yönetimi; Hesabım'da yetkiye göre "Yönetim" bölümü |
 
 ## 1. Amaç ve kapsam
@@ -28,7 +28,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 
 1. `docs/modules/vehicle.md` (Bölüm 2 mobil dosyalar, 4 ekranlar, 5 iş kuralları, 6 API ve DTO alanları, 8 hata kodları ve mobil metinler, 10 mobil testler)
 2. `docs/05-ui-ux-guidelines.md` (Bölüm 2 ekran listesi ve boş durum metinleri, 3 gezinme, 4 ekran durumları, 6 hata metinleri, 7 görsel dil ve kalıplar)
-3. `docs/06-authentication-authorization.md` Bölüm 6 (misafir kısıtlı eylemler, yetkiye göre gösterim)
+3. `docs/security/authorization.md` Bölüm 6 (misafir kısıtlı eylemler, yetkiye göre gösterim)
 4. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 5. P06'nın ürettiği kod: `permission_provider.dart`, `login_required_sheet.dart` (`requireSignIn`), `home_shell.dart`, `profile_screen.dart`, `api_error_text.dart`, `core/widgets/*`
 

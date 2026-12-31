@@ -5,7 +5,7 @@
 | ID | P12 |
 | Modül | Kayıtlı rotalar ve yakıt defteri (backend) |
 | Bağımlılık | P11 |
-| Girdi dokümanları | docs/modules/route.md, docs/modules/fuel-log.md, docs/modules/calculation.md (Bölüm 6), docs/modules/vehicle.md (Bölüm 5 kural 4), docs/04-database-design.md (Bölüm 4.5, 6), docs/06-authentication-authorization.md (Bölüm 3.2, 3.3, 8), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/modules/route.md, docs/modules/fuel-log.md, docs/modules/calculation.md (Bölüm 6), docs/modules/vehicle.md (Bölüm 5 kural 4), docs/04-database-design.md (Bölüm 4.5, 6), docs/security/authorization.md (Bölüm 2.2, 2.3, 7), docs/07-coding-standards.md |
 | Hedef | Kayıtlı rotalar ve yakıt defteri backend'de `route.md` ve `fuel-log.md` ile birebir kurulur: V12 migration'ı, rota kaydetme/listeleme/düzenleme/silme/yeniden hesaplama ve aylık maliyet, yakıt kayıtları, gerçek tüketim, öneriyi araca uygulama, aylık özet, günlük bakım görevi ve korumalı bakım uç noktası |
 
 ## 1. Amaç ve kapsam
@@ -31,7 +31,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt. `V1`–
 2. `docs/modules/calculation.md` Bölüm 6 (`GeoPointDto`, `RouteCostResponseDto`) ve `CalculationEngineService`
 3. `docs/modules/vehicle.md` Bölüm 5 kural 2 ve 4 (`FuelTypeValidator`, `ConsumptionResolver`)
 4. `docs/04-database-design.md` Bölüm 4.5 ve 6
-5. `docs/06-authentication-authorization.md` Bölüm 3.2, 3.3 ve 8 (T13, T22)
+5. `docs/security/authorization.md` Bölüm 2.2, 2.3 ve 7 (T13, T22)
 6. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 
 ## 3. Kısıtlar

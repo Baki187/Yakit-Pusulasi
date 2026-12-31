@@ -1,7 +1,7 @@
 # Modül: Kimlik ve Yetki (`auth`)
 
 Sürüm 1.0 — 19 Aralık 2026. Kapsadığı gereksinimler: FR-AUTH-01..08, FR-ROLE-01..07, NFR-01..03.
-Ayrıntılı kurallar `06-authentication-authorization.md` içindedir; bu doküman modülü tek yerde
+Ayrıntılı kurallar `security/authentication.md` ve `security/authorization.md` içindedir; bu doküman modülü tek yerde
 toplar ve uygulamada kullanılacak dosya, sınıf ve uç nokta adlarını sabitler.
 
 ## 1. Amaç ve kapsam
@@ -26,7 +26,7 @@ yoktur. Diğer tüm modüller kimliği ve yetkiyi bu modülden alır; bu modül 
 | `config` | `BootstrapAdminInitializer` |
 | `exception` | `InvalidCredentialsException`, `AccountBlockedException`, `EmailAlreadyExistsException`, `LastSuperAdminException`, `RefreshTokenInvalidException`, `TooManyRequestsException`, `WrongPasswordException` |
 
-`GlobalExceptionHandler` bu istisnaları `06` Bölüm 5'teki HTTP kodu ve `error` koduyla eşler.
+`GlobalExceptionHandler` bu istisnaları `security/authentication.md` ve `security/authorization.md` Bölüm 5'teki HTTP kodu ve `error` koduyla eşler.
 `MeResponseDto`: `id`, `email`, `displayName`, `preferredLanguage`, `routeRetention`, `role`
 (en yüksek rol kodu), `permissions` (kod listesi).
 
@@ -48,7 +48,7 @@ yoktur. Diğer tüm modüller kimliği ve yetkiyi bu modülden alır; bu modül 
 
 `users`, `roles`, `permissions`, `role_permissions`, `user_roles`, `refresh_tokens`
 (`04-database-design.md` Bölüm 4.4). Migration **V7**. V7 aynı zamanda şunları seed eder:
-4 rol, 18 yetki ve `06` Bölüm 1.1'deki rol–yetki matrisinin tamamı. `audit_logs` tablosu
+4 rol, 18 yetki ve `security/authorization.md` Bölüm 1.1'deki rol–yetki matrisinin tamamı. `audit_logs` tablosu
 yönetim modülüne aittir (V15). Bu modül olayları `AuditService` arayüzü üzerinden bildirir; yönetim
 modülü gelene kadar arayüzün uygulaması hiçbir şey yazmaz (no-op), V15 ile gerçek kayıt eklenir.
 
@@ -71,14 +71,14 @@ Sunucu uyuyorsa ilk istekte "Sunucu uyanıyor…" bandı (NFR-05). Gezinme ve ro
 
 1. Kayıt: e-posta küçük harfe çevrilir, `USER` rolü atanır, kullanıcı ve rol kaydı tek işlemde oluşur. Bildirim tercihi kayıtta oluşturulmaz; satır yoksa varsayılan geçerlidir (`notification.md`).
 2. Giriş: yanlış e-posta ve yanlış parola aynı hatayı verir; 5 başarısız denemede 15 dakika kilit.
-3. Oturum: erişim token'ı 15 dk, yenileme token'ı 30 gün, yenilemede rotation ve yeniden kullanım tespiti (`06` Bölüm 2.1).
+3. Oturum: erişim token'ı 15 dk, yenileme token'ı 30 gün, yenilemede rotation ve yeniden kullanım tespiti (`security/authentication.md` Bölüm 1).
 4. Çıkış: yenileme token'ı iptal edilir; ağ hatasında bile yerel token'lar silinir.
 5. Profil: görünen ad değiştirilebilir; e-posta değiştirilemez (ilk sürüm).
 6. Parola değiştirme: mevcut parola istenir; başarıda tüm yenileme token'ları iptal edilir ve işlemi yapan cihaza yeni token çifti verilir. Yanlış mevcut parola `400 INVALID_REQUEST` (`fields`: `currentPassword`) döner ve giriş deneme sayacına işlenir.
 7. Hesap silme: parola istenir (yanlışsa `400 INVALID_REQUEST`, `fields`: `password`); kullanıcı ve bağlı veriler silinir (`04` Bölüm 6); son `SUPER_ADMIN` silinemez.
 8. Ayarlar: `preferredLanguage` ve `routeRetention` `PUT /api/me/settings` ile güncellenir.
-9. Yönetim: `ADMIN`/`SUPER_ADMIN` engelleyebilir, `SUPER_ADMIN` rol atar; engelleme ve rol kuralları `06` Bölüm 1.3.
-10. İlk `SUPER_ADMIN`: `BootstrapAdminInitializer`, `SUPER_ADMIN` yoksa `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` ile hesabı oluşturur (`06` Bölüm 1.4).
+9. Yönetim: `ADMIN`/`SUPER_ADMIN` engelleyebilir, `SUPER_ADMIN` rol atar; engelleme ve rol kuralları `security/authorization.md` Bölüm 1.3.
+10. İlk `SUPER_ADMIN`: `BootstrapAdminInitializer`, `SUPER_ADMIN` yoksa `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` ile hesabı oluşturur (`security/authorization.md` Bölüm 1.4).
 
 ## 6. API detayları
 
@@ -104,7 +104,7 @@ JSON alanları `camelCase`, hata biçimi `{error, message, timestamp}`.
 
 ## 7. Authentication ve Authorization
 
-Bu modül kimlik doğrulamanın kendisidir. Uç nokta–yetki tablosunun tamamı `06` Bölüm 3'tedir; bu modüldeki uç noktalar:
+Bu modül kimlik doğrulamanın kendisidir. Uç nokta–yetki tablosunun tamamı `security/authorization.md` Bölüm 2'dedir; bu modüldeki uç noktalar:
 
 - Herkese açık: `register`, `login`, `refresh`, `logout` (yalnızca gövdedeki yenileme token'ını iptal eder).
 - `Bearer` + `PROFILE_OWN_MANAGE`: `/api/me/**`.
@@ -112,13 +112,13 @@ Bu modül kimlik doğrulamanın kendisidir. Uç nokta–yetki tablosunun tamamı
 
 Her yönetim yolu metot düzeyinde `@PreAuthorize("hasAuthority('...')")` ile korunur. `AdminKeyFilter`,
 `UserIdFilter`, `ADMIN_DISABLED` ve `admin.api-key` kaldırılır. Varsayılan ret kuralı geçerlidir
-(`06` Bölüm 4.2).
+(`security/authorization.md` Bölüm 3).
 
 ## 8. Hata yönetimi ve doğrulama
 
 Doğrulama: `email` geçerli biçim ≤254, `password` 8–72 karakter + harf + rakam, `displayName` 2–80
-(`06` Bölüm 2.3). Bean Validation ile DTO üzerinde; ihlal `400 INVALID_REQUEST`. Hata kodları ve
-HTTP eşleşmeleri `06` Bölüm 5. Mobil `error` koduna göre Türkçe metin gösterir.
+(`security/authentication.md` Bölüm 3). Bean Validation ile DTO üzerinde; ihlal `400 INVALID_REQUEST`. Hata kodları ve
+HTTP eşleşmeleri `security/authentication.md` ve `security/authorization.md` Bölüm 5. Mobil `error` koduna göre Türkçe metin gösterir.
 `TOKEN_EXPIRED` kullanıcıya gösterilmez, interceptor tek seferlik yenileme dener.
 
 ## 9. Diğer modüllerle ilişkiler
@@ -137,7 +137,7 @@ yolları kaldırılır; V8 anonim araç satırlarını siler (`04` Bölüm 7).
 
 ## 10. Beklenen test senaryoları
 
-Backend entegrasyon testleri T1–T22 (`06` Bölüm 8): kayıt/giriş/yenileme/çıkış, kilit, engelleme,
+Backend entegrasyon testleri T1–T22 (`security/authentication.md` Bölüm 8, `security/authorization.md` Bölüm 7): kayıt/giriş/yenileme/çıkış, kilit, engelleme,
 rol sınırları, sahiplik (404), son `SUPER_ADMIN`, hesap silme, eski başlıkların etkisizliği,
 yol atlatma denemeleri (T20), log sızıntısı. Birim testleri: `JwtService` (süre, imza), `LoginThrottleService`,
 parola doğrulama, `RefreshTokenService` rotation ve yeniden kullanım.

@@ -129,7 +129,7 @@ Backend entegrasyon (`*IT`):
 |---|---|---|
 | L1 | Kayıt ekle, listele (sayfalı, araca göre), düzenle, sil | 201 / 200 / 200 / 204 |
 | L2 | İleri tarih; izinsiz yakıt türü; km geri gitmiş | 400 |
-| L3 | Başkasının aracına kayıt; başkasının kaydı | 404 (`06` T13) |
+| L3 | Başkasının aracına kayıt; başkasının kaydı | 404 (`security/authorization.md` T13) |
 | L4 | Gerçek tüketim (ör. 600 km'de 42 L → 7,00) ve `suggestApply` | Doğru değer |
 | L5 | Öneriyi uygula | Araçta yüzde düzeltme; `effectiveConsumption*` güncel; doğrudan değerler boş |
 | L6 | Veri yetersizken uygula | 409 `REAL_CONSUMPTION_UNAVAILABLE` |

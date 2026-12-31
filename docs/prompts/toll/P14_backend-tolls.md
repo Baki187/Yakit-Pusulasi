@@ -5,7 +5,7 @@
 | ID | P14 |
 | Modül | Geçiş ücretleri (backend) |
 | Bağımlılık | P12 |
-| Girdi dokümanları | docs/modules/toll.md, docs/modules/calculation.md (Bölüm 5, 6), docs/03-technical-architecture.md (Bölüm 2.4), docs/04-database-design.md (Bölüm 4.6), docs/06-authentication-authorization.md (Bölüm 3), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/modules/toll.md, docs/modules/calculation.md (Bölüm 5, 6), docs/03-technical-architecture.md (Bölüm 2.4), docs/04-database-design.md (Bölüm 4.6), docs/security/authorization.md (Bölüm 2), docs/07-coding-standards.md |
 | Hedef | Rotanın geçtiği ücretli köprü, tünel ve otoyollar bulunur ve hesaplamaya eklenir; otoyol ücreti kullanılan mesafeyle orantılıdır; tarifeler V13 ile yüklenir ve yönetici uçlarından güncellenir |
 
 ## 1. Amaç ve kapsam
@@ -28,7 +28,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt. `V1`–
 2. `docs/modules/calculation.md` Bölüm 5 ve 6
 3. `docs/03-technical-architecture.md` Bölüm 2.4
 4. `docs/04-database-design.md` Bölüm 4.6
-5. `docs/06-authentication-authorization.md` Bölüm 3
+5. `docs/security/authorization.md` Bölüm 2
 6. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 7. Kod: `RoutingService`, `RoutingResult`, `CalculationEngineService`, `TollItemDto`, `RouteCostResponseDto`, `SavedRouteService`
 

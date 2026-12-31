@@ -4,7 +4,7 @@ import '../../../core/network/api_error_text.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Kimlik formlarının ortak doğrulama kuralları (docs/06 Bölüm 2.3).
+/// Kimlik formlarının ortak doğrulama kuralları (authentication.md Bölüm 3).
 class AuthValidators {
   AuthValidators._();
 

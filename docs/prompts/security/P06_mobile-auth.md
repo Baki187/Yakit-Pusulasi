@@ -5,7 +5,7 @@
 | ID | P06 |
 | Modül | Kimlik ve yetki (mobil, 3/3) |
 | Bağımlılık | P03, P05 |
-| Girdi dokümanları | docs/modules/auth.md, docs/06-authentication-authorization.md (Bölüm 2, 5, 6), docs/05-ui-ux-guidelines.md (Bölüm 2, 3, 4, 6, 7), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/modules/auth.md, docs/security/authentication.md (Bölüm 1, 2, 3, 5, 6), docs/security/authorization.md (Bölüm 5, 6), docs/05-ui-ux-guidelines.md (Bölüm 2, 3, 4, 6, 7), docs/07-coding-standards.md |
 | Hedef | Mobil uygulama P05'teki kimlik uçlarına bağlanır: token saklama, otomatik oturum yenileme, açılış, giriş, kayıt, misafir modu, profil, parola değiştirme, hesap silme, ayarlar; alt gezinme sekmeleri kullanıcının yetkisine göre oluşur; eski anonim kimlik (`X-User-ID`) kaldırılır ve araç istekleri `/api/me/vehicles` yoluna taşınır |
 
 ## 1. Amaç ve kapsam
@@ -33,7 +33,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 ## 2. Girdi dokümanları
 
 1. `docs/modules/auth.md` (Bölüm 2 mobil dosya adları, Bölüm 4 ekranlar, Bölüm 6 API)
-2. `docs/06-authentication-authorization.md` (Bölüm 2.1 token modeli, 2.2 akışlar, 2.3 doğrulama, 5 hata kodları, 6 mobil kuralları)
+2. `docs/security/authentication.md` (Bölüm 1 token modeli, 2 akışlar, 3 doğrulama, 5 hata kodları, 6 mobil kuralları) ve `docs/security/authorization.md` (Bölüm 5 hata kodları, 6 yetkiye göre gösterim)
 3. `docs/05-ui-ux-guidelines.md` (Bölüm 2 ekran listesi, 3 gezinme, 4 ekran durumları, 6 hata metinleri, 7 görsel dil, duyarlı yerleşim)
 4. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 5. P03'ün ürettiği mobil iskelet: `core/theme`, `core/widgets`, `core/network/api_exception.dart`, `api_error_text.dart`, `theme_mode_provider.dart`, `l10n/`
@@ -49,7 +49,7 @@ kabul kriterini çalıştır, uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yal
 | `shared_preferences` anahtarları | `theme_mode` (P03), `app_locale` (`system` \| `tr` \| `en`), `guest_mode` (`true` ise açılışta giriş ekranı atlanır) |
 | Açılış isteği zaman aşımı | 60 sn (sunucu uykudan uyanabilir); 5 sn'yi geçerse "Sunucu uyanıyor…" metni |
 | Diğer istekler | P03'teki zaman aşımları değişmez |
-| Parola kuralı (istemci) | 8–72 karakter, en az bir harf ve bir rakam (`06` Bölüm 2.3); görünen ad kırpılmış 2–80 |
+| Parola kuralı (istemci) | 8–72 karakter, en az bir harf ve bir rakam (`authentication.md` Bölüm 3); görünen ad kırpılmış 2–80 |
 | Rol gösterimi | `USER` → Kullanıcı / User, `ADMIN` → Yönetici / Admin, `SUPER_ADMIN` → Sistem sahibi / Owner |
 
 ### 3.2 Kararlar

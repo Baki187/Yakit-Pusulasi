@@ -69,7 +69,7 @@ Map<String, Object?> tollJson(
       'tariffDate': date,
     };
 
-/// `docs/prompts/P10` Bölüm 6.4 örneğindeki yolculuk.
+/// P10 prompt'unun 6.4. adımındaki örnek yolculuk.
 Map<String, Object?> resultJson({
   bool roundTrip = true,
   int passengers = 3,

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_controller.dart';
 
-/// Mobilde kullanılan yetki kodları (docs/06 Bölüm 1.1).
+/// Mobilde kullanılan yetki kodları (docs/security/authorization.md Bölüm 1.1).
 class AppPermission {
   AppPermission._();
 

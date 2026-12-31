@@ -5,7 +5,7 @@
 | ID | P18 |
 | Modül | Yönetim (mobil) |
 | Bağımlılık | P16, P17 |
-| Girdi dokümanları | docs/modules/admin.md, docs/06-authentication-authorization.md (Bölüm 1, 4.3, 5), docs/05-ui-ux-guidelines.md (Bölüm 2, 3, 4, 7), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/modules/admin.md, docs/security/authorization.md (Bölüm 1, 4, 5), docs/security/authentication.md (Bölüm 5), docs/05-ui-ux-guidelines.md (Bölüm 2, 3, 4, 7), docs/07-coding-standards.md |
 | Hedef | Yetkili kullanıcı tek bir panelden istatistikleri görür, kullanıcıları yönetir, denetim kaydını inceler ve uygulama ayarlarını değiştirir; araç ve durak sınırları uygulamanın her yerinde sunucudan okunur |
 
 ## 1. Amaç ve kapsam
@@ -25,7 +25,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt.
 ## 2. Girdi dokümanları
 
 1. `docs/modules/admin.md` (Bölüm 2–10)
-2. `docs/06-authentication-authorization.md` Bölüm 1 (yetkiler ve yönetim kuralları), 4.3 (olay adları), 5 (hata kodları)
+2. `docs/security/authorization.md` Bölüm 1 (yetkiler ve yönetim kuralları), 4 (olay adları), 5 (hata kodları); `docs/security/authentication.md` Bölüm 5 (hata kodları)
 3. `docs/05-ui-ux-guidelines.md` Bölüm 2, 3, 4, 7
 4. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 5. Kod: `core/navigation/admin_shortcuts.dart`, `features/auth/screens/profile_screen.dart`, `permission_provider.dart`, `core/widgets/` (`permission_gate`, `async_state_view`, `confirm_dialog`, `date_field`), `features/fuel/screens/admin_fuel_prices_screen.dart`, `TripForm.maxStops` ve `maxVehiclesPerUser` kullanımları

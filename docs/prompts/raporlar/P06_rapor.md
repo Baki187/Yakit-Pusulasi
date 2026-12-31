@@ -74,6 +74,6 @@ Uygulama sırasında bulunan hata: Dio 5.10 her isteği ayrı bir hata bölgesin
 1. **Sunucu uykudayken ilk giriş veya kayıt zaman aşımına uğrayabilir.** 60 saniyelik süre prompt gereği yalnızca açılıştaki oturum denetiminde geçerli. Token yoksa açılışta sunucuya istek gitmez, bu yüzden giriş isteği 10–15 saniyelik normal süreyle ilk istek olur. Kullanıcı "Tekrar dene" görür.
 2. **Mevcut harita, araç ve sonuç ekranlarındaki eski sabit Türkçe metinler duruyor.** Dil English seçilince bu ekranlar Türkçe kalır; yalnızca yeni metinler çevrildi. İlgili modül prompt'larında taşınmalı.
 3. **Rota hataları genel metne düşüyor.** `ROUTE_NOT_FOUND` ve `ROUTING_UNAVAILABLE` Adım 7'nin listesinde olmadığı için `apiErrorText`'e eklenmedi.
-4. **Yenileme yanıtı yolda kaybolursa kullanıcı yeniden giriş yapmak zorunda kalır.** Sunucu eski token'ı iptal etmiş olur ve ikinci kullanımı çalıntı sayar (`06` Bölüm 2.1 kural 3'ün sonucu).
+4. **Yenileme yanıtı yolda kaybolursa kullanıcı yeniden giriş yapmak zorunda kalır.** Sunucu eski token'ı iptal etmiş olur ve ikinci kullanımı çalıntı sayar (`authentication.md` Bölüm 1 kural 3'ün sonucu).
 5. **APK derlemesi eski Kotlin Gradle eklentisi uyarısını vermeye devam ediyor** (P03 açık notu).
 6. **`docs/prompts/README.md` indeksinde P06 durumu "Taslak";** prompt istemediği için değiştirilmedi.

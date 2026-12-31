@@ -72,7 +72,7 @@ Ek denemeler (çalışan uygulamada):
 - Engelli hesap: giriş ve yenileme 403 `ACCOUNT_BLOCKED`, tüm token'ları iptal. Engelli hesabın eski erişim token'ı `JwtAuthenticationFilterTest` ile doğrulandı, canlı denenmedi.
 - Süresi dolmuş erişim token'ıyla korumalı yol: 401 `TOKEN_EXPIRED`. Bozuk `Authorization` ile `logout`: 204.
 - Başkasının aracı (`PUT`, `PATCH`, `DELETE`): 404.
-- Yol atlatma (`06` T20'nin beş biçimi, `/api/admin/suggestions` üzerinde): 400, 401, 403 veya 404; hiçbiri 200 değil.
+- Yol atlatma (`authorization.md` T20'nin beş biçimi, `/api/admin/suggestions` üzerinde): 400, 401, 403 veya 404; hiçbiri 200 değil.
 - Veritabanı kapalıyken: `GET /api/vehicles/brands` 500 ve standart JSON (`INTERNAL_ERROR`), `GET /api/health` 503 `DOWN`.
 - Uygulama loglarında deneme parolası, erişim ve yenileme token'ı, DB parolası ve `JWT_SECRET` arandı: bulunmadı.
 - Var olan ve olmayan e-postada yanıt süresi: 83 ms ve 85 ms (medyan; v1 çalıştırmasında ölçüldü, v2'de yeniden ölçülmedi).
@@ -109,7 +109,7 @@ Prompt'un sorduğu ek bilgiler:
 v1 raporundaki kilit aşma, ana araç kaybı, süresi dolmuş token'la `refresh`, girişte parola biçimi, logda e-posta ve filtre hatası biçimi maddeleri v2 ile; T20 ve `ADMIN_DISABLED` maddeleri doküman güncellemesiyle kapandı.
 
 1. **Kilit artık başkası tarafından tetiklenebilir.** Bir e-postayı bilen herkes 5 yanlış denemeyle o hesabın girişini 15 dakika kapatabilir. Açık oturumlar etkilenmez. IP'siz kilidin bilinen bedelidir; rahatsızlık yaratırsa parola sıfırlama veya doğrulama adımıyla birlikte ele alınmalı.
-2. **Misafir istek sınırı (IP başına dakikada 30) hâlâ IP'ye dayanıyor** (`06` Bölüm 3.1). `forward-headers-strategy` olmadığı için vekil (Render) arkasında bütün misafirler aynı IP'den geliyor görünebilir. İlgili modül prompt'unda güvenilir IP kaynağı kararlaştırılmalı.
+2. **Misafir istek sınırı (IP başına dakikada 30) hâlâ IP'ye dayanıyor** (`authorization.md` Bölüm 2.1). `forward-headers-strategy` olmadığı için vekil (Render) arkasında bütün misafirler aynı IP'den geliyor görünebilir. İlgili modül prompt'unda güvenilir IP kaynağı kararlaştırılmalı.
 3. **`SqlExceptionHelper` tamamen kapalı** (prompt 2.4). Yakalanmayan veritabanı hataları `GlobalExceptionHandler` üzerinden yine loga yazılır; o kayıtlardaki istisna mesajı veri içerebilir.
 4. **Mobil uygulama P06'ya kadar bu backend ile araç kaydı ve öneri işlemlerini yapamaz;** eski yolu ve `X-User-ID`'yi kullanıyor. Katalog, fiyat, adres arama ve hesaplama misafire açık.
 5. **`docs/prompts/README.md` indeksinde P04 durumu hâlâ "Taslak";** prompt istemediği için değiştirilmedi.

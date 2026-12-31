@@ -1,7 +1,7 @@
 # Modül: Yönetim (`admin`)
 
 Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-ADMIN-01..05, FR-ROLE-05, FR-ROLE-07 (ekranlar).
-Tablolar: `04-database-design.md` Bölüm 4.8. Yetkiler: `06-authentication-authorization.md` Bölüm 1.
+Tablolar: `04-database-design.md` Bölüm 4.8. Yetkiler: `security/authorization.md` Bölüm 1.
 
 ## 1. Amaç ve kapsam
 
@@ -73,7 +73,7 @@ Hesabım'daki "Yönetim" bölümü tek girişten oluşur: "Yönetim paneli" (S22
 ## 5. Kullanıcı işlemleri ve iş kuralları
 
 1. **Denetim yazımı:** kayıt, işlemle aynı veritabanı işleminde yazılır; işlem geri alınırsa kayıt da geri alınır, kayıt
-   yazılamazsa işlem tamamlanmaz. Olay listesi `06` Bölüm 4.3'tür.
+   yazılamazsa işlem tamamlanmaz. Olay listesi `security/authorization.md` Bölüm 4'tür.
 2. `LOGIN_FAILED` yalnızca e-posta kayıtlı bir hesaba aitse yazılır.
 3. **Hedef ve ayrıntı:** rol atamada `from`/`to` rol kodudur. Yakıt fiyatında her tür için ayrı kayıt yazılır
    (`from`, `to` fiyat; teyitte eşit). Katalog ve geçiş ücretinde `operation` ve `name`. Öneride hedef öneridir, `name`
@@ -92,7 +92,7 @@ Hesabım'daki "Yönetim" bölümü tek girişten oluşur: "Yönetim paneli" (S22
     saatidir (`Europe/Istanbul`). En çok kullanılan araçlar aynı dönemden, eşitlikte ada göre sıralanır; donanımı
     silinmiş kayıtlar listeye girmez.
 11. İstatistikler toplu sayıdır; kişi bazında hesaplama listelenmez.
-12. **Kullanıcı işlemleri:** `06` Bölüm 1.3. İşlem onayında etkisi yazılır: engellenen kullanıcının oturumları kapanır.
+12. **Kullanıcı işlemleri:** `security/authorization.md` Bölüm 1.3. İşlem onayında etkisi yazılır: engellenen kullanıcının oturumları kapanır.
 
 ## 6. API detayları
 
@@ -104,7 +104,7 @@ Hesabım'daki "Yönetim" bölümü tek girişten oluşur: "Yönetim paneli" (S22
 | `PUT /api/admin/settings` | `SETTINGS_EDIT` | `SettingsUpdateRequestDto` | 200 `AdminSettingDto[]` |
 | `GET /api/app-config` | `CATALOG_READ` (misafir dahil) | — | 200 `AppConfigDto` |
 
-Kullanıcı uçları: `06` Bölüm 3 (`GET /api/admin/users`, `/{id}`, `/{id}/block`, `/{id}/unblock`, `/{id}/role`).
+Kullanıcı uçları: `security/authorization.md` Bölüm 2 (`GET /api/admin/users`, `/{id}`, `/{id}/block`, `/{id}/unblock`, `/{id}/role`).
 
 DTO alanları:
 

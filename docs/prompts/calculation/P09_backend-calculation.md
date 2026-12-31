@@ -5,7 +5,7 @@
 | ID | P09 |
 | Modül | Hesaplama ve adres (backend) |
 | Bağımlılık | P07 |
-| Girdi dokümanları | docs/modules/calculation.md, docs/modules/vehicle.md (Bölüm 5 kural 2 ve 4), docs/04-database-design.md (Bölüm 4.5, 7), docs/06-authentication-authorization.md (Bölüm 3.1), docs/07-coding-standards.md |
+| Girdi dokümanları | docs/modules/calculation.md, docs/modules/vehicle.md (Bölüm 5 kural 2 ve 4), docs/04-database-design.md (Bölüm 4.5, 7), docs/security/authorization.md (Bölüm 2.1), docs/07-coding-standards.md |
 | Hedef | Hesaplama ve adres modülünün backend'i `calculation.md` ile birebir hâle gelir: en çok 8 ara durak, kayıtlı araçla (etkin tüketim) veya donanımla hesaplama, kişi başı maliyet, CO₂, yeni yanıt biçimi, istatistik kaydı (V10), standart JSON hatalar, dış servis koruması ve misafir istek sınırı |
 
 ## 1. Amaç ve kapsam
@@ -30,7 +30,7 @@ uyuyorsa "zaten sağlanıyordu" yaz, uymuyorsa yalnızca farkı düzelt. `V1`–
 1. `docs/modules/calculation.md` (tüm bölümler; sınıf adları Bölüm 2, kurallar Bölüm 5, DTO alanları Bölüm 6, hata kodları Bölüm 8, testler Bölüm 10)
 2. `docs/modules/vehicle.md` Bölüm 5 kural 2 (yakıt eşleşmesi) ve kural 4 (etkin tüketim)
 3. `docs/04-database-design.md` Bölüm 4.5 (`route_calculations`) ve 7
-4. `docs/06-authentication-authorization.md` Bölüm 3.1 (misafir uçları ve istek sınırı)
+4. `docs/security/authorization.md` Bölüm 2.1 (misafir uçları ve istek sınırı)
 5. `docs/07-coding-standards.md` ve `docs/prompts/README.md`
 6. Mevcut kod: `CalculateController`, `GeocodingController`, `CalculationEngineService`, `OsrmService`, `GeocodingService`, `RouteCost*`, `RouteLegCost`, `Osrm*` DTO'ları, `GeocodingLinkParsingTest`, `CalculationEngineServiceTest`; P07'den `ConsumptionResolver`, `FuelTypeValidator`; P05'ten entegrasyon testi altyapısı
 

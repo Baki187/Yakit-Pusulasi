@@ -212,7 +212,7 @@ Kısıt: `uq_users_email_lower` — `UNIQUE (LOWER(email))`.
 | code | VARCHAR(50) | NOT NULL, UNIQUE | Örn. `FUEL_PRICE_UPDATE` |
 | description | VARCHAR(200) | | |
 
-Başlangıç yetki kodları: `CATALOG_READ`, `CALC_RUN`, `VEHICLE_OWN_MANAGE`, `ROUTE_OWN_MANAGE`, `FUEL_LOG_OWN_MANAGE`, `NOTIFICATION_OWN_READ`, `SUGGESTION_CREATE`, `PROFILE_OWN_MANAGE`, `FUEL_PRICE_UPDATE`, `CATALOG_MANAGE`, `SUGGESTION_REVIEW`, `TOLL_EDIT`, `USER_VIEW`, `USER_BLOCK`, `STATS_VIEW`, `ROLE_ASSIGN`, `AUDIT_VIEW`, `SETTINGS_EDIT`. Hangi rolün hangi yetkiye sahip olduğu matrisi `06-authentication-authorization.md` içinde.
+Başlangıç yetki kodları: `CATALOG_READ`, `CALC_RUN`, `VEHICLE_OWN_MANAGE`, `ROUTE_OWN_MANAGE`, `FUEL_LOG_OWN_MANAGE`, `NOTIFICATION_OWN_READ`, `SUGGESTION_CREATE`, `PROFILE_OWN_MANAGE`, `FUEL_PRICE_UPDATE`, `CATALOG_MANAGE`, `SUGGESTION_REVIEW`, `TOLL_EDIT`, `USER_VIEW`, `USER_BLOCK`, `STATS_VIEW`, `ROLE_ASSIGN`, `AUDIT_VIEW`, `SETTINGS_EDIT`. Hangi rolün hangi yetkiye sahip olduğu matrisi `security/authorization.md` Bölüm 1.1 içinde.
 
 **`role_permissions`**
 

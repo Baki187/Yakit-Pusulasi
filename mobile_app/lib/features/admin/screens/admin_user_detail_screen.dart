@@ -111,7 +111,7 @@ class _UserActions extends ConsumerStatefulWidget {
 class _UserActionsState extends ConsumerState<_UserActions> {
   bool _busy = false;
 
-  /// Hedef yönetilemiyorsa nedeni (docs/06 Bölüm 1.3). Hedefin rolü veridir;
+  /// Hedef yönetilemiyorsa nedeni (authorization.md Bölüm 1.3). Hedefin rolü veridir;
   /// oturumdaki kullanıcı için yalnızca yetkiye bakılır.
   String? _lockedReason(AppLocalizations l10n, {required bool canAssignRole}) {
     final user = widget.user;

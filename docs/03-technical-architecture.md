@@ -1,7 +1,7 @@
 # 03 — Teknik Mimari
 
 Sürüm 1.0 — 19 Aralık 2026. Sürümler ve kodlama kuralları: `07-coding-standards.md`.
-Tablolar: `04-database-design.md`. Kimlik ve yetki: `06-authentication-authorization.md`.
+Tablolar: `04-database-design.md`. Kimlik ve yetki: `security/authentication.md`, `security/authorization.md`.
 
 ## 1. Genel yapı
 
@@ -38,7 +38,7 @@ Kök paket: `com.yolhesaplayici`.
 | `dto` | İstek/yanıt nesneleri (`record`) | Doğrulama anotasyonları burada |
 | `mapper` | Entity ↔ DTO (MapStruct) | Controller içinde elle kopyalama yok |
 | `config` | Bean ve yapılandırma sınıfları, önbellek, istemciler | |
-| `security` | **Yeni.** JWT, filtre zinciri, yetki yükleme | `06` dokümanı |
+| `security` | **Yeni.** JWT, filtre zinciri, yetki yükleme | `security/` dokümanları |
 | `exception` | Alan istisnaları ve `@RestControllerAdvice` | Standart hata JSON'u |
 
 `filter` paketi (`AdminKeyFilter`, `UserIdFilter`) kimlik doğrulama modülünde kaldırılır.
@@ -105,7 +105,7 @@ Gidiş-dönüş iki ayrı OSRM sorgusudur; her yönün geçiş ücreti ayrı hes
 
 1. Dış servis hatası uygulamayı çökertmez; standart hata JSON'u ile kod döner (NFR-06).
 2. Nominatim sonuçları Caffeine önbelleğinde tutulur (aynı sorgu, kısa süre) ve kullanıcı agent'ı proje adıyla gönderilir.
-3. OSRM ve Nominatim genel demo sunucularıdır; canlıya çıkışta kendi barındırılan örnek veya kota uyumlu bir sağlayıcı değerlendirilir. Misafir istek sınırı (`06` Bölüm 3.1) kotayı korur.
+3. OSRM ve Nominatim genel demo sunucularıdır; canlıya çıkışta kendi barındırılan örnek veya kota uyumlu bir sağlayıcı değerlendirilir. Misafir istek sınırı (`security/authorization.md` Bölüm 2.1) kotayı korur.
 
 ### 2.6 Zamanlanmış işler
 
@@ -116,7 +116,7 @@ Render ücretsiz katmanı uyuyabildiği için `@Scheduled` güvenilir değildir;
 | Uyandırma | Mobil açılış ekranı | Her açılışta | `GET /api/health/live` |
 | Temizlik | GitHub Actions | Günlük | `POST /api/internal/maintenance/cleanup`: süresi dolan kayıtlı rotaları, süresi geçmiş / iptal edilmiş yenileme token'larını ve 12 aydan eski `route_calculations` kayıtlarını siler |
 
-Temizlik uç noktası `MAINTENANCE_TOKEN` ile korunur (`06` Bölüm 3.3) ve tekrar çağrılsa aynı sonucu verir (idempotent).
+Temizlik uç noktası `MAINTENANCE_TOKEN` ile korunur (`security/authorization.md` Bölüm 2.3) ve tekrar çağrılsa aynı sonucu verir (idempotent).
 
 ### 2.7 Fiyat güncelleme ve bildirim akışı
 
@@ -188,7 +188,7 @@ lib/
 
 1. API adresi derleme zamanında verilir: `--dart-define=API_BASE_URL=...`; kodda sabit IP bulunmaz. Yerel geliştirme ve canlı için ayrı değerler kullanılır.
 2. Zaman aşımı: bağlantı 60 sn, yanıt 120 sn (Render uyanması). Açılış ekranı sunucunun uyanmasını en çok 4 dk bekler; 5 sn'den uzun sürerse "Sunucu uyanıyor…" bilgisi gösterilir (NFR-05).
-3. Interceptor sırası: kimlik (Bearer ekleme) → yeniden deneme / token yenileme → hata eşleme (`06` Bölüm 6).
+3. Interceptor sırası: kimlik (Bearer ekleme) → yeniden deneme / token yenileme → hata eşleme (`security/authentication.md` Bölüm 6).
 4. Tüm istek ve yanıt modelleri `core/models` altındadır; JSON alanları camelCase.
 
 ### 3.3 Durum yönetimi ve ekran durumları
@@ -259,7 +259,7 @@ Kurulum, doğrulama ve işletim adımları: `08-deployment.md`.
 ## 5. Gözlemlenebilirlik ve güvenlik özeti
 
 1. Loglar: istek yolu, durum kodu, süre, ilişkilendirme kimliği. Parola, token, `Authorization` başlığı, koordinat ve e-posta yazılmaz.
-2. Denetim kaydı güvenlik olaylarını tutar (`06` Bölüm 4.3); uygulama logu hata ayıklama içindir ve ayrıdır.
+2. Denetim kaydı güvenlik olaylarını tutar (`security/authorization.md` Bölüm 4); uygulama logu hata ayıklama içindir ve ayrıdır.
 3. `GET /api/health` (`SELECT 1` ile veritabanını yoklar) ve `GET /api/health/live` basit bir `HealthController` ile sağlanır; yeni bağımlılık eklenmez.
 4. Tüm iletişim canlıda HTTPS; yerel `http` yalnızca geliştirme içindir.
 5. Bağımlılıklar `07-coding-standards.md` sürüm tablosundaki sürümlerde sabittir.
@@ -269,7 +269,7 @@ Kurulum, doğrulama ve işletim adımları: `08-deployment.md`.
 | Katman | Araç | Kapsam |
 |---|---|---|
 | Birim | JUnit 5, Mockito | Maliyet motoru, tüketim önceliği, geçiş tespiti, doğrulama kuralları |
-| Entegrasyon | Spring Boot Test, MockMvc, gerçek PostgreSQL ile Flyway | Güvenlik (`06` Bölüm 8), uç noktalar, repository sorguları, cascade davranışı |
+| Entegrasyon | Spring Boot Test, MockMvc, gerçek PostgreSQL ile Flyway | Güvenlik (`security/authentication.md` Bölüm 8, `security/authorization.md` Bölüm 7), uç noktalar, repository sorguları, cascade davranışı |
 | Mobil birim | `flutter_test` | Provider mantığı, interceptor yenileme davranışı |
 | Mobil widget | `flutter_test` | Her yeni ekran için ilgili durumlar (yükleniyor / hata / boş / dolu) |
 

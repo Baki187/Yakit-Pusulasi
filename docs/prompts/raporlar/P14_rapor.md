@@ -134,7 +134,7 @@ Yeni bağımlılık yok. Commit atılmadı.
 ## Açık sorular ve sorunlar
 
 1. **`toll.md` Bölüm 3.2 güncel değil.** Sınırlar yukarıdaki tabloya göre güncellenmeli; girdi dokümanı olduğu için dokunulmadı.
-2. **`docs/06` Bölüm 3.3'te `GET /api/admin/tolls` yok,** yalnızca `POST/PUT/DELETE` yazılı. Uç `toll.md`'ye göre `TOLL_EDIT` ile korunuyor.
+2. **`docs/security/authorization.md` Bölüm 2.3'te `GET /api/admin/tolls` yok,** yalnızca `POST/PUT/DELETE` yazılı. Uç `toll.md`'ye göre `TOLL_EDIT` ile korunuyor.
 3. **`backend/README.md` hâlâ "`V1`–`V12`" diyor;** prompt istemediği için değiştirilmedi.
 4. **`type` iki biçimde dönüyor.** Hesaplama kalemlerinde `BRIDGE`/`TUNNEL`; `toll.md` `TollPointDto` için biçim belirtmediğinden tarife uçlarında istekle aynı `bridge`/`tunnel` kullanıldı. P15 bunu dikkate almalı.
 5. **Pasif kaydın adı kullanımda kalır.** Silinen tarifenin adıyla yeni kayıt `409` verir; eski kayıt `PUT` ile yeniden etkinleştirilebilir.

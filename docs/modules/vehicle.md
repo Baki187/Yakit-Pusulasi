@@ -1,7 +1,7 @@
 # Modül: Araç (`vehicle`)
 
 Sürüm 1.0 — 22 Aralık 2026. Kapsadığı gereksinimler: FR-VEH-01..07. Tablolar: `04-database-design.md`
-Bölüm 4.1 ve 4.2. Yetkiler: `06-authentication-authorization.md` Bölüm 1.1 ve 3.
+Bölüm 4.1 ve 4.2. Yetkiler: `security/authorization.md` Bölüm 1.1 ve 2.
 
 ## 1. Amaç ve kapsam
 
@@ -144,9 +144,9 @@ DTO alanları:
 
 ## 7. Authentication ve Authorization
 
-Uç nokta yetkileri Bölüm 6 tablosundadır ve `06` Bölüm 3 ile aynıdır; her controller metodu
+Uç nokta yetkileri Bölüm 6 tablosundadır ve `security/authorization.md` Bölüm 2 ile aynıdır; her controller metodu
 `@PreAuthorize("hasAuthority('...')")` taşır. Kullanıcı kimliği yalnızca token'dan alınır; başkasının aracı
-veya önerisi `404` döner (`06` Bölüm 1.2). Misafir katalogu okur ve araç seçer, kaydedemez.
+veya önerisi `404` döner (`security/authorization.md` Bölüm 1.2). Misafir katalogu okur ve araç seçer, kaydedemez.
 
 ## 8. Hata yönetimi ve doğrulama
 
